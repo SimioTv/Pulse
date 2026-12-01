@@ -80,7 +80,9 @@ export function updateSettings(patch: Partial<Settings>) {
 /** Réagit aux changements (ex. transmettre une option au lecteur natif). */
 export function onSettingsChange(fn: (s: Settings, prev: Settings) => void) {
   listeners.add(fn);
-  return () => listeners.delete(fn);
+  return () => {
+    listeners.delete(fn);
+  };
 }
 
 export function useSettings() {
