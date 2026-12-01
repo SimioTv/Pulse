@@ -60,7 +60,7 @@ jobs:
       - name: Nom de l'APK
         id: apk
         run: echo "name=Pulse-$(node -p "require('./package.json').version")-${GITHUB_SHA::7}-debug" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.apk.outputs.name }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
