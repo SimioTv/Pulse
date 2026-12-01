@@ -1,0 +1,7 @@
+/** Version de l'app, lue dans package.json à la compilation. */
+declare const __APP_VERSION__: string;
+
+declare module '*.png' {
+  const src: string;
+  export default src;
+}

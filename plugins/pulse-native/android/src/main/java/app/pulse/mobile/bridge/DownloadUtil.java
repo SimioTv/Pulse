@@ -1,0 +1,103 @@
+package app.pulse.mobile.bridge;
+
+import android.content.Context;
+
+import androidx.annotation.OptIn;
+import androidx.media3.common.util.UnstableApi;
+import androidx.media3.database.DatabaseProvider;
+import androidx.media3.database.StandaloneDatabaseProvider;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.datasource.ResolvingDataSource;
+import androidx.media3.datasource.cache.Cache;
+import androidx.media3.datasource.cache.NoOpCacheEvictor;
+import androidx.media3.datasource.cache.SimpleCache;
+import androidx.media3.exoplayer.offline.DownloadManager;
+import androidx.media3.exoplayer.offline.DownloadNotificationHelper;
+import androidx.media3.exoplayer.scheduler.Requirements;
+
+import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.Executors;
+
+/**
+ * Objets partagés entre le lecteur et les téléchargements :
+ * un seul cache hors ligne (stockage privé de l'app), une seule pile HTTP authentifiée.
+ */
+@OptIn(markerClass = UnstableApi.class)
+public final class DownloadUtil {
+
+    public static final String CHANNEL_ID = "pulse_downloads";
+    /** Préfixe des clés de cache : un titre téléchargé est retrouvé par son identifiant Jellyfin. */
+    public static final String KEY_PREFIX = "dl:";
+
+    private static DatabaseProvider databaseProvider;
+    private static Cache cache;
+    private static DownloadManager downloadManager;
+    private static DownloadNotificationHelper notificationHelper;
+    private static boolean wifiOnly = true;
+
+    private DownloadUtil() {}
+
+    /** Pile HTTP qui ajoute le jeton uniquement pour notre serveur Jellyfin, en HTTPS. */
+    public static DataSource.Factory httpFactory() {
+        DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
+                .setUserAgent("Pulse (Android)") // la version est déjà dans l'en-tête Authorization
+                .setAllowCrossProtocolRedirects(false)
+                .setConnectTimeoutMs(15_000)
+                .setReadTimeoutMs(30_000);
+        return new ResolvingDataSource.Factory(http, dataSpec -> {
+            String header = AuthConfig.authHeaderFor(dataSpec.uri);
+            if (header == null) return dataSpec;
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Authorization", header);
+            return dataSpec.withAdditionalHeaders(headers);
+        });
+    }
+
+    private static synchronized DatabaseProvider database(Context context) {
+        if (databaseProvider == null) {
+            databaseProvider = new StandaloneDatabaseProvider(context.getApplicationContext());
+        }
+        return databaseProvider;
+    }
+
+    public static synchronized Cache cache(Context context) {
+        if (cache == null) {
+            File dir = new File(context.getApplicationContext().getFilesDir(), "offline");
+            cache = new SimpleCache(dir, new NoOpCacheEvictor(), database(context));
+        }
+        return cache;
+    }
+
+    /** À appeler sur le thread principal. */
+    public static synchronized DownloadManager manager(Context context) {
+        if (downloadManager == null) {
+            Context app = context.getApplicationContext();
+            downloadManager = new DownloadManager(
+                    app, database(app), cache(app), httpFactory(), Executors.newFixedThreadPool(2));
+            downloadManager.setMaxParallelDownloads(2);
+            applyRequirements();
+        }
+        return downloadManager;
+    }
+
+    public static synchronized void setWifiOnly(boolean value) {
+        wifiOnly = value;
+        applyRequirements();
+    }
+
+    private static void applyRequirements() {
+        if (downloadManager == null) return;
+        downloadManager.setRequirements(new Requirements(
+                wifiOnly ? Requirements.NETWORK_UNMETERED : Requirements.NETWORK));
+    }
+
+    public static synchronized DownloadNotificationHelper notificationHelper(Context context) {
+        if (notificationHelper == null) {
+            notificationHelper = new DownloadNotificationHelper(context.getApplicationContext(), CHANNEL_ID);
+        }
+        return notificationHelper;
+    }
+}

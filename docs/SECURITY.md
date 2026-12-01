@@ -1,0 +1,90 @@
+# Sécurité de Pulse
+
+Audit du code au 1er décembre 2026 (version 0.5.0). Ce document décrit le modèle de menace, les protections en place, les corrections faites lors de l'audit et les risques acceptés.
+
+## Modèle de menace
+
+| Ce qu'on protège                                       | Contre quoi                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Le jeton de session Jellyfin (accès complet au compte) | Vol sur le téléphone, interception réseau, fuite vers un autre hôte                  |
+| Le mot de passe Jellyfin                               | Stockage, interception                                                               |
+| Le serveur Jellyfin                                    | Requêtes détournées, chemins manipulés                                               |
+| L'utilisateur                                          | Contenu malveillant renvoyé par un serveur compromis (XSS), autres apps du téléphone |
+
+## Protections en place
+
+### Réseau
+
+- **HTTPS obligatoire** à tous les niveaux :
+  - saisie de l'adresse : `http://`, `javascript:`, `file:` et les identifiants dans l'URL sont refusés (`normalizeServerUrl`, testé) ;
+  - Android : `network_security_config` interdit le trafic en clair et n'accepte que les autorités de certification du système (pas les certificats ajoutés par l'utilisateur) ;
+  - natif : `AuthConfig.set` refuse un serveur non HTTPS ; le lecteur et les téléchargements refusent toute URL non HTTPS.
+- **Aucune redirection suivie** avec le jeton : `fetch` en `redirect: 'error'`, rapports de lecture en `setInstanceFollowRedirects(false)`, redirections inter-protocoles désactivées dans ExoPlayer, `EnableRedirection=false` pour les téléchargements.
+- **Le jeton ne quitte jamais l'hôte du serveur** : l'en-tête `Authorization` n'est ajouté que si l'hôte, le port et le schéma correspondent exactement (`AuthConfig.authHeaderFor`).
+- **Le jeton n'est jamais dans une URL** sur Android (en-tête uniquement), donc absent des journaux du proxy et de Caddy.
+
+### Stockage
+
+- Jeton chiffré en **AES-256-GCM** avec une clé non exportable de l'**Android Keystore** (`SecureStorePlugin`).
+- Le mot de passe n'est jamais enregistré ; il ne sert qu'à obtenir le jeton.
+- **Sauvegardes désactivées** : `allowBackup=false` et `data_extraction_rules` (ni cloud ni transfert vers un autre appareil).
+- Déconnexion : jeton révoqué sur le serveur (`/Sessions/Logout`), effacé du téléphone et du module natif, puis la page est rechargée.
+- Version navigateur (développement / future version de bureau) : `sessionStorage`, rien n'est conservé à la fermeture.
+
+### Interface (WebView)
+
+- **Content-Security-Policy** de base : pas d'`eval`, d'objets, de `<base>`, de cadres ni de formulaires externes.
+- **CSP verrouillée après connexion** (`platform/csp.ts`) : les requêtes, images et médias ne peuvent viser que le serveur connecté. Même un script injecté ne pourrait pas exfiltrer de données vers un autre hôte.
+- React échappe tout texte venant du serveur ; `dangerouslySetInnerHTML`, `eval` et `new Function` sont **interdits par ESLint**.
+- Identifiants renvoyés par le serveur **encodés dans les chemins d'API** (`p\`…\``) : un identifiant piégé (`../`, `?`) ne peut pas changer l'appel.
+- En-tête d'authentification **nettoyé** (guillemets, retours à la ligne) contre l'injection d'en-têtes (testé).
+- Débogage WebView désactivé dans les versions `-Release`.
+
+### Composants Android
+
+- `PlaybackService` est exporté (nécessaire pour l'écran verrouillé, le Bluetooth et la montre), mais **seule Pulse peut ajouter des titres** à la file (`onAddMediaItems`), et uniquement en HTTPS.
+- `PulseDownloadService` n'est pas exporté.
+- `PendingIntent` immuables.
+
+### Chaîne de construction
+
+- `npm ci` utilise les versions exactes de `package-lock.json` (constructions reproductibles).
+- Clé de signature personnelle (`pulse-release.keystore`), exclue du dépôt par `.gitignore`.
+
+## Corrections apportées lors de l'audit (0.5.0)
+
+| #   | Problème                                                          | Correction                                            |
+| --- | ----------------------------------------------------------------- | ----------------------------------------------------- |
+| 1   | La CSP autorisait les connexions vers n'importe quel hôte HTTPS   | Verrouillage sur l'origine du serveur après connexion |
+| 2   | Identifiants du serveur insérés tels quels dans les chemins d'API | Encodage systématique des segments                    |
+| 3   | Valeurs de l'en-tête `Authorization` non filtrées                 | Retrait des guillemets et retours à la ligne          |
+| 4   | Sauvegarde Android activée par défaut (`allowBackup=true`)        | Sauvegarde et transfert désactivés                    |
+| 5   | Pas de configuration réseau explicite                             | `network_security_config` : HTTPS + autorités système |
+| 6   | Téléchargements avec redirection serveur activée                  | `EnableRedirection=false`                             |
+| 7   | Repli navigateur du coffre en `localStorage`                      | `sessionStorage`                                      |
+| 8   | `npm install` non reproductible                                   | `npm ci` quand le fichier de verrouillage existe      |
+
+## Risques acceptés
+
+- **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.
+- **Contrôle de la lecture par d'autres apps** : comme tout lecteur Android, une app du téléphone peut envoyer lecture / pause / suivant à la session média. Elle ne peut pas injecter de contenu.
+- **Jeton à portée complète** : Jellyfin n'offre pas de jeton limité à la lecture. Le jeton est révocable depuis le tableau de bord Jellyfin (Appareils).
+- **Pas d'épinglage de certificat** : il casserait le renouvellement automatique Let's Encrypt. La validation par les autorités système est conservée.
+
+## Bonnes pratiques côté serveur (recommandées)
+
+- Caddy : TLS 1.2 minimum (par défaut), HSTS activé.
+- Jellyfin : compte utilisateur dédié sans droits d'administration pour l'usage quotidien.
+- Sur le téléphone : installer les versions `-Release`, signées avec ta clé.
+
+## Signaler un problème
+
+Projet privé : ouvrir une issue privée dans le dépôt, ou contacter directement le mainteneur.
+
+## Dépôt et chaîne de construction
+
+- Dépôt GitHub **privé**. `.gitignore` exclut les clés de signature (`*.keystore`, `*.jks`, `keystore.properties`), les fichiers `.env`, les APK et les outils locaux.
+- La clé de signature de la version quotidienne n'est jamais envoyée sur GitHub : l'APK signé est construit uniquement sur le PC.
+- Compilation GitHub avec des droits en lecture seule (`permissions: contents: read`) ; elle ne produit qu'un APK de test.
+- Dependabot signale et propose les mises à jour de sécurité des dépendances npm, Gradle (Media3) et des actions GitHub.
+- Installation des dépendances par `npm ci` : versions exactes du `package-lock.json`.

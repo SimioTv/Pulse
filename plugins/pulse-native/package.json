@@ -1,0 +1,19 @@
+{
+  "name": "pulse-native",
+  "version": "0.1.0",
+  "description": "Pulse — module natif Android : lecture (Media3/ExoPlayer), téléchargements hors ligne, stockage chiffré (Android Keystore)",
+  "license": "UNLICENSED",
+  "private": true,
+  "files": [
+    "android/src/main/",
+    "android/build.gradle"
+  ],
+  "peerDependencies": {
+    "@capacitor/core": ">=8.0.0"
+  },
+  "capacitor": {
+    "android": {
+      "src": "android"
+    }
+  }
+}

@@ -1,0 +1,647 @@
+import { Capacitor } from '@capacitor/core';
+import type { Album, AlbumSort, Artist, Genre, Playlist, Session, Track } from './types';
+
+export const APP_NAME = 'Pulse';
+/** Injectée à la compilation depuis package.json (voir vite.config.ts). */
+export const APP_VERSION = __APP_VERSION__;
+const DEVICE_NAME = 'Android';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Raw = Record<string, any>;
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+  }
+}
+
+/** Valeur sûre dans l'en-tête Authorization : pas de guillemets ni de retour à la ligne. */
+function quote(v: string) {
+  return v.replace(/["\r\n]/g, '');
+}
+
+/**
+ * Chemin d'API avec segments encodés : un identifiant renvoyé par le serveur
+ * ne peut pas modifier le chemin appelé (ex. « ../ » ou « ? »).
+ */
+function p(strings: TemplateStringsArray, ...values: unknown[]) {
+  return strings.reduce((acc, s, i) => acc + s + (i < values.length ? encodeURIComponent(String(values[i])) : ''), '');
+}
+
+export function buildAuthHeader(deviceId: string, token?: string) {
+  let h = `MediaBrowser Client="${APP_NAME}", Device="${DEVICE_NAME}", DeviceId="${quote(deviceId)}", Version="${APP_VERSION}"`;
+  if (token) h += `, Token="${quote(token)}"`;
+  return h;
+}
+
+/** Normalise et vérifie l'adresse du serveur : HTTPS obligatoire. */
+export const SCHEME_PREFIX = 'https://';
+
+/** Keeps the field's "https://" prefix and collapses a pasted URL ("https://https://x" → "https://x"). */
+export function tidyServerInput(input: string): string {
+  const value = input.replace(/^\s+/, '');
+  if (!value) return SCHEME_PREFIX;
+  return value.replace(/^(?:[a-z]+:\/\/)+(?=[a-z]+:\/\/)/i, '');
+}
+
+export function normalizeServerUrl(input: string): string {
+  let url = input.trim();
+  if (!url || /^[a-z]+:\/\/$/i.test(url)) throw new Error('Adresse du serveur manquante');
+  if (!/^[a-z]+:\/\//i.test(url)) url = `https://${url}`;
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error('Adresse du serveur invalide');
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error('Connexion non chiffrée refusée : utilise une adresse en https://');
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error("L'adresse ne doit pas contenir d'identifiants");
+  }
+  return `${parsed.origin}${parsed.pathname.replace(/\/+$/, '')}`;
+}
+
+async function request<T>(url: string, init: RequestInit & { auth: string; timeoutMs?: number }): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), init.timeoutMs ?? 20000);
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      ...init,
+      redirect: 'error',
+      credentials: 'omit',
+      cache: 'no-store',
+      signal: controller.signal,
+      headers: {
+        Accept: 'application/json',
+        Authorization: init.auth,
+        ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(init.headers as Record<string, string> | undefined),
+      },
+    });
+  } catch (e) {
+    throw new ApiError(
+      (e as Error).name === 'AbortError' ? 'Le serveur ne répond pas' : 'Impossible de joindre le serveur',
+      0,
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res.ok) {
+    if (res.status === 401) throw new ApiError('Session expirée ou identifiants refusés', 401);
+    throw new ApiError(`Erreur du serveur (${res.status})`, res.status);
+  }
+  if (res.status === 204) return undefined as T;
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
+}
+
+export async function getPublicInfo(serverUrl: string) {
+  return request<{ ServerName: string; Version: string; Id: string }>(`${serverUrl}/System/Info/Public`, {
+    method: 'GET',
+    auth: buildAuthHeader('probe'),
+  });
+}
+
+export async function authenticate(
+  serverUrl: string,
+  username: string,
+  password: string,
+  deviceId: string,
+): Promise<{ token: string; userId: string; userName: string }> {
+  const data = await request<Raw>(`${serverUrl}/Users/AuthenticateByName`, {
+    method: 'POST',
+    auth: buildAuthHeader(deviceId),
+    body: JSON.stringify({ Username: username, Pw: password }),
+  });
+  return { token: data.AccessToken, userId: data.User.Id, userName: data.User.Name };
+}
+
+const TRACK_FIELDS = 'ParentId,Genres,DateCreated,MediaStreams';
+const ALBUM_FIELDS = 'ChildCount,Genres,DateCreated,ProductionYear';
+
+function ticksToMs(ticks?: number) {
+  return ticks ? Math.round(ticks / 10000) : 0;
+}
+
+export function mapTrack(i: Raw): Track {
+  const hasOwnImage = !!i.ImageTags?.Primary;
+  return {
+    id: i.Id,
+    title: i.Name ?? 'Sans titre',
+    artist: (i.Artists && i.Artists.length ? i.Artists.join(', ') : i.AlbumArtist) ?? 'Artiste inconnu',
+    artistId: i.ArtistItems?.[0]?.Id ?? i.AlbumArtists?.[0]?.Id,
+    albumArtist: i.AlbumArtist,
+    album: i.Album ?? '',
+    albumId: i.AlbumId,
+    durationMs: ticksToMs(i.RunTimeTicks),
+    imageId: hasOwnImage ? i.Id : i.AlbumId,
+    imageTag: hasOwnImage ? i.ImageTags.Primary : i.AlbumPrimaryImageTag,
+    trackNumber: i.IndexNumber,
+    discNumber: i.ParentIndexNumber,
+    isFavorite: !!i.UserData?.IsFavorite,
+    playCount: i.UserData?.PlayCount,
+    year: i.ProductionYear,
+    gainDb: typeof i.NormalizationGain === 'number' ? i.NormalizationGain : undefined,
+    codec: (i.MediaStreams as Raw[] | undefined)?.find((m) => m.Type === 'Audio')?.Codec?.toLowerCase(),
+    container: typeof i.Container === 'string' ? i.Container.toLowerCase() : undefined,
+    bitrate: (i.MediaStreams as Raw[] | undefined)?.find((m) => m.Type === 'Audio')?.BitRate,
+  };
+}
+
+export function mapAlbum(i: Raw): Album {
+  return {
+    id: i.Id,
+    name: i.Name ?? 'Sans titre',
+    artist: i.AlbumArtist ?? i.AlbumArtists?.[0]?.Name ?? 'Artiste inconnu',
+    artistId: i.AlbumArtists?.[0]?.Id,
+    year: i.ProductionYear,
+    imageTag: i.ImageTags?.Primary,
+    isFavorite: !!i.UserData?.IsFavorite,
+    trackCount: i.ChildCount ?? i.SongCount,
+    durationMs: ticksToMs(i.RunTimeTicks),
+    genres: i.Genres,
+  };
+}
+
+export function mapArtist(i: Raw): Artist {
+  return {
+    id: i.Id,
+    name: i.Name ?? 'Artiste inconnu',
+    imageTag: i.ImageTags?.Primary,
+    backdropTag: i.BackdropImageTags?.[0],
+    isFavorite: !!i.UserData?.IsFavorite,
+    albumCount: i.AlbumCount,
+    overview: i.Overview,
+  };
+}
+
+export function mapPlaylist(i: Raw): Playlist {
+  return {
+    id: i.Id,
+    name: i.Name ?? 'Playlist',
+    imageTag: i.ImageTags?.Primary,
+    trackCount: i.ChildCount,
+    durationMs: ticksToMs(i.RunTimeTicks),
+  };
+}
+
+const SORTS: Record<AlbumSort, [string, string]> = {
+  recent: ['DateCreated,SortName', 'Descending'],
+  name: ['SortName', 'Ascending'],
+  artist: ['AlbumArtist,ProductionYear,SortName', 'Ascending'],
+  year: ['ProductionYear,SortName', 'Descending'],
+  random: ['Random', 'Ascending'],
+  released: ['PremiereDate,ProductionYear,SortName', 'Descending'],
+};
+
+export type Quality = 'original' | '320' | '192' | '128';
+
+/** Conteneurs lus nativement par ExoPlayer ; le reste est transcodé en MP3. */
+const DIRECT_CONTAINERS = 'flac,mp3,aac,m4a|aac,m4b|aac,ogg|vorbis,ogg|opus,opus,webm|opus,webma,wav';
+
+export class JellyfinClient {
+  readonly auth: string;
+
+  constructor(readonly session: Session) {
+    this.auth = buildAuthHeader(session.deviceId, session.token);
+  }
+
+  private url(path: string, params?: Record<string, string | number | boolean | undefined>) {
+    const u = new URL(this.session.serverUrl + path);
+    if (params) {
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== '') u.searchParams.set(k, String(v));
+      }
+    }
+    return u.toString();
+  }
+
+  get<T = Raw>(path: string, params?: Record<string, string | number | boolean | undefined>) {
+    return request<T>(this.url(path, params), { method: 'GET', auth: this.auth });
+  }
+
+  post<T = Raw>(path: string, body?: unknown, params?: Record<string, string | number | boolean | undefined>) {
+    return request<T>(this.url(path, params), {
+      method: 'POST',
+      auth: this.auth,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  }
+
+  del<T = Raw>(path: string, params?: Record<string, string | number | boolean | undefined>) {
+    return request<T>(this.url(path, params), { method: 'DELETE', auth: this.auth });
+  }
+
+  /* ------------------------------------------------------------ images & flux */
+
+  imageUrl(id: string | undefined, tag?: string, size = 300) {
+    if (!id) return undefined;
+    return this.url(p`/Items/${id}/Images/Primary`, {
+      fillWidth: size,
+      fillHeight: size,
+      quality: 90,
+      tag,
+    });
+  }
+
+  backdropUrl(id: string, tag?: string, width = 900) {
+    return this.url(p`/Items/${id}/Images/Backdrop/0`, { fillWidth: width, quality: 85, tag });
+  }
+
+  /** Le téléphone sait-il lire ce fichier tel quel ? (sinon : transcodage HLS) */
+  private canDirectPlay(t: Pick<Track, 'codec' | 'container'>) {
+    const codec = t.codec;
+    if (codec) {
+      return ['mp3', 'flac', 'aac', 'vorbis', 'opus'].includes(codec) || codec.startsWith('pcm_');
+    }
+    const c = t.container;
+    if (!c) return true;
+    return ['mp3', 'flac', 'ogg', 'oga', 'opus', 'wav', 'webm', 'webma', 'aac', 'm4a'].some((x) =>
+      c.split(',').includes(x),
+    );
+  }
+
+  private webUniversal(trackId: string, quality: Quality) {
+    const bitrate = quality === 'original' ? 999_999_999 : Number(quality) * 1000;
+    return this.url(p`/Audio/${trackId}/universal`, {
+      UserId: this.session.userId,
+      DeviceId: this.session.deviceId,
+      MaxStreamingBitrate: bitrate,
+      Container: quality === 'original' ? DIRECT_CONTAINERS : 'mp3',
+      TranscodingContainer: 'mp3',
+      TranscodingProtocol: 'http',
+      AudioCodec: 'mp3',
+      EnableRedirection: true,
+      EnableRemoteMedia: false,
+      api_key: this.session.token,
+    });
+  }
+
+  private staticUrl(trackId: string) {
+    return this.url(p`/Audio/${trackId}/stream`, {
+      static: true,
+      MediaSourceId: trackId,
+      DeviceId: this.session.deviceId,
+    });
+  }
+
+  /**
+   * Source de lecture :
+   * - qualité originale + format lisible : fichier d'origine (lecture directe, avance rapide instantanée) ;
+   * - sinon : transcodage AAC en HLS, découpé en segments, donc durée connue et avance rapide possible.
+   * Dans le navigateur (développement), simple flux MP3 avec le jeton dans l'URL.
+   */
+  playbackSource(
+    t: Pick<Track, 'id' | 'codec' | 'container'>,
+    quality: Quality,
+  ): { url: string; mimeType?: string; playSessionId?: string } {
+    if (!Capacitor.isNativePlatform()) return { url: this.webUniversal(t.id, quality) };
+    if (quality === 'original' && this.canDirectPlay(t)) return { url: this.staticUrl(t.id) };
+    const bitrate = (quality === 'original' ? 320 : Number(quality)) * 1000;
+    const playSession = Math.random().toString(36).slice(2);
+    return {
+      url: this.url(p`/Audio/${t.id}/main.m3u8`, {
+        MediaSourceId: t.id,
+        DeviceId: this.session.deviceId,
+        PlaySessionId: playSession,
+        AudioCodec: 'aac',
+        AudioBitRate: bitrate,
+        MaxStreamingBitrate: bitrate,
+        TranscodingMaxAudioChannels: 2,
+        SegmentContainer: 'mp4',
+        BreakOnNonKeyFrames: true,
+      }),
+      mimeType: 'application/x-mpegURL',
+      playSessionId: playSession,
+    };
+  }
+
+  /** Fichier à télécharger : l'original si possible, sinon un MP3 complet (lisible hors ligne avec avance rapide). */
+  downloadUrl(t: Pick<Track, 'id' | 'codec' | 'container'>, quality: Quality) {
+    if (!Capacitor.isNativePlatform()) return this.webUniversal(t.id, quality);
+    if (quality === 'original' && this.canDirectPlay(t)) return this.staticUrl(t.id);
+    const bitrate = (quality === 'original' ? 320 : Number(quality)) * 1000;
+    return this.url(p`/Audio/${t.id}/universal`, {
+      UserId: this.session.userId,
+      DeviceId: this.session.deviceId,
+      MaxStreamingBitrate: bitrate,
+      Container: 'mp3',
+      TranscodingContainer: 'mp3',
+      TranscodingProtocol: 'http',
+      AudioCodec: 'mp3',
+      // Pas de redirection : l'en-tête d'authentification ne doit jamais suivre vers un autre hôte.
+      EnableRedirection: false,
+      EnableRemoteMedia: false,
+    });
+  }
+
+  /* ------------------------------------------------------------ session */
+
+  async validate() {
+    return this.get(p`/Users/${this.session.userId}`);
+  }
+
+  async logout() {
+    try {
+      await this.post('/Sessions/Logout');
+    } catch {
+      /* le jeton est de toute façon supprimé localement */
+    }
+  }
+
+  /* ------------------------------------------------------------ requêtes */
+
+  private items(params: Record<string, string | number | boolean | undefined>) {
+    return this.get<{ Items: Raw[]; TotalRecordCount: number }>('/Items', {
+      userId: this.session.userId,
+      Recursive: true,
+      EnableImageTypes: 'Primary,Backdrop',
+      ImageTypeLimit: 1,
+      ...params,
+    });
+  }
+
+  async albums(
+    opts: { sort?: AlbumSort; start?: number; limit?: number; favorites?: boolean; artistId?: string } = {},
+  ) {
+    const [sortBy, sortOrder] = SORTS[opts.sort ?? 'recent'];
+    const r = await this.items({
+      IncludeItemTypes: 'MusicAlbum',
+      SortBy: sortBy,
+      SortOrder: sortOrder,
+      StartIndex: opts.start ?? 0,
+      Limit: opts.limit ?? 60,
+      Fields: ALBUM_FIELDS,
+      Filters: opts.favorites ? 'IsFavorite' : undefined,
+      AlbumArtistIds: opts.artistId,
+    });
+    return { items: r.Items.map(mapAlbum), total: r.TotalRecordCount };
+  }
+
+  async album(id: string) {
+    const [info, tracks] = await Promise.all([
+      this.get(p`/Items/${id}`, { userId: this.session.userId }).catch(() =>
+        this.get(p`/Users/${this.session.userId}/Items/${id}`),
+      ),
+      this.items({
+        ParentId: id,
+        IncludeItemTypes: 'Audio',
+        SortBy: 'ParentIndexNumber,IndexNumber,SortName',
+        SortOrder: 'Ascending',
+        Fields: TRACK_FIELDS,
+      }),
+    ]);
+    return { album: mapAlbum(info), tracks: tracks.Items.map(mapTrack) };
+  }
+
+  async artists(opts: { start?: number; limit?: number; search?: string } = {}) {
+    const r = await this.get<{ Items: Raw[]; TotalRecordCount: number }>('/Artists/AlbumArtists', {
+      userId: this.session.userId,
+      SortBy: 'SortName',
+      SortOrder: 'Ascending',
+      StartIndex: opts.start ?? 0,
+      Limit: opts.limit ?? 80,
+      searchTerm: opts.search,
+      Fields: 'ChildCount',
+      EnableImageTypes: 'Primary,Backdrop',
+      ImageTypeLimit: 1,
+    });
+    return { items: r.Items.map(mapArtist), total: r.TotalRecordCount };
+  }
+
+  async artist(id: string) {
+    const [info, albums, top] = await Promise.all([
+      this.get(p`/Items/${id}`, { userId: this.session.userId }).catch(() =>
+        this.get(p`/Users/${this.session.userId}/Items/${id}`),
+      ),
+      this.albums({ artistId: id, sort: 'year', limit: 200 }),
+      this.items({
+        ArtistIds: id,
+        IncludeItemTypes: 'Audio',
+        SortBy: 'PlayCount,SortName',
+        SortOrder: 'Descending',
+        Limit: 10,
+        Fields: TRACK_FIELDS,
+      }),
+    ]);
+    return { artist: mapArtist(info), albums: albums.items, topTracks: top.Items.map(mapTrack) };
+  }
+
+  async artistTracks(id: string, shuffle = false) {
+    const r = await this.items({
+      ArtistIds: id,
+      IncludeItemTypes: 'Audio',
+      SortBy: shuffle ? 'Random' : 'ProductionYear,Album,ParentIndexNumber,IndexNumber',
+      SortOrder: 'Ascending',
+      Limit: 500,
+      Fields: TRACK_FIELDS,
+    });
+    return r.Items.map(mapTrack);
+  }
+
+  async playlists() {
+    const r = await this.items({
+      IncludeItemTypes: 'Playlist',
+      SortBy: 'SortName',
+      SortOrder: 'Ascending',
+      Fields: 'ChildCount',
+      MediaTypes: 'Audio',
+    });
+    return r.Items.map(mapPlaylist);
+  }
+
+  async playlist(id: string) {
+    const [info, tracks] = await Promise.all([
+      this.get(p`/Items/${id}`, { userId: this.session.userId }).catch(() =>
+        this.get(p`/Users/${this.session.userId}/Items/${id}`),
+      ),
+      this.get<{ Items: Raw[] }>(p`/Playlists/${id}/Items`, {
+        userId: this.session.userId,
+        Fields: TRACK_FIELDS,
+        EnableImageTypes: 'Primary',
+        ImageTypeLimit: 1,
+      }),
+    ]);
+    return {
+      playlist: mapPlaylist(info),
+      tracks: tracks.Items.filter((i) => i.Type === 'Audio').map(mapTrack),
+    };
+  }
+
+  async tracks(opts: {
+    sort?: string;
+    order?: 'Ascending' | 'Descending';
+    limit?: number;
+    start?: number;
+    favorites?: boolean;
+    played?: boolean;
+  }) {
+    const r = await this.items({
+      IncludeItemTypes: 'Audio',
+      SortBy: opts.sort ?? 'SortName',
+      SortOrder: opts.order ?? 'Ascending',
+      Limit: opts.limit ?? 100,
+      StartIndex: opts.start ?? 0,
+      Fields: TRACK_FIELDS,
+      Filters:
+        [opts.favorites ? 'IsFavorite' : '', opts.played ? 'IsPlayed' : ''].filter(Boolean).join(',') || undefined,
+    });
+    return { items: r.Items.map(mapTrack), total: r.TotalRecordCount };
+  }
+
+  async recentlyPlayedAlbums(limit = 12): Promise<Album[]> {
+    const r = await this.tracks({ sort: 'DatePlayed', order: 'Descending', limit: 80, played: true });
+    const seen = new Set<string>();
+    const ids: string[] = [];
+    for (const t of r.items) {
+      if (t.albumId && !seen.has(t.albumId)) {
+        seen.add(t.albumId);
+        ids.push(t.albumId);
+      }
+      if (ids.length >= limit) break;
+    }
+    if (!ids.length) return [];
+    const albums = await this.items({ Ids: ids.join(','), IncludeItemTypes: 'MusicAlbum', Fields: ALBUM_FIELDS });
+    const byId = new Map(albums.Items.map((a) => [a.Id as string, mapAlbum(a)]));
+    return ids.map((id) => byId.get(id)).filter((a): a is Album => !!a);
+  }
+
+  async search(term: string) {
+    const [tracks, albums, artists] = await Promise.all([
+      this.items({ searchTerm: term, IncludeItemTypes: 'Audio', Limit: 30, Fields: TRACK_FIELDS }),
+      this.items({ searchTerm: term, IncludeItemTypes: 'MusicAlbum', Limit: 20, Fields: ALBUM_FIELDS }),
+      this.artists({ search: term, limit: 15 }),
+    ]);
+    return {
+      tracks: tracks.Items.map(mapTrack),
+      albums: albums.Items.map(mapAlbum),
+      artists: artists.items,
+    };
+  }
+
+  /** Mix automatique Jellyfin à partir d'un titre (équivalent « radio »). */
+  async instantMix(itemId: string, limit = 50) {
+    const r = await this.get<{ Items: Raw[] }>(p`/Items/${itemId}/InstantMix`, {
+      userId: this.session.userId,
+      Limit: limit,
+      Fields: TRACK_FIELDS,
+      EnableImageTypes: 'Primary',
+      ImageTypeLimit: 1,
+    });
+    return r.Items.filter((i) => i.Type === 'Audio').map(mapTrack);
+  }
+
+  async randomTracks(limit = 100) {
+    return (await this.tracks({ sort: 'Random', limit })).items;
+  }
+
+  /* ------------------------------------------------------------ profil */
+
+  userImageUrl(size = 96) {
+    return this.url(p`/Users/${this.session.userId}/Images/Primary`, {
+      fillWidth: size,
+      fillHeight: size,
+      quality: 90,
+    });
+  }
+
+  /* ------------------------------------------------------------ accueil */
+
+  /** Artistes les plus écoutés, déduits de l'historique de lecture. */
+  async topArtists(limit = 10): Promise<Artist[]> {
+    const r = await this.tracks({ sort: 'PlayCount', order: 'Descending', limit: 300, played: true });
+    const score = new Map<string, number>();
+    for (const t of r.items) {
+      if (!t.artistId) continue;
+      score.set(t.artistId, (score.get(t.artistId) ?? 0) + Math.max(1, t.playCount ?? 1));
+    }
+    const ids = [...score.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, limit)
+      .map(([id]) => id);
+    if (!ids.length) return [];
+    const res = await this.get<{ Items: Raw[] }>('/Items', {
+      userId: this.session.userId,
+      Ids: ids.join(','),
+      EnableImageTypes: 'Primary',
+      ImageTypeLimit: 1,
+    });
+    const byId = new Map(res.Items.map((a) => [a.Id as string, mapArtist(a)]));
+    return ids.map((id) => byId.get(id)).filter((a): a is Artist => !!a);
+  }
+
+  async favoriteArtists(): Promise<Artist[]> {
+    const r = await this.get<{ Items: Raw[] }>('/Artists/AlbumArtists', {
+      userId: this.session.userId,
+      IsFavorite: true,
+      SortBy: 'SortName',
+      EnableImageTypes: 'Primary',
+      ImageTypeLimit: 1,
+    });
+    return r.Items.map(mapArtist).filter((a) => a.isFavorite !== false);
+  }
+
+  /* ------------------------------------------------------------ genres */
+
+  async genres(limit = 60): Promise<Genre[]> {
+    const r = await this.get<{ Items: Raw[] }>('/MusicGenres', {
+      userId: this.session.userId,
+      SortBy: 'SortName',
+      Limit: limit,
+    });
+    return r.Items.map((g) => ({ id: g.Id, name: g.Name }));
+  }
+
+  async albumsByGenre(genreId: string, opts: { limit?: number; random?: boolean } = {}) {
+    const r = await this.items({
+      IncludeItemTypes: 'MusicAlbum',
+      GenreIds: genreId,
+      SortBy: opts.random ? 'Random' : 'SortName',
+      SortOrder: 'Ascending',
+      Limit: opts.limit ?? 200,
+      Fields: ALBUM_FIELDS,
+    });
+    return r.Items.map(mapAlbum);
+  }
+
+  /* ------------------------------------------------------------ playlists */
+
+  async createPlaylist(name: string, trackIds: string[] = []) {
+    const r = await this.post<{ Id: string }>('/Playlists', {
+      Name: name,
+      Ids: trackIds,
+      UserId: this.session.userId,
+      MediaType: 'Audio',
+    });
+    return r.Id;
+  }
+
+  async addToPlaylist(playlistId: string, trackIds: string[]) {
+    await this.post(p`/Playlists/${playlistId}/Items`, undefined, {
+      ids: trackIds.join(','),
+      userId: this.session.userId,
+    });
+  }
+
+  async setFavorite(itemId: string, favorite: boolean) {
+    const path = p`/UserFavoriteItems/${itemId}`;
+    const legacy = p`/Users/${this.session.userId}/FavoriteItems/${itemId}`;
+    try {
+      if (favorite) await this.post(path, undefined, { userId: this.session.userId });
+      else await this.del(path, { userId: this.session.userId });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) {
+        if (favorite) await this.post(legacy);
+        else await this.del(legacy);
+      } else {
+        throw e;
+      }
+    }
+  }
+}

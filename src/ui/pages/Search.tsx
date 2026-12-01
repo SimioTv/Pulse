@@ -1,0 +1,137 @@
+import type { Track } from '../../core/jellyfin/types';
+import { useEffect, useState } from 'react';
+import { Avatar } from '../components/Actions';
+import { AlbumCard, ArtistCard, Shelf } from '../components/Cards';
+import { Cover } from '../components/Cover';
+import { navigate } from '../router';
+import { IconClose, IconSearch } from '../components/Icons';
+import { TrackRow } from '../components/TrackRow';
+import { useClient } from '../../state/auth';
+import { useQuery } from '../../state/cache';
+import { usePlayer } from '../../state/player';
+
+let lastTerm = '';
+
+export function SearchPage() {
+  const client = useClient();
+  const player = usePlayer();
+  const [term, setTerm] = useState(lastTerm);
+  const [debounced, setDebounced] = useState(lastTerm.trim());
+
+  useEffect(() => {
+    lastTerm = term;
+    const t = setTimeout(() => setDebounced(term.trim()), 300);
+    return () => clearTimeout(t);
+  }, [term]);
+
+  const { data, loading, error } = useQuery(debounced.length >= 2 ? `search:${debounced.toLowerCase()}` : null, () =>
+    client.search(debounced),
+  );
+  const genres = useQuery('genres', () => client.genres(40));
+
+  const empty = data && !data.tracks.length && !data.albums.length && !data.artists.length;
+
+  return (
+    <div className="page page--search">
+      <header className="lib-head">
+        <Avatar />
+        <h1>Rechercher</h1>
+      </header>
+      <div className="search-box">
+        <IconSearch size={22} />
+        <input
+          className="search-input"
+          type="search"
+          inputMode="search"
+          enterKeyHint="search"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          placeholder="Artistes, albums ou titres"
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+        />
+        {term && (
+          <button className="icon-btn small" onClick={() => setTerm('')} aria-label="Effacer">
+            <IconClose size={20} />
+          </button>
+        )}
+      </div>
+
+      {debounced.length < 2 && genres.data && (
+        <section className="section">
+          <h2>Parcourir tout</h2>
+          <div className="genre-grid">
+            {genres.data.map((g, i) => (
+              <GenreTile key={g.id} id={g.id} name={g.name} index={i} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {loading && debounced.length >= 2 && !data && (
+        <div className="page-loading small">
+          <span className="spinner" />
+        </div>
+      )}
+      {error && <p className="empty">{error}</p>}
+      {empty && <p className="empty">Aucun résultat pour « {debounced} ».</p>}
+
+      {data && data.artists.length > 0 && (
+        <Shelf title="Artistes">
+          {data.artists.map((a) => (
+            <ArtistCard key={a.id} artist={a} />
+          ))}
+        </Shelf>
+      )}
+      {data && data.tracks.length > 0 && (
+        <section className="section">
+          <h2>Titres</h2>
+          <div className="track-list">
+            {data.tracks.slice(0, 12).map((t) => (
+              <TrackRow
+                key={t.id}
+                track={t}
+                onPlay={async () => {
+                  const source = { type: 'mix' as const, name: `Radio · ${t.title}` };
+                  let mix: Track[] = [];
+                  try {
+                    mix = (await client.instantMix(t.id, 50)).filter((m) => m.id !== t.id);
+                  } catch {
+                    /* lecture du titre seul */
+                  }
+                  void player.playTracks([t, ...mix], 0, { source });
+                }}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      {data && data.albums.length > 0 && (
+        <Shelf title="Albums">
+          {data.albums.map((a) => (
+            <AlbumCard key={a.id} album={a} />
+          ))}
+        </Shelf>
+      )}
+    </div>
+  );
+}
+
+/** Tuile de genre façon Spotify : couleur + pochette inclinée d'un album du genre. */
+function GenreTile({ id, name, index }: { id: string; name: string; index: number }) {
+  const client = useClient();
+  const { data } = useQuery(`genrecover:${id}`, () => client.albumsByGenre(id, { limit: 1, random: true }));
+  const album = data?.[0];
+  return (
+    <button
+      className="genre"
+      style={{ ['--hue' as string]: (index * 47 + 330) % 360 }}
+      onClick={() => navigate(`/genre/${id}/${encodeURIComponent(name)}`)}
+    >
+      <span>{name}</span>
+      {album && <Cover src={client.imageUrl(album.id, album.imageTag, 160)} className="genre__cover" />}
+    </button>
+  );
+}

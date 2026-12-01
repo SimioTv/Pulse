@@ -1,0 +1,28 @@
+# Dépendances et outils locaux
+node_modules/
+/node/
+/jdk/
+
+# Fichiers générés
+# (« / » en tête : seulement à la racine — le module natif plugins/pulse-native/android doit rester suivi)
+/dist/
+/android/
+/android-ancien-*/
+plugins/**/build/
+plugins/**/.gradle/
+*.apk
+
+# Secrets : ne jamais publier
+*.keystore
+*.jks
+keystore.properties
+.env
+.env.*
+
+# Éditeurs et systèmes
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+coverage/

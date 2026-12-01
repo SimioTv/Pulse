@@ -1,0 +1,232 @@
+import type { ReactNode, SVGProps } from 'react';
+
+type P = SVGProps<SVGSVGElement> & { size?: number };
+
+function Svg({ size = 24, children, ...rest }: P & { children: ReactNode }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...rest}>
+      {children}
+    </svg>
+  );
+}
+
+export const IconHome = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <Svg {...p}>
+    {filled ? (
+      <path d="M12 3.2 3 10v10.5c0 .6.4 1 1 1h5.5v-6.5h5v6.5H20c.6 0 1-.4 1-1V10l-9-6.8Z" />
+    ) : (
+      <path d="M12 3.2 3 10v10.5c0 .6.4 1 1 1h5.5v-6.5h5v6.5H20c.6 0 1-.4 1-1V10l-9-6.8Zm7 16.3h-2.5V13h-9v6.5H5v-8.5l7-5.3 7 5.3v8.5Z" />
+    )}
+  </Svg>
+);
+
+export const IconSearch = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <Svg {...p}>
+    <path
+      d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"
+      strokeWidth={filled ? 1.2 : 0}
+      stroke="currentColor"
+    />
+  </Svg>
+);
+
+export const IconLibrary = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <Svg {...p}>
+    <path d="M4 3h2v18H4V3Zm5 0h2v18H9V3Zm4.6.8 1.9-.6 5.4 17-1.9.6-5.4-17Z" opacity={filled ? 1 : 0.92} />
+  </Svg>
+);
+
+export const IconPlay = (p: P) => (
+  <Svg {...p}>
+    <path d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z" />
+  </Svg>
+);
+
+export const IconPause = (p: P) => (
+  <Svg {...p}>
+    <rect x="6" y="4" width="4.2" height="16" rx="1.2" />
+    <rect x="13.8" y="4" width="4.2" height="16" rx="1.2" />
+  </Svg>
+);
+
+export const IconNext = (p: P) => (
+  <Svg {...p}>
+    <path d="M5 5.2v13.6a.9.9 0 0 0 1.4.75L16 13v5.5a1 1 0 0 0 2 0v-13a1 1 0 0 0-2 0V11L6.4 4.45A.9.9 0 0 0 5 5.2Z" />
+  </Svg>
+);
+
+export const IconPrev = (p: P) => (
+  <Svg {...p}>
+    <path d="M19 5.2v13.6a.9.9 0 0 1-1.4.75L8 13v5.5a1 1 0 0 1-2 0v-13a1 1 0 0 1 2 0V11l9.6-6.55A.9.9 0 0 1 19 5.2Z" />
+  </Svg>
+);
+
+export const IconShuffle = (p: P) => (
+  <Svg {...p}>
+    <path d="M17 3.5 21 7l-4 3.5V8h-1.6c-1.2 0-2.3.6-3 1.6l-1.2 1.7-1.2-1.7.1-.1C11 7.7 13.1 6 15.4 6H17V3.5ZM3 6h2.6c2.3 0 4.4 1.7 5.3 3.5L13.5 14c.7 1 1.8 1.9 3 1.9H17v-2.5l4 3.6-4 3.5V18h-.5c-2.3 0-4.4-1.6-5.3-3.4L8.7 10.1C8 9 6.8 8 5.6 8H3V6Zm0 10h2.6c1.2 0 2.1-.7 2.8-1.6l1.2-1.7 1.2 1.7-.1.1C9.7 16.3 7.9 18 5.6 18H3v-2Z" />
+  </Svg>
+);
+
+export const IconRepeat = ({ one, ...p }: P & { one?: boolean }) => (
+  <Svg {...p}>
+    <path d="M7 6h10.2l-1.6-1.6L17 3l4 4-4 4-1.4-1.4L17.2 8H7a2 2 0 0 0-2 2v2H3v-2a4 4 0 0 1 4-4Zm12 6h2v2a4 4 0 0 1-4 4H6.8l1.6 1.6L7 21l-4-4 4-4 1.4 1.4L6.8 16H17a2 2 0 0 0 2-2v-2Z" />
+    {one && (
+      <text x="12" y="14.6" fontSize="7" fontWeight="800" textAnchor="middle" fontFamily="system-ui">
+        1
+      </text>
+    )}
+  </Svg>
+);
+
+export const IconHeart = ({ filled, ...p }: P & { filled?: boolean }) => (
+  <Svg {...p}>
+    {filled ? (
+      <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3.1 4.5 7 4.5c2 0 3.6 1.1 5 2.8 1.4-1.7 3-2.8 5-2.8 3.9 0 6.1 3.8 4.6 7.3C19.5 16.4 12 21 12 21Z" />
+    ) : (
+      <path d="M7 4.5c2 0 3.6 1.1 5 2.8 1.4-1.7 3-2.8 5-2.8 3.9 0 6.1 3.8 4.6 7.3C19.5 16.4 12 21 12 21s-7.5-4.6-9.6-9.2C.9 8.3 3.1 4.5 7 4.5Zm0 2c-2.4 0-3.7 2.3-2.8 4.5 1.4 3 5.8 6.2 7.8 7.6 2-1.4 6.4-4.6 7.8-7.6.9-2.2-.4-4.5-2.8-4.5-1.6 0-2.8 1-4.2 2.9L12 10.4l-.8-1C9.8 7.5 8.6 6.5 7 6.5Z" />
+    )}
+  </Svg>
+);
+
+export const IconChevronDown = (p: P) => (
+  <Svg {...p}>
+    <path d="m12 15.6-6.7-6.7 1.4-1.4 5.3 5.3 5.3-5.3 1.4 1.4-6.7 6.7Z" />
+  </Svg>
+);
+
+export const IconBack = (p: P) => (
+  <Svg {...p}>
+    <path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2l1.4 1.4Z" />
+  </Svg>
+);
+
+export const IconMore = (p: P) => (
+  <Svg {...p}>
+    <circle cx="5" cy="12" r="1.8" />
+    <circle cx="12" cy="12" r="1.8" />
+    <circle cx="19" cy="12" r="1.8" />
+  </Svg>
+);
+
+export const IconQueue = (p: P) => (
+  <Svg {...p}>
+    <path d="M3 5h13v2H3V5Zm0 6h13v2H3v-2Zm0 6h8v2H3v-2Zm14-3.8V22l5-4.4-5-4.4Z" />
+  </Svg>
+);
+
+export const IconClose = (p: P) => (
+  <Svg {...p}>
+    <path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z" />
+  </Svg>
+);
+
+export const IconSettings = (p: P) => (
+  <Svg {...p}>
+    <path d="M13.9 2.5 14.4 5c.6.2 1.2.6 1.7 1l2.4-.8 1.9 3.3-1.9 1.7a6.7 6.7 0 0 1 0 2l1.9 1.7-1.9 3.3-2.4-.8c-.5.4-1.1.7-1.7 1l-.5 2.5h-3.8l-.5-2.5c-.6-.2-1.2-.6-1.7-1l-2.4.8-1.9-3.3 1.9-1.7a6.7 6.7 0 0 1 0-2L3.6 8.5l1.9-3.3 2.4.8c.5-.4 1.1-.7 1.7-1l.5-2.5h3.8ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />
+  </Svg>
+);
+
+export const IconAlbum = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
+  </Svg>
+);
+
+export const IconArtist = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm0 8.5c4.4 0 8 2.2 8 5V21H4v-2.5c0-2.8 3.6-5 8-5Zm0 2c-3.4 0-5.7 1.6-6 3h12c-.3-1.4-2.6-3-6-3Z" />
+  </Svg>
+);
+
+export const IconPlaylistAdd = (p: P) => (
+  <Svg {...p}>
+    <path d="M3 5h13v2H3V5Zm0 6h13v2H3v-2Zm0 6h9v2H3v-2Zm15-3h-3v-2h3V9h2v3h3v2h-3v3h-2v-3Z" />
+  </Svg>
+);
+
+export const IconPlayNext = (p: P) => (
+  <Svg {...p}>
+    <path d="M3 5h12v2H3V5Zm0 12h8v2H3v-2Zm0-6h8v2H3v-2Zm11 0 7 4-7 4v-8Z" />
+  </Svg>
+);
+
+export const IconDownload = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm1 3v6.6l2.3-2.3 1.4 1.4L12 17.4l-4.7-4.7 1.4-1.4 2.3 2.3V7h2Z" />
+  </Svg>
+);
+
+export const IconDownloaded = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6.6l-2.3-2.3-1.4 1.4 4.7 4.7 4.7-4.7-1.4-1.4-2.3 2.3V7Z" />
+  </Svg>
+);
+
+export const IconMoon = (p: P) => (
+  <Svg {...p}>
+    <path d="M14.5 2.5a9.5 9.5 0 1 0 7 15.9A8 8 0 0 1 14.5 2.5Zm-3.9 2.7a10 10 0 0 0 7.8 13.3A7.5 7.5 0 1 1 10.6 5.2Z" />
+  </Svg>
+);
+
+export const IconPin = (p: P) => (
+  <Svg {...p}>
+    <path d="m14.6 2.4 7 7-1.4 1.4-1-1-3.3 3.3.4 4.6-1.4 1.4-4.1-4.1-5.4 5.4-1.4-1.4 5.4-5.4-4.1-4.1 1.4-1.4 4.6.4L14.6 5l-1-1 1-1.6Z" />
+  </Svg>
+);
+
+export const IconPlus = (p: P) => (
+  <Svg {...p}>
+    <path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7V4Z" />
+  </Svg>
+);
+
+export const IconGrid = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 4h7v7H4V4Zm2 2v3h3V6H6Zm7-2h7v7h-7V4Zm2 2v3h3V6h-3ZM4 13h7v7H4v-7Zm2 2v3h3v-3H6Zm7-2h7v7h-7v-7Zm2 2v3h3v-3h-3Z" />
+  </Svg>
+);
+
+export const IconList = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 5h16v2H4V5Zm0 6h16v2H4v-2Zm0 6h16v2H4v-2Z" />
+  </Svg>
+);
+
+export const IconSort = (p: P) => (
+  <Svg {...p}>
+    <path d="m8 3 4 4-1.4 1.4L9 6.8V15H7V6.8L5.4 8.4 4 7l4-4Zm9 6v8.2l1.6-1.6L20 17l-4 4-4-4 1.4-1.4 1.6 1.6V9h2Z" />
+  </Svg>
+);
+
+export const IconChevronRight = (p: P) => (
+  <Svg {...p}>
+    <path d="m9.4 4.6 7.4 7.4-7.4 7.4L8 18l6-6-6-6 1.4-1.4Z" />
+  </Svg>
+);
+
+export const IconEqualizer = (p: P) => (
+  <Svg {...p}>
+    <path
+      d="M6 3h2v6h2v2H8v10H6V11H4V9h2V3Zm7 0h2v12h2v2h-2v4h-2v-4h-2v-2h2V3Zm6 0h2v4h2v2h-2v12h-2V9h-2V7h2V3Z"
+      transform="translate(-1.5 0)"
+    />
+  </Svg>
+);
+
+export const IconRadio = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm-4.2-2.2 1.4 1.4a4 4 0 0 0 0 5.6l-1.4 1.4a6 6 0 0 1 0-8.4Zm8.4 0a6 6 0 0 1 0 8.4l-1.4-1.4a4 4 0 0 0 0-5.6l1.4-1.4ZM5 5l1.4 1.4a8 8 0 0 0 0 11.2L5 19A10 10 0 0 1 5 5Zm14 0a10 10 0 0 1 0 14l-1.4-1.4a8 8 0 0 0 0-11.2L19 5Z" />
+  </Svg>
+);
+
+export const IconCheck = (p: P) => (
+  <Svg {...p}>
+    <path d="m9.5 16.2-4.2-4.2-1.4 1.4 5.6 5.6 11-11-1.4-1.4-9.6 9.6Z" />
+  </Svg>
+);
+
+export const IconOffline = (p: P) => (
+  <Svg {...p}>
+    <path d="m3.3 2 18.7 18.7-1.4 1.4-5.9-5.9-2.7 3.4-10-12.4A15 15 0 0 1 4.3 5L1.9 3.4 3.3 2Zm8.7 3c3.6 0 7 1.3 9.6 3.4l-4.6 5.7-1.4-1.4 3.2-4A13 13 0 0 0 12 7c-1 0-2 .1-3 .3L7.4 5.7A15 15 0 0 1 12 5Z" />
+  </Svg>
+);

@@ -1,0 +1,410 @@
+import { useEffect, useRef, useState } from 'react';
+import { useElastic } from '../elastic';
+import { pushOverlay } from '../overlays';
+import { navigate } from '../router';
+import { useClient } from '../../state/auth';
+import { usePlayer, usePosition, useSleep } from '../../state/player';
+import { getSettings, updateSettings, useSettings } from '../../state/settings';
+import { openSleepTimer } from './Actions';
+import { formatTime } from '../../core/format';
+import { useDominantColor } from '../hooks/useDominantColor';
+import { vibrate } from '../haptics';
+import { Cover } from './Cover';
+import {
+  IconChevronDown,
+  IconMoon,
+  IconMore,
+  IconNext,
+  IconPause,
+  IconPlay,
+  IconPrev,
+  IconQueue,
+  IconRepeat,
+  IconShuffle,
+} from './Icons';
+import { FavoriteButton, openTrackMenu } from './TrackMenu';
+import { TrackRow } from './TrackRow';
+
+/* ------------------------------------------------------------ barre de progression */
+
+function SeekBar() {
+  const { seek } = usePlayer();
+  const { positionMs, durationMs, bufferedMs } = usePosition();
+  const settings = useSettings();
+  const [drag, setDragState] = useState<number | null>(null);
+  // Référence en plus de l'état : la fin du geste lit toujours la dernière valeur.
+  const dragRef = useRef<number | null>(null);
+  const setDrag = (v: number | null) => {
+    dragRef.current = v;
+    setDragState(v);
+  };
+  const commit = () => {
+    const v = dragRef.current;
+    if (v !== null) void seek(v);
+    setDrag(null);
+  };
+  const shown = drag ?? positionMs;
+  const max = Math.max(durationMs, 1);
+  const pct = Math.min(100, (shown / max) * 100);
+  const buf = Math.min(100, (bufferedMs / max) * 100);
+  return (
+    <div className="seek">
+      <div className="seek__track" style={{ ['--pct' as string]: `${pct}%`, ['--buf' as string]: `${buf}%` }}>
+        <input
+          type="range"
+          min={0}
+          max={max}
+          step={500}
+          value={Math.min(shown, max)}
+          aria-label="Position"
+          onChange={(e) => setDrag(Number(e.target.value))}
+          onPointerUp={commit}
+          onTouchEnd={commit}
+          onKeyUp={commit}
+          onBlur={commit}
+        />
+      </div>
+      <div className="seek__times">
+        <span>{formatTime(shown)}</span>
+        <button
+          className="seek__total"
+          onClick={() => updateSettings({ timeDisplay: settings.timeDisplay === 'total' ? 'remaining' : 'total' })}
+          aria-label="Basculer durée totale / temps restant"
+        >
+          {settings.timeDisplay === 'remaining'
+            ? `-${formatTime(Math.max(0, durationMs - shown))}`
+            : formatTime(durationMs)}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function MiniProgress() {
+  const { positionMs, durationMs } = usePosition();
+  const pct = durationMs > 0 ? Math.min(100, (positionMs / durationMs) * 100) : 0;
+  return (
+    <div className="mini__progress">
+      <div style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ mini-lecteur */
+
+export function MiniPlayer({ onOpen }: { onOpen: () => void }) {
+  const client = useClient();
+  const { current, isPlaying, buffering, toggle, next, previous } = usePlayer();
+  const art = current ? client.imageUrl(current.imageId, current.imageTag, 160) : undefined;
+  const color = useDominantColor(getSettings().dynamicColors ? art : undefined, 'var(--surface-2)');
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  if (!current) return null;
+  return (
+    <div
+      className="mini"
+      style={{ ['--mini-bg' as string]: color }}
+      onClick={onOpen}
+      onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+      onTouchEnd={(e) => {
+        const t = touch.current;
+        touch.current = null;
+        if (!t) return;
+        const dx = e.changedTouches[0].clientX - t.x;
+        const dy = e.changedTouches[0].clientY - t.y;
+        if (Math.abs(dx) > 70 && Math.abs(dy) < 40) {
+          e.preventDefault();
+          vibrate();
+          void (dx < 0 ? next() : previous());
+        } else if (dy < -40 && Math.abs(dx) < 40) {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
+    >
+      <Cover src={art} className="cover--mini" eager />
+      <div className="mini__text">
+        <span className="mini__title">{current.title}</span>
+        <span className="mini__artist">{current.artist}</span>
+      </div>
+      <FavoriteButton id={current.id} initial={current.isFavorite} size={22} />
+      <button
+        className="icon-btn mini__play"
+        aria-label={isPlaying ? 'Pause' : 'Lecture'}
+        onClick={(e) => {
+          e.stopPropagation();
+          void toggle();
+        }}
+      >
+        {isPlaying ? <IconPause size={26} /> : <IconPlay size={26} />}
+        {buffering && <span className="spinner spinner--ring" />}
+      </button>
+      <MiniProgress />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ lecteur plein écran */
+
+export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const client = useClient();
+  const p = usePlayer();
+  const [showQueue, setShowQueue] = useState(false);
+  const [dragY, setDragY] = useState(0);
+  const start = useRef<{ x: number; y: number; t: number } | null>(null);
+  const cur = p.current;
+  const art = cur ? client.imageUrl(cur.imageId, cur.imageTag, 900) : undefined;
+  const color = useDominantColor(
+    cur && getSettings().dynamicColors ? client.imageUrl(cur.imageId, cur.imageTag, 160) : undefined,
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    return pushOverlay(onClose);
+  }, [open, onClose]);
+
+  useEffect(() => {
+    if (!showQueue) return;
+    return pushOverlay(() => setShowQueue(false));
+  }, [showQueue]);
+
+  useEffect(() => {
+    if (open && !cur) onClose();
+  }, [open, cur, onClose]);
+
+  if (!cur) return null;
+
+  const sourceLabel = p.source
+    ? {
+        album: 'Album',
+        artist: 'Artiste',
+        playlist: 'Playlist',
+        search: 'Recherche',
+        mix: 'Mix',
+        favorites: 'Favoris',
+        tracks: 'Titres',
+      }[p.source.type]
+    : 'En lecture';
+
+  return (
+    <div
+      className={`full ${open ? 'is-open' : ''}`}
+      style={{
+        ['--full-bg' as string]: color,
+        transform: open ? `translateY(${dragY}px)` : undefined,
+        transition: dragY ? 'none' : undefined,
+      }}
+      aria-hidden={!open}
+    >
+      <div
+        className="full__inner"
+        // File d'attente ouverte : le lecteur derrière n'est plus ni touchable ni lu par TalkBack.
+        inert={showQueue}
+        onTouchStart={(e) => {
+          if (showQueue || (e.target as HTMLElement).closest('input')) return;
+          start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+        }}
+        onTouchMove={(e) => {
+          const s = start.current;
+          if (!s) return;
+          const dy = e.touches[0].clientY - s.y;
+          const dx = e.touches[0].clientX - s.x;
+          if (dy > 0 && Math.abs(dy) > Math.abs(dx)) setDragY(dy);
+        }}
+        onTouchEnd={() => {
+          const s = start.current;
+          start.current = null;
+          if (!s) return;
+          const fast = Date.now() - s.t < 250 && dragY > 60;
+          if (dragY > 160 || fast) onClose();
+          setDragY(0);
+        }}
+      >
+        <header className="full__head">
+          <button className="icon-btn" onClick={onClose} aria-label="Réduire">
+            <IconChevronDown size={30} />
+          </button>
+          <div className="full__source">
+            <small>{sourceLabel.toUpperCase()}</small>
+            <strong>{p.source?.name ?? cur.album}</strong>
+          </div>
+          <button className="icon-btn" onClick={() => openTrackMenu(cur)} aria-label="Plus d'options">
+            <IconMore />
+          </button>
+        </header>
+
+        <ArtSwipe art={art} onNext={() => void p.next()} onPrev={() => void p.previous()} />
+
+        <div className="full__meta">
+          <div className="full__titles">
+            <h1 className="marquee">{cur.title}</h1>
+            <button
+              className="full__artist"
+              onClick={() => {
+                if (cur.artistId) {
+                  onClose();
+                  navigate(`/artist/${cur.artistId}`);
+                }
+              }}
+            >
+              {cur.artist}
+            </button>
+          </div>
+          <FavoriteButton id={cur.id} initial={cur.isFavorite} size={28} />
+        </div>
+
+        <SeekBar />
+
+        <div className="full__controls">
+          <button
+            className={`icon-btn ${p.shuffle ? 'is-active dot' : ''}`}
+            onClick={() => void p.toggleShuffle()}
+            aria-label="Lecture aléatoire"
+          >
+            <IconShuffle size={26} />
+          </button>
+          <button className="icon-btn" onClick={() => void p.previous()} aria-label="Précédent">
+            <IconPrev size={36} />
+          </button>
+          <button
+            className="play-btn play-btn--xl"
+            onClick={() => {
+              vibrate();
+              void p.toggle();
+            }}
+            aria-label={p.isPlaying ? 'Pause' : 'Lecture'}
+          >
+            {p.isPlaying ? <IconPause size={34} /> : <IconPlay size={34} />}
+            {p.buffering && <span className="spinner spinner--ring" />}
+          </button>
+          <button className="icon-btn" onClick={() => void p.next()} aria-label="Suivant">
+            <IconNext size={36} />
+          </button>
+          <button
+            className={`icon-btn ${p.repeat !== 'off' ? 'is-active dot' : ''}`}
+            onClick={() => void p.cycleRepeat()}
+            aria-label="Répéter"
+          >
+            <IconRepeat size={26} one={p.repeat === 'one'} />
+          </button>
+        </div>
+
+        <div className="full__footer">
+          <SleepButton />
+          <span className="full__quality">{cur.album}</span>
+          <button className="icon-btn" onClick={() => setShowQueue(true)} aria-label="File d'attente">
+            <IconQueue />
+          </button>
+        </div>
+      </div>
+
+      {showQueue && <QueueSheet onClose={() => setShowQueue(false)} />}
+    </div>
+  );
+}
+
+function SleepButton() {
+  const sleep = useSleep();
+  const active = sleep.remainingMs > 0 || sleep.endOfTrack;
+  return (
+    <button
+      className={`icon-btn sleep-btn ${active ? 'is-active' : ''}`}
+      onClick={openSleepTimer}
+      aria-label="Minuterie de sommeil"
+    >
+      <IconMoon size={22} />
+      {active && <small>{sleep.endOfTrack ? 'fin' : formatTime(sleep.remainingMs)}</small>}
+    </button>
+  );
+}
+
+function ArtSwipe({ art, onNext, onPrev }: { art?: string; onNext: () => void; onPrev: () => void }) {
+  const [dx, setDx] = useState(0);
+  const s = useRef<{ x: number; y: number } | null>(null);
+  return (
+    <div
+      className="full__art"
+      onTouchStart={(e) => {
+        s.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }}
+      onTouchMove={(e) => {
+        if (!s.current) return;
+        const x = e.touches[0].clientX - s.current.x;
+        const y = e.touches[0].clientY - s.current.y;
+        if (Math.abs(x) > Math.abs(y)) {
+          e.stopPropagation();
+          setDx(x);
+        }
+      }}
+      onTouchEnd={(e) => {
+        if (Math.abs(dx) > 90) {
+          e.stopPropagation();
+          vibrate();
+          if (dx < 0) onNext();
+          else onPrev();
+        }
+        s.current = null;
+        setDx(0);
+      }}
+      style={{ transform: `translateX(${dx}px) rotate(${dx / 40}deg)`, transition: dx ? 'none' : undefined }}
+    >
+      <Cover src={art} className="cover--full" eager />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ file d'attente */
+
+function QueueSheet({ onClose }: { onClose: () => void }) {
+  const p = usePlayer();
+  const listRef = useRef<HTMLDivElement>(null);
+  useElastic(listRef);
+  const cur = p.current;
+  const upcoming = p.queue.slice(p.index + 1);
+
+  return (
+    <div className="queue" role="dialog" aria-label="File d'attente">
+      <header className="queue__head">
+        <button className="icon-btn" onClick={onClose} aria-label="Fermer">
+          <IconChevronDown size={30} />
+        </button>
+        <strong>File d'attente</strong>
+        <span />
+      </header>
+      <div className="elastic-clip elastic-clip--fill">
+        <div className="queue__list" ref={listRef}>
+          {cur && (
+            <>
+              <h3 className="queue__label">En cours de lecture</h3>
+              <TrackRow track={cur} onPlay={() => void p.toggle()} />
+            </>
+          )}
+          {upcoming.length > 0 && <h3 className="queue__label">À suivre{p.source ? ` · ${p.source.name}` : ''}</h3>}
+          {upcoming.map((t, i) => {
+            const qi = p.index + 1 + i;
+            return (
+              <div key={`${t.id}-${qi}`} className="queue__row">
+                <TrackRow track={t} onPlay={() => void p.skipTo(qi)} />
+                <div className="queue__actions">
+                  {qi > p.index + 1 && (
+                    <button className="icon-btn small" onClick={() => void p.move(qi, qi - 1)} aria-label="Monter">
+                      ▲
+                    </button>
+                  )}
+                  {qi < p.queue.length - 1 && (
+                    <button className="icon-btn small" onClick={() => void p.move(qi, qi + 1)} aria-label="Descendre">
+                      ▼
+                    </button>
+                  )}
+                  <button className="icon-btn small" onClick={() => void p.removeAt(qi)} aria-label="Retirer">
+                    ✕
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+          {upcoming.length === 0 && <p className="empty">Rien d'autre dans la file.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}

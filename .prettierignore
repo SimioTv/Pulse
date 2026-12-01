@@ -1,0 +1,9 @@
+/dist
+/android
+/android-ancien-*
+/node
+/jdk
+node_modules
+plugins/**/build
+assets/brand/*.svg
+package-lock.json

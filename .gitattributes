@@ -1,0 +1,18 @@
+# Fins de ligne : LF dans le dépôt, CRLF pour les scripts Windows.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binaires : jamais de conversion ni de diff texte.
+*.png binary
+*.jpg binary
+*.webp binary
+*.apk binary
+*.jar binary
+*.keystore binary
+*.jks binary
+
+# Logos vectoriels très lourds (tracés automatiques) : pas de diff ligne à ligne.
+assets/brand/*.svg -diff linguist-generated
+package-lock.json -diff linguist-generated

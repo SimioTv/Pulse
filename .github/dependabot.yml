@@ -1,0 +1,32 @@
+# Propose chaque semaine les mises à jour de dépendances (correctifs de sécurité inclus),
+# regroupées pour limiter le bruit. Rien n'est fusionné automatiquement.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      capacitor:
+        patterns: ['@capacitor/*']
+      outils:
+        dependency-type: development
+      app:
+        dependency-type: production
+        exclude-patterns: ['@capacitor/*']
+
+  - package-ecosystem: gradle
+    directory: /plugins/pulse-native/android
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      media3:
+        patterns: ['androidx.media3:*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

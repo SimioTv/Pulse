@@ -1,0 +1,63 @@
+# Pulse
+
+Lecteur de musique pour serveurs **Jellyfin**, pensé pour Android (One UI) et prévu pour d'autres plateformes.
+
+- Lecture native : Media3/ExoPlayer, notification, écran verrouillé, Bluetooth, lecture écran éteint
+- Albums, artistes, playlists, titres likés, radios, recherche par genre
+- Téléchargements hors ligne, reprise de la dernière écoute, minuterie de sommeil, normalisation du volume
+- Apparence personnalisable : thèmes Nuit / OLED / Prune, couleur d'accent, taille du texte, style des coins
+- HTTPS obligatoire, jeton chiffré dans l'Android Keystore (voir [docs/SECURITY.md](docs/SECURITY.md))
+
+## Identité visuelle
+
+Bleu Nuit `#141A24` · Rouge Corail `#FF4D5A` · Orange Pêche `#FF8552` · Framboise `#B33763` · Prune `#4F144C`.
+Logos sources dans `assets/brand/`. Les jetons de design sont dans `src/ui/theme/tokens.css`.
+
+## Construire l'APK (Windows)
+
+Prérequis : Node.js 22+ (installé, ou portable dans `node\`) et Android Studio, ouvert une fois pour installer le SDK Android 16 (API 36).
+Le script télécharge lui-même un JDK 21 si nécessaire (`jdk\`).
+
+```
+build-apk.cmd            → Pulse-debug.apk   (tests)
+build-apk.cmd -Release   → Pulse-release.apk (usage quotidien, signé avec pulse-release.keystore)
+```
+
+**Conserve `pulse-release.keystore` et son mot de passe** : ils sont indispensables pour installer les mises à jour. Ne les publie jamais.
+
+Sur le téléphone : Paramètres › Applications › Pulse › Batterie › **Non restreinte**.
+
+## Développer
+
+```bash
+npm install
+npm run dev        # interface dans le navigateur (lecteur web de secours)
+npm run check      # typage + lint + tests
+npm run format     # mise en forme
+npm run sync       # compile l'interface et met à jour le projet Android
+```
+
+Organisation du code et ajout d'une plateforme : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Historique des versions : [CHANGELOG.md](CHANGELOG.md).
+
+## Compilation automatique (GitHub)
+
+À chaque envoi sur `main`, GitHub Actions :
+
+1. vérifie le code (typage, lint, mise en forme, tests) ;
+2. construit un APK de test, téléchargeable 14 jours dans l'onglet **Actions** › dernière exécution › **Artifacts**.
+
+L'APK de GitHub est signé avec une clé de test différente de celle de ton PC : désinstalle Pulse avant de passer de l'un à l'autre. La version de tous les jours (`-Release`) reste construite sur ton PC, la clé de signature ne quitte jamais ta machine.
+
+Dependabot propose chaque semaine les mises à jour de dépendances (dont les correctifs de sécurité) sous forme de pull requests, jamais fusionnées automatiquement.
+
+## Publier une nouvelle version
+
+1. Changer `version` dans `package.json` (ex. `0.7.0`) : c'est la seule source du numéro de version.
+2. Ajouter une section dans `CHANGELOG.md`.
+3. Commit + tag `v0.7.0`.
+
+## Licence
+
+Code propriétaire, tous droits réservés (licence à définir avant toute publication).
+Pulse est une application indépendante, non affiliée au projet Jellyfin. Les composants open source utilisés sont listés dans l'app (Réglages › À propos › Licences).

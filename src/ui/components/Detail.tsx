@@ -1,0 +1,130 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { goBack } from '../router';
+import { usePlayer } from '../../state/player';
+import { getSettings } from '../../state/settings';
+import { useDominantColor } from '../hooks/useDominantColor';
+import { Cover } from './Cover';
+import { IconBack, IconPause, IconPlay, IconShuffle } from './Icons';
+
+/**
+ * Barre du haut qui devient opaque en défilant.
+ * Mise à jour directe du style (au plus une fois par image), sans re-rendu React pendant le défilement.
+ */
+export function TopBar({ title, color }: { title: string; color: string }) {
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = document.querySelector('.content');
+    const node = bar.current;
+    if (!el || !node) return;
+    let frame = 0;
+    let last = -1;
+    const update = () => {
+      frame = 0;
+      const solid = Math.min(1, Math.max(0, (el.scrollTop - 180) / 120));
+      if (solid === last) return;
+      last = solid;
+      node.style.setProperty('--topbar-o', String(solid));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return (
+    <div className="topbar" ref={bar} style={{ ['--topbar-bg' as string]: color }}>
+      <button className="icon-btn topbar__back" onClick={goBack} aria-label="Retour">
+        <IconBack />
+      </button>
+      <span className="topbar__title">{title}</span>
+    </div>
+  );
+}
+
+export function DetailHero({
+  image,
+  colorSource,
+  title,
+  kicker,
+  meta,
+  round,
+  children,
+}: {
+  image?: string;
+  colorSource?: string;
+  title: string;
+  kicker?: ReactNode;
+  meta?: ReactNode;
+  round?: boolean;
+  children?: ReactNode;
+}) {
+  const color = useDominantColor(getSettings().dynamicColors ? (colorSource ?? image) : undefined);
+  return (
+    <>
+      <TopBar title={title} color={color} />
+      <header className="hero" style={{ ['--hero-bg' as string]: color }}>
+        <Cover src={image} round={round} className="cover--hero" eager />
+        <h1 className={`hero__title ${title.length > 28 ? 'is-long' : ''}`}>{title}</h1>
+        {kicker && <div className="hero__kicker">{kicker}</div>}
+        {meta && <div className="hero__meta">{meta}</div>}
+      </header>
+      {children}
+    </>
+  );
+}
+
+/** Rangée d'actions : favoris/aléatoire + gros bouton lecture. */
+export function ActionRow({
+  isCurrentSource,
+  onPlay,
+  onShuffle,
+  left,
+}: {
+  isCurrentSource: boolean;
+  onPlay: () => void;
+  onShuffle: () => void;
+  left?: ReactNode;
+}) {
+  const { isPlaying, toggle } = usePlayer();
+  const playing = isCurrentSource && isPlaying;
+  return (
+    <div className="action-row">
+      <div className="action-row__left">{left}</div>
+      <button className="icon-btn" onClick={onShuffle} aria-label="Lecture aléatoire">
+        <IconShuffle size={28} />
+      </button>
+      <button
+        className="play-btn play-btn--lg"
+        onClick={() => (isCurrentSource ? void toggle() : onPlay())}
+        aria-label={playing ? 'Pause' : 'Lecture'}
+      >
+        {playing ? <IconPause size={28} /> : <IconPlay size={28} />}
+      </button>
+    </div>
+  );
+}
+
+export function LoadingPage() {
+  return (
+    <div className="page-loading">
+      <span className="spinner" />
+    </div>
+  );
+}
+
+export function ErrorPage({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <div className="page-error">
+      <p>{message}</p>
+      {onRetry && (
+        <button className="pill" onClick={onRetry}>
+          Réessayer
+        </button>
+      )}
+    </div>
+  );
+}

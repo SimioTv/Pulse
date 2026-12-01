@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Identité Pulse -->
+    <color name="pulse_background">#141A24</color>
+    <color name="pulse_coral">#FF4D5A</color>
+</resources>

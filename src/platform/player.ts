@@ -1,0 +1,271 @@
+import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+import type { RepeatMode, Track } from '../core/jellyfin/types';
+
+export interface NativeQueueItem {
+  id: string;
+  url: string;
+  title: string;
+  artist: string;
+  album: string;
+  albumArtist?: string;
+  artworkUrl?: string;
+  /** « application/x-mpegURL » pour un flux HLS transcodé. */
+  mimeType?: string;
+  playSessionId?: string;
+  /** Clé du cache hors ligne si le titre est téléchargé. */
+  cacheKey?: string;
+  /** Gain de normalisation (dB). */
+  gainDb?: number;
+  /** Copie complète du titre, rendue par getState() pour restaurer la file. */
+  track: Track;
+}
+
+export interface NativeState {
+  isPlaying: boolean;
+  playWhenReady: boolean;
+  buffering: boolean;
+  ended: boolean;
+  index: number;
+  mediaId: string | null;
+  count: number;
+  positionMs: number;
+  bufferedMs: number;
+  durationMs: number;
+  repeat: RepeatMode;
+  error?: string;
+  sleepRemainingMs?: number;
+  sleepEndOfTrack?: boolean;
+}
+
+export interface NativeFullState extends NativeState {
+  items: Track[];
+}
+
+export interface NativePlayerPlugin {
+  configure(opts: { serverUrl?: string; authHeader?: string; userId?: string }): Promise<void>;
+  setQueue(opts: {
+    items: NativeQueueItem[];
+    startIndex: number;
+    startPositionMs?: number;
+    play?: boolean;
+  }): Promise<void>;
+  addItems(opts: { items: NativeQueueItem[]; index?: number }): Promise<void>;
+  replaceAround(opts: { before: NativeQueueItem[]; after: NativeQueueItem[] }): Promise<void>;
+  removeItem(opts: { index: number }): Promise<void>;
+  moveItem(opts: { from: number; to: number }): Promise<void>;
+  play(): Promise<void>;
+  pause(): Promise<void>;
+  next(): Promise<void>;
+  previous(): Promise<void>;
+  seekTo(opts: { positionMs: number }): Promise<void>;
+  skipTo(opts: { index: number }): Promise<void>;
+  setRepeatMode(opts: { mode: RepeatMode }): Promise<void>;
+  stop(): Promise<void>;
+  getState(): Promise<NativeFullState>;
+  setOptions(opts: { normalize?: boolean }): Promise<void>;
+  setSleepTimer(opts: { minutes?: number; endOfTrack?: boolean }): Promise<void>;
+  openEqualizer(): Promise<void>;
+  addListener(event: 'state', cb: (s: NativeState) => void): Promise<PluginListenerHandle>;
+}
+
+/**
+ * Repli navigateur pour développer l'interface avec `npm run dev`.
+ * Sur le téléphone, c'est le service natif Media3 qui joue la musique.
+ */
+class NativePlayerWeb implements NativePlayerPlugin {
+  private audio = new Audio();
+  private items: NativeQueueItem[] = [];
+  private index = -1;
+  private repeat: RepeatMode = 'off';
+  private listeners = new Set<(s: NativeState) => void>();
+
+  constructor() {
+    this.audio.preload = 'auto';
+    const emit = () => this.emit();
+    for (const ev of ['play', 'pause', 'timeupdate', 'waiting', 'playing', 'durationchange', 'loadstart']) {
+      this.audio.addEventListener(ev, emit);
+    }
+    this.audio.addEventListener('ended', () => {
+      if (this.sleepEnd) {
+        this.sleepEnd = false;
+        if (this.index < this.items.length - 1) this.load(this.index + 1, false);
+        return;
+      }
+      if (this.repeat === 'one') {
+        this.audio.currentTime = 0;
+        void this.audio.play();
+      } else if (this.index < this.items.length - 1) {
+        this.load(this.index + 1, true);
+      } else if (this.repeat === 'all' && this.items.length) {
+        this.load(0, true);
+      } else {
+        this.emit(true);
+      }
+    });
+  }
+
+  private load(i: number, play: boolean, pos = 0) {
+    this.index = i;
+    const item = this.items[i];
+    if (!item) return;
+    this.audio.src = item.url;
+    this.audio.currentTime = pos / 1000;
+    if (play) void this.audio.play().catch(() => undefined);
+    this.updateMediaSession();
+    this.emit();
+  }
+
+  private updateMediaSession() {
+    const item = this.items[this.index];
+    if (!item || !('mediaSession' in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: item.title,
+      artist: item.artist,
+      album: item.album,
+      artwork: item.artworkUrl ? [{ src: item.artworkUrl, sizes: '512x512' }] : [],
+    });
+    navigator.mediaSession.setActionHandler('nexttrack', () => void this.next());
+    navigator.mediaSession.setActionHandler('previoustrack', () => void this.previous());
+  }
+
+  private snapshot(ended = false): NativeState {
+    const a = this.audio;
+    return {
+      isPlaying: !a.paused && !a.ended,
+      playWhenReady: !a.paused,
+      buffering: a.readyState < 3 && !a.paused,
+      ended,
+      index: this.index,
+      mediaId: this.items[this.index]?.id ?? null,
+      count: this.items.length,
+      positionMs: Math.round(a.currentTime * 1000),
+      bufferedMs: 0,
+      durationMs: Number.isFinite(a.duration) ? Math.round(a.duration * 1000) : 0,
+      repeat: this.repeat,
+      sleepRemainingMs: this.sleepEnds ? Math.max(0, this.sleepEnds - Date.now()) : 0,
+      sleepEndOfTrack: this.sleepEnd,
+    };
+  }
+
+  private emit(ended = false) {
+    const s = this.snapshot(ended);
+    this.listeners.forEach((cb) => cb(s));
+  }
+
+  async configure() {}
+  async setQueue({
+    items,
+    startIndex,
+    startPositionMs,
+    play,
+  }: {
+    items: NativeQueueItem[];
+    startIndex: number;
+    startPositionMs?: number;
+    play?: boolean;
+  }) {
+    this.items = items;
+    if (!items.length) {
+      this.audio.pause();
+      this.audio.removeAttribute('src');
+      this.index = -1;
+      this.emit();
+      return;
+    }
+    this.load(Math.min(startIndex, items.length - 1), play ?? true, startPositionMs ?? 0);
+  }
+  async addItems({ items, index }: { items: NativeQueueItem[]; index?: number }) {
+    const wasEmpty = this.items.length === 0;
+    if (index === undefined || index >= this.items.length) this.items.push(...items);
+    else {
+      this.items.splice(index, 0, ...items);
+      if (index <= this.index) this.index += items.length;
+    }
+    if (wasEmpty) this.load(0, true);
+    else this.emit();
+  }
+  async replaceAround({ before, after }: { before: NativeQueueItem[]; after: NativeQueueItem[] }) {
+    const cur = this.items[this.index];
+    if (!cur) return;
+    this.items = [...before, cur, ...after];
+    this.index = before.length;
+    this.emit();
+  }
+  async removeItem({ index }: { index: number }) {
+    if (index === this.index) {
+      this.items.splice(index, 1);
+      if (this.items.length) this.load(Math.min(index, this.items.length - 1), !this.audio.paused);
+      else await this.setQueue({ items: [], startIndex: 0 });
+      return;
+    }
+    this.items.splice(index, 1);
+    if (index < this.index) this.index--;
+    this.emit();
+  }
+  async moveItem({ from, to }: { from: number; to: number }) {
+    const [it] = this.items.splice(from, 1);
+    this.items.splice(to, 0, it);
+    if (this.index === from) this.index = to;
+    else if (from < this.index && to >= this.index) this.index--;
+    else if (from > this.index && to <= this.index) this.index++;
+    this.emit();
+  }
+  async play() {
+    await this.audio.play().catch(() => undefined);
+  }
+  async pause() {
+    this.audio.pause();
+  }
+  async next() {
+    if (this.index < this.items.length - 1) this.load(this.index + 1, true);
+    else if (this.repeat === 'all' && this.items.length) this.load(0, true);
+  }
+  async previous() {
+    if (this.audio.currentTime > 3 || this.index <= 0) this.audio.currentTime = 0;
+    else this.load(this.index - 1, true);
+  }
+  async seekTo({ positionMs }: { positionMs: number }) {
+    this.audio.currentTime = positionMs / 1000;
+  }
+  async skipTo({ index }: { index: number }) {
+    this.load(index, true);
+  }
+  async setRepeatMode({ mode }: { mode: RepeatMode }) {
+    this.repeat = mode;
+    this.emit();
+  }
+  async stop() {
+    await this.setQueue({ items: [], startIndex: 0 });
+  }
+  private sleepEnds = 0;
+  private sleepEnd = false;
+  private sleepTimer: ReturnType<typeof setTimeout> | undefined;
+  async setOptions() {}
+  async setSleepTimer({ minutes, endOfTrack }: { minutes?: number; endOfTrack?: boolean }) {
+    clearTimeout(this.sleepTimer);
+    this.sleepEnds = 0;
+    this.sleepEnd = !!endOfTrack;
+    if (minutes && minutes > 0) {
+      this.sleepEnds = Date.now() + minutes * 60000;
+      this.sleepTimer = setTimeout(() => {
+        this.sleepEnds = 0;
+        this.audio.pause();
+      }, minutes * 60000);
+    }
+    this.emit();
+  }
+  async openEqualizer() {
+    throw new Error('Égaliseur disponible uniquement sur le téléphone');
+  }
+  async getState(): Promise<NativeFullState> {
+    return { ...this.snapshot(), items: this.items.map((i) => i.track) };
+  }
+  async addListener(_event: 'state', cb: (s: NativeState) => void): Promise<PluginListenerHandle> {
+    this.listeners.add(cb);
+    return { remove: async () => void this.listeners.delete(cb) };
+  }
+}
+
+export const NativePlayer = registerPlugin<NativePlayerPlugin>('NativePlayer', {
+  web: () => new NativePlayerWeb(),
+});

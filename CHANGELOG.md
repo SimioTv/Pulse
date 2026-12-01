@@ -1,0 +1,65 @@
+# Historique des versions
+
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
+
+## [0.5.1] — 2026-12-01
+
+### Ajouté
+
+- Quota de stockage des téléchargements (1 à 100 Go ou illimité) : estimation de la taille avant chaque téléchargement, jauge relative au quota, avertissement en cas de dépassement.
+- Adresse du serveur pré-remplie avec `https://` à la connexion (adresse collée en entier gérée sans doublon).
+- Une petite surprise bien cachée.
+- Dépôt GitHub : compilation automatique (vérifications + APK de test), mises à jour de dépendances proposées chaque semaine, historique des versions.
+
+### Corrigé
+
+- File d'attente : le curseur de la barre de progression restait visible et utilisable par-dessus.
+- Défilement plus fluide : l'effet ressort de fin de liste déplace la liste au lieu de l'étirer (plus de texte déformé ni de redessin complet à chaque image), sans double mouvement quand on revient en arrière, et reste contenu dans les panneaux.
+- Barre du haut des pages album / artiste / playlist mise à jour sans recalcul de la page pendant le défilement.
+- Déplacer la tête de lecture ramenait au début du titre (position mal transmise au lecteur Android). Même correction pour la reprise de la dernière écoute au démarrage.
+- Icônes colorées géantes (aperçu de l'écran Apparence, épingles de la bibliothèque) à cause d'un ancien style.
+- Tirer pour actualiser se déclenchait trop facilement : geste plus long, seulement si la liste est déjà immobile en haut.
+- Fin de l'actualisation saccadée : la liste se relâche tout de suite, l'indicateur disparaît en fondu.
+
+### Technique
+
+- Version de l'app lue dans `package.json` à la compilation (plus de numéro écrit en dur).
+- Préparation du projet Android regroupée dans `scripts/prepare-android.mjs`, partagée par `build-apk.ps1` et la compilation GitHub.
+- Code mis en forme avec Prettier sur l'ensemble du projet.
+
+## [0.5.0] — 2026-12-01
+
+### Ajouté
+
+- Charte graphique et jetons de design (`src/ui/theme/tokens.css`).
+- Écran Apparence : thèmes Nuit / OLED / Prune, 6 couleurs d'accent ou couleur libre (contraste garanti), taille du texte, style des coins, animations réduites.
+- Écran Licences des composants open source.
+
+### Sécurité
+
+- Audit complet (voir `docs/SECURITY.md`) : verrouillage réseau de l'interface sur le serveur après connexion, sauvegardes cloud désactivées, certificats système uniquement, échappement des paramètres d'URL et des en-têtes, redirections refusées, règles de lint de sécurité.
+
+### Technique
+
+- Code réorganisé en couches `core` / `platform` / `state` / `ui` pour préparer d'autres plateformes.
+- Outils : ESLint, Prettier, Vitest, TypeScript strict ; installation reproductible (`npm ci`).
+
+## [0.4.0]
+
+- Nouvelle identité : nom **Pulse**, logo, icônes et écran de démarrage, palette (Bleu Nuit, Rouge Corail, Orange Pêche, Framboise, Prune), identifiant `app.pulse.mobile`.
+
+## [0.3.0]
+
+- Avance rapide fiable (fichier d'origine ou HLS), affichage durée totale / temps restant, barre de progression fluide.
+- Catégorie « Nouvelles sorties » par date de sortie, recommandations renouvelables.
+- Défilement plus fluide, effet élastique en haut et en bas des listes.
+- Réglages des téléchargements repensés.
+
+## [0.2.0]
+
+- Accueil et bibliothèque inspirés des grands services de streaming.
+- Téléchargements hors ligne (Media3), reprise de la dernière écoute, réglages enrichis (qualité Wi-Fi / mobile, normalisation, minuterie de sommeil, égaliseur).
+
+## [0.1.0]
+
+- Première version Android : connexion HTTPS à Jellyfin, albums, artistes, playlists, lecture native en arrière-plan.

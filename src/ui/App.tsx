@@ -1,0 +1,182 @@
+import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { BottomNav } from './components/BottomNav';
+import { FullPlayer, MiniPlayer } from './components/Player';
+import { TrackMenuHost } from './components/TrackMenu';
+import { closeTopOverlay } from './overlays';
+import { SheetHost } from './components/Sheet';
+import { useElastic } from './elastic';
+import { initNetwork } from '../platform/network';
+import { AlbumPage } from './pages/Album';
+import { BrowseArtistsPage, GenrePage } from './pages/Browse';
+import { LikedPage } from './pages/Liked';
+import { ArtistPage } from './pages/Artist';
+import { HomePage } from './pages/Home';
+import { LibraryPage } from './pages/Library';
+import { LoginPage } from './pages/Login';
+import { PlaylistPage } from './pages/Playlist';
+import { SearchPage } from './pages/Search';
+import { SettingsPage } from './pages/Settings';
+import { AppearancePage } from './pages/Appearance';
+import { LicensesPage } from './pages/Licenses';
+import { isRootHash, parse, useHash, type Route } from './router';
+import { AuthProvider, useAuth } from '../state/auth';
+import { initDownloads } from '../state/downloads';
+import { PlayerProvider, usePlayer } from '../state/player';
+import { useToast } from '../state/toast';
+import mark from './assets/pulse-mark.png';
+
+function Page({ route }: { route: Route }) {
+  switch (route.name) {
+    case 'search':
+      return <SearchPage />;
+    case 'library':
+      return <LibraryPage tab={route.tab} />;
+    case 'album':
+      return <AlbumPage id={route.id} />;
+    case 'artist':
+      return <ArtistPage id={route.id} />;
+    case 'playlist':
+      return <PlaylistPage id={route.id} />;
+    case 'settings':
+      return <SettingsPage />;
+    case 'appearance':
+      return <AppearancePage />;
+    case 'licenses':
+      return <LicensesPage />;
+    case 'liked':
+      return <LikedPage />;
+    case 'browseArtists':
+      return <BrowseArtistsPage />;
+    case 'genre':
+      return <GenrePage id={route.id} name={route.title} />;
+    default:
+      return <HomePage />;
+  }
+}
+
+function Toast() {
+  const t = useToast();
+  if (!t) return null;
+  return (
+    <div className="toast" key={t.id} role="status">
+      {t.text}
+    </div>
+  );
+}
+
+const scrollPositions = new Map<string, number>();
+
+function Shell() {
+  const hash = useHash();
+  const route = parse(hash);
+  const { current } = usePlayer();
+  const [fullOpen, setFullOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const prevHash = useRef(hash);
+
+  useEffect(() => {
+    void initDownloads();
+  }, []);
+
+  useElastic(contentRef, { refresh: true });
+
+  // Mémorise / restaure la position de défilement de chaque page.
+  useLayoutEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    const restore = scrollPositions.get(hash) ?? 0;
+    el.scrollTop = restore;
+    // Les pages en cache se dessinent tout de suite ; on réessaie après le rendu.
+    const t = setTimeout(() => (el.scrollTop = restore), 60);
+    prevHash.current = hash;
+    return () => clearTimeout(t);
+  }, [hash]);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    const onScroll = () => scrollPositions.set(prevHash.current, el.scrollTop);
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const closeFull = useCallback(() => setFullOpen(false), []);
+  const openFull = useCallback(() => setFullOpen(true), []);
+
+  return (
+    <div className={`app ${current ? 'has-player' : ''}`}>
+      <main className="content" ref={contentRef}>
+        <Page key={hash} route={route} />
+      </main>
+      <div className="dock">
+        <MiniPlayer onOpen={openFull} />
+        <BottomNav />
+      </div>
+      <FullPlayer open={fullOpen} onClose={closeFull} />
+      <TrackMenuHost />
+      <SheetHost />
+      <Toast />
+    </div>
+  );
+}
+
+function Root() {
+  const { status } = useAuth();
+  if (status === 'loading') {
+    return (
+      <div className="splash">
+        <img src={mark} alt="Pulse" />
+        <span className="spinner" />
+      </div>
+    );
+  }
+  if (status === 'signedOut') {
+    return (
+      <>
+        <LoginPage />
+        <Toast />
+      </>
+    );
+  }
+  return (
+    <PlayerProvider>
+      <Shell />
+    </PlayerProvider>
+  );
+}
+
+export default function App() {
+  useEffect(() => {
+    void initNetwork();
+  }, []);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined);
+
+    // Bouton Retour Android : ferme ce qui est ouvert, sinon revient en arrière,
+    // sinon met l'app en arrière-plan (la musique continue).
+    const sub = CapApp.addListener('backButton', () => {
+      if (closeTopOverlay()) return;
+      const active = document.activeElement as HTMLElement | null;
+      if (active && active.tagName === 'INPUT') {
+        active.blur();
+        return;
+      }
+      if (!isRootHash(location.hash)) history.back();
+      else void CapApp.minimizeApp();
+    });
+    return () => {
+      void sub.then((s) => s.remove());
+    };
+  }, []);
+
+  return (
+    <AuthProvider>
+      <Root />
+    </AuthProvider>
+  );
+}
