@@ -85,7 +85,7 @@ iOS : Capacitor iOS, plus un module Swift (AVPlayer + MPNowPlayingInfoCenter) qu
 | `AutoLibrary`                                                | Bibliothèque d'Android Auto (Récents, Albums, Playlists, Titres likés, recherche) et règles d'ajout à la file         |
 | `JellyfinApi`                                                | Requêtes Jellyfin natives (Auto) ; mêmes règles de flux que `core/jellyfin`                                           |
 | `NativeSession` / `SecureBox`                                | Session chiffrée conservée entre deux lancements ; chiffrement Keystore partagé                                       |
-| `PulseWidget`                                                | Widget de l'écran d'accueil                                                                                           |
+| `WidgetHub`, `PulseWidget*`                                  | Widgets de l'écran d'accueil (compact 4×1, lecteur et albums 4×2, pochette 2×2)                                       |
 | `NativePlayerPlugin`, `DownloadsPlugin`, `SecureStorePlugin` | Ponts avec l'interface                                                                                                |
 | `Lang`                                                       | Textes natifs dans la langue choisie dans Pulse (`res/values`, `res/values-fr`)                                       |
 
