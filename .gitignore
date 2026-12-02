@@ -26,3 +26,7 @@ keystore.properties
 .DS_Store
 Thumbs.db
 coverage/
+
+# Python
+__pycache__/
+*.pyc
