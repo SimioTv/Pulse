@@ -96,7 +96,7 @@ public class PlaybackService extends MediaLibraryService {
                         Player.EVENT_MEDIA_ITEM_TRANSITION,
                         Player.EVENT_PLAYBACK_STATE_CHANGED,
                         Player.EVENT_TIMELINE_CHANGED)) {
-                    PulseWidget.update(PlaybackService.this, player);
+                    WidgetHub.update(PlaybackService.this, player);
                 }
             }
         });
@@ -173,7 +173,7 @@ public class PlaybackService extends MediaLibraryService {
             library.release();
             library = null;
         }
-        PulseWidget.showIdle(this);
+        WidgetHub.showIdle(this);
         super.onDestroy();
     }
 }

@@ -16,14 +16,14 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     date: '2026-12-02',
     fr: [
       'Paroles synchronisées : touche l’icône de bulle dans le lecteur. Touche une ligne pour y aller.',
-      'Widget pour l’écran d’accueil : pochette, titre et commandes de lecture.',
+      'Trois widgets pour l’écran d’accueil : lecteur compact, lecteur avec tes derniers albums, et grande pochette.',
       'Android Auto : parcours tes albums, playlists et titres likés depuis la voiture.',
       'Pulse parle anglais : Réglages › Langue (suit la langue du téléphone par défaut).',
       'Ces notes s’affichent désormais après chaque mise à jour.',
     ],
     en: [
       'Synced lyrics: tap the speech-bubble icon in the player. Tap a line to jump to it.',
-      'Home screen widget: cover art, title and playback controls.',
+      'Three home screen widgets: compact player, player with your latest albums, and large cover art.',
       'Android Auto: browse your albums, playlists and liked songs from your car.',
       'Pulse now speaks English: Settings › Language (follows your phone’s language by default).',
       'These notes now show up after every update.',

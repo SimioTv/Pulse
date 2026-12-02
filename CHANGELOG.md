@@ -7,7 +7,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 ### Ajouté
 
 - **Paroles synchronisées** (Jellyfin 10.9+) : vue plein écran depuis le lecteur, ligne en cours mise en avant et suivie automatiquement, toucher une ligne pour y aller ; paroles non synchronisées affichées en texte simple ; indicateur de disponibilité sur le bouton.
-- **Widget de l'écran d'accueil** : pochette, titre, artiste, précédent / lecture / suivant ; ouvre Pulse si rien ne joue.
+- **Trois widgets pour l'écran d'accueil** : lecteur compact 4×1 ; lecteur et albums 4×2 (les 5 derniers albums écoutés, lancés d'un toucher même si rien ne joue) ; pochette 2×2 avec lecture / pause.
 - **Android Auto** : bibliothèque Récents · Albums · Playlists · Titres likés, recherche, commande vocale « Joue … sur Pulse » ; toucher un titre lance son album ou sa playlist. Fonctionne même si l'app n'a pas été ouverte (session native chiffrée).
 - **Anglais** : toute l'interface, le widget et Android Auto ; réglage Langue (langue du téléphone par défaut, Français, English).
 - **Nouveautés** : pop-up une seule fois après chaque mise à jour, et Réglages › À propos › Nouveautés.
@@ -15,7 +15,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 ### Technique
 
 - Textes de l'interface centralisés dans `src/i18n/messages.ts` (français et anglais côte à côte, traduction manquante = erreur de typage).
-- Service de lecture passé en `MediaLibraryService` (Media3) ; nouvelles classes natives `AutoLibrary`, `JellyfinApi`, `NativeSession`, `SecureBox`, `PulseWidget`, `Lang`.
+- Service de lecture passé en `MediaLibraryService` (Media3) ; nouvelles classes natives `AutoLibrary`, `JellyfinApi`, `NativeSession`, `SecureBox`, `WidgetHub` + `PulseWidget` / `PulseWidgetLarge` / `PulseWidgetSquare`, `Lang`.
 - Textes natifs en anglais par défaut (`values/`) et en français (`values-fr/`).
 
 ## [0.5.1] — 2026-12-01

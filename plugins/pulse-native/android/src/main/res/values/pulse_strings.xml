@@ -3,8 +3,14 @@
 <resources>
     <string name="pulse_download_channel">Downloads</string>
 
-    <string name="pulse_widget_label">Pulse</string>
+    <string name="pulse_widget_label">Compact player</string>
     <string name="pulse_widget_description">Cover art, title and playback controls</string>
+    <string name="pulse_widget_large_label">Player and albums</string>
+    <string name="pulse_widget_large_description">Player and your last 5 albums, one tap to play</string>
+    <string name="pulse_widget_square_label">Cover</string>
+    <string name="pulse_widget_square_description">Large cover art with play and pause</string>
+    <string name="pulse_widget_shelf_empty">Your recently played albums will show up here</string>
+    <string name="pulse_widget_play_album">Play this album</string>
     <string name="pulse_widget_idle">Tap to open</string>
     <string name="pulse_play">Play</string>
     <string name="pulse_pause">Pause</string>

@@ -27,7 +27,7 @@
             </intent-filter>
         </service>
 
-        <!-- Widget de l'écran d'accueil -->
+        <!-- Widgets de l'écran d'accueil : compact 4×1, lecteur et albums 4×2, pochette 2×2 -->
         <receiver
             android:name="app.pulse.mobile.bridge.PulseWidget"
             android:exported="false"
@@ -38,6 +38,30 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/pulse_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="app.pulse.mobile.bridge.PulseWidgetLarge"
+            android:exported="false"
+            android:label="@string/pulse_widget_large_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pulse_widget_large_info" />
+        </receiver>
+
+        <receiver
+            android:name="app.pulse.mobile.bridge.PulseWidgetSquare"
+            android:exported="false"
+            android:label="@string/pulse_widget_square_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pulse_widget_square_info" />
         </receiver>
 
         <!-- Téléchargements hors ligne -->

@@ -2,8 +2,14 @@
 <resources>
     <string name="pulse_download_channel">Téléchargements</string>
 
-    <string name="pulse_widget_label">Pulse</string>
+    <string name="pulse_widget_label">Lecteur compact</string>
     <string name="pulse_widget_description">Pochette, titre et commandes de lecture</string>
+    <string name="pulse_widget_large_label">Lecteur et albums</string>
+    <string name="pulse_widget_large_description">Lecteur et tes 5 derniers albums, à lancer d’un toucher</string>
+    <string name="pulse_widget_square_label">Pochette</string>
+    <string name="pulse_widget_square_description">Grande pochette avec lecture et pause</string>
+    <string name="pulse_widget_shelf_empty">Tes albums écoutés récemment apparaîtront ici</string>
+    <string name="pulse_widget_play_album">Lire cet album</string>
     <string name="pulse_widget_idle">Touche pour ouvrir</string>
     <string name="pulse_play">Lecture</string>
     <string name="pulse_pause">Pause</string>

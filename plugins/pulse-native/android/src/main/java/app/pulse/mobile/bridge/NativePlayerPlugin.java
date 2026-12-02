@@ -351,7 +351,7 @@ public class NativePlayerPlugin extends Plugin {
         if (streamQuality != null) NativeSession.setStreamQuality(getContext(), streamQuality);
         if (language != null) {
             NativeSession.setLanguage(getContext(), language);
-            main.post(() -> PulseWidget.render(getContext().getApplicationContext()));
+            main.post(() -> WidgetHub.renderAll(getContext().getApplicationContext()));
         }
         main.post(() -> {
             if (normalize != null) {
