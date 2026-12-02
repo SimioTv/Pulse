@@ -58,6 +58,7 @@ final class WidgetHub {
     private static final int SHELF_PX = 160;
     private static final int SHELF_SIZE = 5;
     private static final long SHELF_REFRESH_MS = 15 * 60_000L;
+    private static final int MAX_IMAGE_BYTES = 6 * 1024 * 1024;
     private static final int[] SHELF_IDS = {
             R.id.pulse_shelf_0, R.id.pulse_shelf_1, R.id.pulse_shelf_2, R.id.pulse_shelf_3, R.id.pulse_shelf_4};
 
@@ -283,10 +284,26 @@ final class WidgetHub {
             String header = AuthConfig.authHeaderFor(uri);
             if (header != null) c.setRequestProperty("Authorization", header);
             if (c.getResponseCode() != 200) return null;
-            Bitmap raw;
+            // Image lue en mémoire avec une limite, puis décodée à la taille utile (pas d'image géante en mémoire).
+            byte[] data;
             try (InputStream in = c.getInputStream()) {
-                raw = BitmapFactory.decodeStream(in);
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[16_384];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    if (out.size() > MAX_IMAGE_BYTES) return null;
+                }
+                data = out.toByteArray();
             }
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(data, 0, data.length, bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = 1;
+            while (Math.min(bounds.outWidth, bounds.outHeight) / (opts.inSampleSize * 2) >= size) opts.inSampleSize *= 2;
+            Bitmap raw = BitmapFactory.decodeByteArray(data, 0, data.length, opts);
             return raw == null ? null : rounded(raw, size, radius);
         } catch (Exception e) {
             return null;

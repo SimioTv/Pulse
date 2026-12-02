@@ -515,7 +515,8 @@ public class NativePlayerPlugin extends Plugin {
                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                 .setExtras(extras);
         String art = o.optString("artworkUrl", "");
-        if (!art.isEmpty()) md.setArtworkUri(Uri.parse(art));
+        // Pochettes en HTTPS uniquement (comme l'audio).
+        if (!art.isEmpty() && art.regionMatches(true, 0, "https://", 0, 8)) md.setArtworkUri(Uri.parse(art));
 
         MediaItem.Builder builder = new MediaItem.Builder();
         if (!cacheKey.isEmpty()) builder.setCustomCacheKey(cacheKey);

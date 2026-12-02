@@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.session.LibraryResult;
 import androidx.media3.session.MediaConstants;
@@ -31,8 +32,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -47,8 +46,13 @@ import java.util.concurrent.Executors;
  * Identifiants : « cat|… », « album|id », « playlist|id », « t|contexte|idContexte|idTitre ».
  * Toucher un titre lance tout son album (ou sa playlist) à partir de ce titre.
  *
- * Sécurité : seule notre app peut fournir des URL de lecture ; les autres (voiture, Assistant)
- * ne désignent que des identifiants, toujours résolus auprès de notre serveur, en HTTPS.
+ * Sécurité :
+ *  - seule notre app peut fournir des URL de lecture ; les autres ne désignent que des identifiants,
+ *    toujours résolus auprès de notre serveur, en HTTPS ;
+ *  - parcourir la bibliothèque ou remplir la file : réservé aux appelants vérifiés (CallerValidator :
+ *    Pulse, système, Android Auto / Assistant / Wear OS signés par Google) ;
+ *  - les autres apps (montre d'un autre fabricant, télécommande…) gardent les commandes de lecture
+ *    (lecture, pause, suivant, avance) mais ne peuvent ni lire la bibliothèque ni modifier la file.
  */
 @OptIn(markerClass = UnstableApi.class)
 final class AutoLibrary implements MediaLibrarySession.Callback {
@@ -61,14 +65,6 @@ final class AutoLibrary implements MediaLibrarySession.Callback {
     private static final String CAT_PLAYLISTS = "cat|playlists";
     private static final String CAT_LIKED = "cat|liked";
     private static final String NOT_SIGNED_IN = "info|signin";
-
-    /** Applications autorisées à parcourir la bibliothèque, en plus de Pulse. */
-    private static final Set<String> BROWSERS = new HashSet<>(Arrays.asList(
-            "com.google.android.projection.gearhead", // Android Auto
-            "com.google.android.carassistant",
-            "com.android.car.media", // Android Automotive
-            "com.google.android.googlequicksearchbox", // Assistant
-            "com.android.systemui"));
 
     private final Context context;
     private final ListeningExecutorService io =
@@ -84,12 +80,28 @@ final class AutoLibrary implements MediaLibrarySession.Callback {
         io.shutdownNow();
     }
 
-    private boolean isSelf(MediaSession.ControllerInfo c) {
-        return context.getPackageName().equals(c.getPackageName());
+    private static boolean isSelf(MediaSession.ControllerInfo c) {
+        return CallerValidator.isSelf(c.getUid());
     }
 
     private boolean canBrowse(MediaSession.ControllerInfo c) {
-        return isSelf(c) || BROWSERS.contains(c.getPackageName());
+        return isSelf(c) || CallerValidator.isTrusted(context, c.getPackageName(), c.getUid());
+    }
+
+    @Override
+    public MediaSession.ConnectionResult onConnect(MediaSession session, MediaSession.ControllerInfo controller) {
+        if (canBrowse(controller)) {
+            return new MediaSession.ConnectionResult.AcceptedResultBuilder(session).build();
+        }
+        // App non vérifiée : commandes de lecture seulement, pas de modification de la file.
+        Player.Commands playbackOnly = MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS.buildUpon()
+                .remove(Player.COMMAND_CHANGE_MEDIA_ITEMS)
+                .remove(Player.COMMAND_SET_MEDIA_ITEM)
+                .remove(Player.COMMAND_SET_PLAYLIST_METADATA)
+                .build();
+        return new MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                .setAvailablePlayerCommands(playbackOnly)
+                .build();
     }
 
     private String str(int res) {

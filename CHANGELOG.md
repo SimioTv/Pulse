@@ -2,6 +2,18 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.6.1] — 2026-12-02
+
+Audit de sécurité de la 0.6.0 (détail dans `docs/SECURITY.md`).
+
+### Sécurité
+
+- **Applications autorisées vérifiées par signature** (`CallerValidator`) : la navigation dans la bibliothèque (Android Auto, Assistant, Wear OS) n'est plus accordée sur le seul nom du paquet, mais sur le certificat SHA-256 de l'app, le fait que ce nom appartienne bien à l'app appelante, ou la permission système `MEDIA_CONTENT_CONTROL`.
+- **Commandes limitées pour les autres apps** : lecture, pause, suivant, position restent possibles ; changer la file ou le titre en cours est refusé (`onConnect`).
+- **Taille des réponses plafonnée** côté natif : 8 Mo pour le JSON du serveur, 6 Mo pour une pochette de widget, décodée à taille réduite.
+- Pochettes transmises à la session média uniquement en HTTPS.
+- Compilation GitHub : actions épinglées par empreinte de commit, `npm audit` (failles élevées des dépendances de l'app), contrôle automatique des composants exportés du manifeste final (`scripts/audit-manifest.mjs`).
+
 ## [0.6.0] — 2026-12-02
 
 ### Ajouté

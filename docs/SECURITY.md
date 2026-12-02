@@ -42,7 +42,7 @@ Audit du code au 1er décembre 2026 (version 0.5.0). Ce document décrit le mod�
 
 ### Composants Android
 
-- `PlaybackService` est exporté (nécessaire pour l'écran verrouillé, le Bluetooth, la montre et Android Auto). **Seule Pulse peut fournir des URL de lecture**, uniquement en HTTPS. Android Auto, l'Assistant et l'interface système ne peuvent désigner que des identifiants de la bibliothèque, toujours résolus auprès du serveur connecté (`AutoLibrary`). La navigation dans la bibliothèque est réservée à une liste d'applications connues (Android Auto, Automotive, Assistant, interface système).
+- `PlaybackService` est exporté (nécessaire pour l'écran verrouillé, le Bluetooth, la montre et Android Auto). **Seule Pulse peut fournir des URL de lecture**, uniquement en HTTPS. Android Auto, l'Assistant et l'interface système ne peuvent désigner que des identifiants de la bibliothèque, toujours résolus auprès du serveur connecté (`AutoLibrary`). La navigation dans la bibliothèque est réservée aux applications dont la **signature** est vérifiée (`CallerValidator` : Android Auto, Assistant, Wear OS, Automotive), à l'interface système et aux apps titulaires de `MEDIA_CONTENT_CONTROL`. Les autres apps n'obtiennent que les commandes de lecture (pas de modification de la file).
 - Pour qu'Android Auto fonctionne sans ouvrir l'app, la session (adresse du serveur, en-tête d'authentification, identifiants) est **conservée chiffrée** (`NativeSession`, AES-256-GCM avec la même clé Keystore que le coffre de l'interface). Elle est effacée à la déconnexion et exclue des sauvegardes.
 - Widget : récepteur non exporté, `PendingIntent` immuables et explicites ; la pochette n'est téléchargée qu'en HTTPS, sans suivre de redirection.
 - `PulseDownloadService` n'est pas exporté.
@@ -52,6 +52,9 @@ Audit du code au 1er décembre 2026 (version 0.5.0). Ce document décrit le mod�
 
 - `npm ci` utilise les versions exactes de `package-lock.json` (constructions reproductibles).
 - Clé de signature personnelle (`pulse-release.keystore`), exclue du dépôt par `.gitignore`.
+- Actions GitHub épinglées par empreinte de commit (une étiquette `v4` peut être déplacée, une empreinte non) ; Dependabot propose les mises à jour.
+- `npm audit --omit=dev --audit-level=high` à chaque compilation.
+- `scripts/audit-manifest.mjs` fait échouer la compilation si un composant exporté imprévu, `allowBackup` ou le trafic HTTP en clair apparaît dans le manifeste final.
 
 ## Corrections apportées lors de l'audit (0.5.0)
 
@@ -66,11 +69,29 @@ Audit du code au 1er décembre 2026 (version 0.5.0). Ce document décrit le mod�
 | 7   | Repli navigateur du coffre en `localStorage`                      | `sessionStorage`                                      |
 | 8   | `npm install` non reproductible                                   | `npm ci` quand le fichier de verrouillage existe      |
 
+## Audit de la 0.6.1 (après la 0.6.0)
+
+Périmètre : tout ce qui a été ajouté en 0.6.0 (Android Auto, widgets, session native, paroles, Quick Connect, langues), plus une revue complète de l'interface, du stockage et de la chaîne de construction.
+
+| #   | Constat                                                                                                       | Gravité | Correction                                                           |
+| --- | ------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
+| 1   | Accès à la bibliothèque accordé sur le **nom** du paquet appelant, qu'une app tierce peut usurper             | Haute   | Vérification de l'uid et du certificat SHA-256 (`CallerValidator`)   |
+| 2   | Toute app connectée à la session pouvait remplacer la file de lecture par des identifiants de la bibliothèque | Moyenne | Commandes de modification de la file retirées aux apps non vérifiées |
+| 3   | Réponse JSON du serveur lue sans limite de taille (côté natif)                                                | Faible  | Plafond 8 Mo                                                         |
+| 4   | Pochette du widget décodée en pleine résolution, sans limite                                                  | Faible  | Plafond 6 Mo, décodage à taille réduite                              |
+| 5   | URI de pochette transmise telle quelle à la session média                                                     | Faible  | HTTPS uniquement                                                     |
+| 6   | Actions GitHub référencées par étiquette mobile (`@v4`)                                                       | Faible  | Épinglage par empreinte de commit                                    |
+| 7   | Pas de contrôle automatique des failles connues ni des composants exportés                                    | Faible  | `npm audit` et `audit-manifest.mjs` dans la compilation              |
+
+Vérifié sans problème : aucun secret dans `localStorage` ni dans les journaux ; jeton uniquement dans le coffre chiffré (Keystore) et la session native chiffrée ; HTTPS imposé et redirections refusées pour la lecture, les téléchargements et les rapports de lecture ; Quick Connect (secret jamais affiché, interrogation annulée en quittant l'écran, délai de 10 min) ; paroles rendues en texte, jamais en HTML ; récepteurs de widget non exportés et `PendingIntent` immuables.
+
 ## Risques acceptés
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.
 - **Contrôle de la lecture par d'autres apps** : comme tout lecteur Android, une app du téléphone peut envoyer lecture / pause / suivant à la session média. Elle ne peut pas injecter de contenu.
 - **Jeton à portée complète** : Jellyfin n'offre pas de jeton limité à la lecture. Le jeton est révocable depuis le tableau de bord Jellyfin (Appareils).
+- **Téléchargements partagés entre comptes** : les titres téléchargés restent sur le téléphone après un changement de compte ou de serveur, et restent lisibles. Ils sont supprimables dans Réglages › Téléchargements. Un cloisonnement par compte est prévu.
+- **Liste d'apps autorisées figée** : si Google change la clé de signature d'Android Auto, la navigation dans la bibliothèque s'arrêtera jusqu'à une mise à jour de Pulse (la lecture et les commandes continuent de fonctionner).
 - **Pas d'épinglage de certificat** : il casserait le renouvellement automatique Let's Encrypt. La validation par les autorités système est conservée.
 
 ## Bonnes pratiques côté serveur (recommandées)

@@ -12,6 +12,20 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.6.1',
+    date: '2026-12-02',
+    fr: [
+      'Sécurité renforcée : seules Android Auto, l’Assistant et l’interface du téléphone peuvent parcourir ta bibliothèque, après vérification de leur signature.',
+      'Les autres apps peuvent toujours mettre en pause ou passer au titre suivant, mais plus changer ce qui est lu.',
+      'Protection contre les réponses ou images anormalement lourdes venant du serveur.',
+    ],
+    en: [
+      'Tighter security: only Android Auto, Assistant and your phone’s system UI can browse your library, after their signature is checked.',
+      'Other apps can still pause or skip, but can no longer change what’s playing.',
+      'Protection against oversized responses or images from the server.',
+    ],
+  },
+  {
     version: '0.6.0',
     date: '2026-12-02',
     fr: [

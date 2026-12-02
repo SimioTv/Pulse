@@ -34,6 +34,8 @@ import java.util.UUID;
 final class JellyfinApi {
 
     static final String TRACK_FIELDS = "ParentId,Genres,DateCreated,MediaStreams";
+    /** Taille maximale acceptée pour une réponse JSON (protège la mémoire contre un serveur défaillant). */
+    private static final int MAX_JSON_BYTES = 8 * 1024 * 1024;
     private static final List<String> DIRECT_CODECS = Arrays.asList("mp3", "flac", "aac", "vorbis", "opus");
     private static final List<String> DIRECT_CONTAINERS =
             Arrays.asList("mp3", "flac", "ogg", "oga", "opus", "wav", "webm", "webma", "aac", "m4a");
@@ -81,7 +83,10 @@ final class JellyfinApi {
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
                 byte[] buf = new byte[16_384];
                 int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    if (out.size() > MAX_JSON_BYTES) throw new IOException("Réponse trop volumineuse");
+                }
                 return new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
             }
         } finally {
