@@ -106,7 +106,22 @@ Write-Host "SDK Android : $env:ANDROID_HOME"
 # ---------------------------------------------------------------- interface web
 Step 'Installation des dépendances'
 # Versions exactes du fichier de verrouillage quand il existe (constructions reproductibles).
-if (Test-Path 'package-lock.json') { Run 'npm' @('ci', '--no-fund', '--no-audit') }
+$lockStale = (Test-Path 'package-lock.json') -and
+  ((Get-Item 'package.json').LastWriteTime -gt (Get-Item 'package-lock.json').LastWriteTime)
+if ($lockStale) {
+  # package.json a changé depuis la dernière installation : on recalcule package-lock.json.
+  Write-Host 'package.json a changé : mise à jour de package-lock.json...' -ForegroundColor Yellow
+  if (Test-Path 'node_modules') { Remove-Item 'node_modules' -Recurse -Force }
+  Run 'npm' @('install', '--no-fund', '--no-audit')
+}
+elseif (Test-Path 'package-lock.json') {
+  & npm ci --no-fund --no-audit
+  if ($LASTEXITCODE -ne 0) {
+    # package.json a changé (nouvelle dépendance) : on met package-lock.json à jour.
+    Write-Host 'Mise à jour de package-lock.json...' -ForegroundColor Yellow
+    Run 'npm' @('install', '--no-fund', '--no-audit')
+  }
+}
 else { Run 'npm' @('install', '--no-fund', '--no-audit') }
 
 Step "Compilation de l'interface"
