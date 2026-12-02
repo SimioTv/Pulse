@@ -4,6 +4,8 @@ import { navigate } from '../router';
 import { useClient } from '../../state/auth';
 import { Cover } from './Cover';
 import { t } from '../../i18n';
+import { useRef, type RefObject } from 'react';
+import { useElasticX } from '../elastic';
 
 export function AlbumCard({ album, subtitle }: { album: Album; subtitle?: string }) {
   const client = useClient();
@@ -48,14 +50,38 @@ export function PlaylistCard({ playlist }: { playlist: Playlist }) {
 }
 
 export function Shelf({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  useElasticX(rowRef);
   return (
     <section className="shelf">
       <div className="shelf__head">
         <h2>{title}</h2>
         {action}
       </div>
-      <div className="shelf__row">{children}</div>
+      <div className="shelf__row" ref={rowRef}>
+        {children}
+      </div>
     </section>
+  );
+}
+
+/** Rangée horizontale avec effet ressort aux deux bouts. */
+export function HScroll({
+  className,
+  children,
+  scrollRef,
+}: {
+  className: string;
+  children: ReactNode;
+  scrollRef?: RefObject<HTMLDivElement | null>;
+}) {
+  const own = useRef<HTMLDivElement>(null);
+  const ref = scrollRef ?? own;
+  useElasticX(ref);
+  return (
+    <div className={className} ref={ref}>
+      {children}
+    </div>
   );
 }
 

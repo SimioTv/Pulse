@@ -238,3 +238,137 @@ export function useElastic(ref: RefObject<HTMLElement | null>, opts: { refresh?:
     return attachElastic(el, { refresh });
   }, [ref, refresh]);
 }
+
+/* ------------------------------------------------------------ rangées horizontales */
+
+/**
+ * Même ressort pour les rangées qui défilent de gauche à droite (albums, artistes, « Lancer la lecture ») :
+ * tirer au-delà du premier ou du dernier élément fait glisser la rangée, qui revient en douceur.
+ * Un geste plutôt vertical est laissé à la page.
+ */
+export function attachElasticX(el: HTMLElement) {
+  let touching = false;
+  let decided = false;
+  let horizontal = false;
+  let startX = 0;
+  let startY = 0;
+  let lastX = 0;
+  let pull = 0; // > 0 : tiré vers la droite au début ; < 0 : vers la gauche à la fin
+  let prevLeft = el.scrollLeft;
+  let prevT = performance.now();
+  let velocity = 0;
+  let bounced: 'start' | 'end' | null = null;
+  let anim: Animation | null = null;
+
+  const reduced = () => document.documentElement.dataset.motion === 'reduced';
+  const maxLeft = () => Math.max(0, el.scrollWidth - el.clientWidth);
+  const atStart = () => el.scrollLeft <= 0;
+  const atEnd = () => el.scrollLeft >= maxLeft() - 1;
+  const rubber = (p: number) => {
+    const d = Math.max(1, el.clientWidth) * 0.3;
+    const x = Math.abs(p);
+    return Math.sign(p) * (1 - 1 / ((x * 0.55) / d + 1)) * d;
+  };
+  const apply = (p: number) => {
+    el.style.transform = p === 0 || reduced() ? '' : `translate3d(${rubber(p).toFixed(1)}px, 0, 0)`;
+  };
+  const release = () => {
+    el.style.transition = RELEASE;
+    pull = 0;
+    apply(0);
+    setTimeout(() => {
+      if (!touching) el.style.transition = '';
+    }, RELEASE_MS + 60);
+  };
+
+  const onStart = (e: TouchEvent) => {
+    touching = true;
+    decided = false;
+    horizontal = false;
+    anim?.cancel();
+    el.style.transition = '';
+    startX = lastX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  };
+
+  const onMove = (e: TouchEvent) => {
+    const x = e.touches[0].clientX;
+    const y = e.touches[0].clientY;
+    if (!decided) {
+      if (Math.abs(x - startX) < 8 && Math.abs(y - startY) < 8) return;
+      decided = true;
+      horizontal = Math.abs(x - startX) > Math.abs(y - startY);
+      lastX = x;
+      if (!horizontal) return;
+    }
+    if (!horizontal) return;
+    const dx = x - lastX;
+    lastX = x;
+    if (pull > 0 || (pull === 0 && dx > 0 && atStart())) {
+      pull = Math.max(0, pull + dx);
+      // Retour en arrière pendant le tirage : la rangée ne défile pas en même temps.
+      if (pull > 0 && el.scrollLeft !== 0) el.scrollLeft = 0;
+      apply(pull);
+    } else if (pull < 0 || (pull === 0 && dx < 0 && atEnd())) {
+      pull = Math.min(0, pull + dx);
+      const end = maxLeft();
+      if (pull < 0 && el.scrollLeft !== end) el.scrollLeft = end;
+      apply(pull);
+    }
+  };
+
+  const onEnd = () => {
+    touching = false;
+    if (pull !== 0) release();
+  };
+
+  const onScroll = () => {
+    const now = performance.now();
+    const dt = Math.max(1, now - prevT);
+    velocity = (el.scrollLeft - prevLeft) / dt;
+    prevLeft = el.scrollLeft;
+    prevT = now;
+    if (touching || reduced()) return;
+    if (!atStart() && !atEnd()) {
+      bounced = null;
+      return;
+    }
+    const edge = atStart() ? 'start' : 'end';
+    const v = Math.abs(velocity);
+    if (bounced === edge || v < 0.6) return;
+    bounced = edge;
+    const amp = Math.min(28, v * 12) * (edge === 'start' ? 1 : -1);
+    anim?.cancel();
+    anim = el.animate(
+      [
+        { transform: 'translate3d(0, 0, 0)', easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
+        { transform: `translate3d(${amp.toFixed(1)}px, 0, 0)`, offset: 0.3, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+        { transform: 'translate3d(0, 0, 0)' },
+      ],
+      { duration: 440 },
+    );
+  };
+
+  el.addEventListener('touchstart', onStart, { passive: true });
+  el.addEventListener('touchmove', onMove, { passive: true });
+  el.addEventListener('touchend', onEnd, { passive: true });
+  el.addEventListener('touchcancel', onEnd, { passive: true });
+  el.addEventListener('scroll', onScroll, { passive: true });
+  return () => {
+    el.removeEventListener('touchstart', onStart);
+    el.removeEventListener('touchmove', onMove);
+    el.removeEventListener('touchend', onEnd);
+    el.removeEventListener('touchcancel', onEnd);
+    el.removeEventListener('scroll', onScroll);
+    anim?.cancel();
+    el.style.transform = '';
+  };
+}
+
+export function useElasticX(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    return attachElasticX(el);
+  }, [ref]);
+}

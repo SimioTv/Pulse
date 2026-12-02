@@ -1,7 +1,7 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { Artist, Track } from '../../core/jellyfin/types';
 import { Avatar } from '../components/Actions';
-import { AlbumCard, ArtistCard, PlaylistCard, Shelf, SkeletonRow } from '../components/Cards';
+import { AlbumCard, ArtistCard, HScroll, PlaylistCard, Shelf, SkeletonRow } from '../components/Cards';
 import { Cover } from '../components/Cover';
 import { IconHeart, IconMore, IconOffline, IconShuffle } from '../components/Icons';
 import { useRefreshHandler } from '../elastic';
@@ -58,18 +58,19 @@ export function HomePage() {
           ))}
         </div>
       </header>
-      {net.connected ? <OnlineHome key={round} filter={filter} onRenew={refresh} /> : <OfflineHome />}
+      {net.connected ? <OnlineHome key={round} filter={filter} /> : <OfflineHome />}
     </div>
   );
 }
 
 /* ------------------------------------------------------------ en ligne */
 
-function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }) {
+function OnlineHome({ filter }: { filter: Filter }) {
   const client = useClient();
   const player = usePlayer();
   const show = (f: Filter) => filter === 'all' || filter === f;
-  const [seed] = useState(() => Math.random());
+  const [seed, setSeed] = useState(() => Math.random());
+  const pagerRef = useRef<HTMLDivElement>(null);
 
   const recentPlayed = useQuery('home:recentPlayed', () => client.recentlyPlayedAlbums(16));
   const recentAdded = useQuery('home:recentAdded', () => client.albums({ sort: 'recent', limit: 16 }));
@@ -103,6 +104,23 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
     }
     return out;
   }, [mostPlayed.data, favTracks.data, deepCuts.data, seed]);
+
+  // « Renouveler » : nouveau mélange de cette section seulement (la page entière : tirer vers le bas).
+  const [renewing, setRenewing] = useState(false);
+  const renewQuick = async () => {
+    if (renewing) return;
+    setRenewing(true);
+    invalidate('home:mostPlayed');
+    invalidate('home:favTracks');
+    invalidate('home:deepCuts');
+    try {
+      await Promise.all([mostPlayed.reload(), favTracks.reload(), deepCuts.reload()]);
+      setSeed(Math.random());
+      pagerRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
+    } finally {
+      setRenewing(false);
+    }
+  };
 
   const quick = useMemo(() => {
     const albums = recentPlayed.data?.length ? recentPlayed.data : (recentAdded.data?.items ?? []);
@@ -142,11 +160,11 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
           <p className="section__kicker">{t('home.basedOnListening')}</p>
           <div className="shelf__head">
             <h2>{t('home.jumpBackIn')}</h2>
-            <button className="link small" onClick={onRenew}>
+            <button className="link small" onClick={() => void renewQuick()} disabled={renewing}>
               {t('home.renew')}
             </button>
           </div>
-          <div className="pager">
+          <HScroll className="pager" scrollRef={pagerRef}>
             {quickTracks.map((tr, i) => (
               <div
                 key={tr.id}
@@ -173,7 +191,7 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
                 </button>
               </div>
             ))}
-          </div>
+          </HScroll>
         </section>
       )}
 

@@ -13,6 +13,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - **Anglais** : toute l'interface, le widget et Android Auto ; réglage Langue (langue du téléphone par défaut, Français, English).
 - **Nouveautés** : pop-up une seule fois après chaque mise à jour, et Réglages › À propos › Nouveautés.
 
+### Corrigé
+
+- « Renouveler » (Lancer la lecture) ne remélange plus que sa section ; la page entière reste actualisable en tirant vers le bas.
+- Effet ressort aussi sur les rangées horizontales (albums, artistes, Lancer la lecture), aux deux extrémités.
+
 ### Technique
 
 - Textes de l'interface centralisés dans `src/i18n/messages.ts` (français et anglais côte à côte, traduction manquante = erreur de typage).
