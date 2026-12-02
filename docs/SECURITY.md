@@ -85,12 +85,23 @@ Périmètre : tout ce qui a été ajouté en 0.6.0 (Android Auto, widgets, sessi
 
 Vérifié sans problème : aucun secret dans `localStorage` ni dans les journaux ; jeton uniquement dans le coffre chiffré (Keystore) et la session native chiffrée ; HTTPS imposé et redirections refusées pour la lecture, les téléchargements et les rapports de lecture ; Quick Connect (secret jamais affiché, interrogation annulée en quittant l'écran, délai de 10 min) ; paroles rendues en texte, jamais en HTML ; récepteurs de widget non exportés et `PendingIntent` immuables.
 
+## Audit de la 0.7.0
+
+Périmètre : thèmes (clair, automatique, fond d'écran), nouveau module natif `PulseSystemPlugin`, logo, widgets, téléchargements par compte.
+
+| #   | Constat                                                                                              | Gravité | Correction                                                             |
+| --- | ---------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------- |
+| 1   | Les téléchargements d'un compte restaient visibles et lisibles depuis un autre compte (risque 0.6.1) | Moyenne | Bibliothèque hors ligne séparée par compte ; fichiers partagés comptés |
+| 2   | `setWindowColor` reçoit une couleur venant de l'interface                                            | Faible  | Seul le format `#RRGGBB` est accepté, sinon refus                      |
+| 3   | Accent personnalisé ou du fond d'écran injecté dans les styles                                       | Faible  | Valeur validée (`#RRGGBB`), repli sur Rouge Corail                     |
+
+Vérifié sans problème : `PulseSystemPlugin` ne fait que lire la configuration du téléphone (aucune permission, aucun composant exporté, contrôle automatique du manifeste toujours vert) ; logos SVG statiques sans script, affichés comme images (jamais insérés dans la page) ; aucune nouvelle requête réseau ; clé de la bibliothèque hors ligne = identifiant d'utilisateur Jellyfin et hôte du serveur (aucun secret).
+
 ## Risques acceptés
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.
 - **Contrôle de la lecture par d'autres apps** : comme tout lecteur Android, une app du téléphone peut envoyer lecture / pause / suivant à la session média. Elle ne peut pas injecter de contenu.
 - **Jeton à portée complète** : Jellyfin n'offre pas de jeton limité à la lecture. Le jeton est révocable depuis le tableau de bord Jellyfin (Appareils).
-- **Téléchargements partagés entre comptes** : les titres téléchargés restent sur le téléphone après un changement de compte ou de serveur, et restent lisibles. Ils sont supprimables dans Réglages › Téléchargements. Un cloisonnement par compte est prévu.
 - **Liste d'apps autorisées figée** : si Google change la clé de signature d'Android Auto, la navigation dans la bibliothèque s'arrêtera jusqu'à une mise à jour de Pulse (la lecture et les commandes continuent de fonctionner).
 - **Pas d'épinglage de certificat** : il casserait le renouvellement automatique Let's Encrypt. La validation par les autorités système est conservée.
 

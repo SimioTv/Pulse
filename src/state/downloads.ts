@@ -9,8 +9,10 @@ import { locale, t } from '../i18n';
 
 /**
  * Bibliothèque hors ligne.
- * - Les fichiers audio sont gérés par le service natif (cache privé de l'app).
- * - Les métadonnées (titres, albums, playlists) sont gardées ici pour naviguer sans connexion.
+ * - Les fichiers audio sont gérés par le service natif (cache privé de l'app), une seule copie par titre.
+ * - Les métadonnées (titres, albums, playlists) sont gardées ici pour naviguer sans connexion,
+ *   séparément pour chaque compte (serveur + utilisateur) : un compte ne voit que ses propres téléchargements.
+ *   Un fichier partagé par deux comptes du même serveur n'est supprimé que lorsque plus aucun ne l'utilise.
  */
 
 export interface OfflineCollection {
@@ -32,8 +34,12 @@ interface OfflineDb {
   singles: string[];
 }
 
-const KEY = 'pulse.offline';
-let db: OfflineDb = load();
+const LEGACY_KEY = 'pulse.offline';
+const PREFIX = 'pulse.offline:';
+const empty = (): OfflineDb => ({ tracks: {}, collections: {}, singles: [] });
+/** Compte connecté (« utilisateur@serveur ») ; aucun tant que la session n'est pas chargée. */
+let account: string | undefined;
+let db: OfflineDb = empty();
 const states = new Map<string, NativeDownload>();
 let version = 0;
 let usedBytes = 0;
@@ -43,22 +49,79 @@ let waitingForWifi = false;
 const subs = new Set<() => void>();
 let pollTimer: ReturnType<typeof setInterval> | undefined;
 
-function load(): OfflineDb {
+function parse(raw: string | null): OfflineDb | undefined {
+  if (!raw) return undefined;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return { tracks: {}, collections: {}, singles: [], ...JSON.parse(raw) };
+    return { ...empty(), ...JSON.parse(raw) };
   } catch {
-    /* ignore */
+    return undefined;
   }
-  return { tracks: {}, collections: {}, singles: [] };
+}
+
+function load(key: string): OfflineDb {
+  try {
+    let raw = localStorage.getItem(PREFIX + key);
+    if (!raw) {
+      // Versions ≤ 0.6 : une seule bibliothèque, rattachée au premier compte qui se connecte.
+      raw = localStorage.getItem(LEGACY_KEY);
+      if (raw) {
+        localStorage.setItem(PREFIX + key, raw);
+        localStorage.removeItem(LEGACY_KEY);
+      }
+    }
+    return parse(raw) ?? empty();
+  } catch {
+    return empty();
+  }
 }
 
 function save() {
+  if (!account) return;
   try {
-    localStorage.setItem(KEY, JSON.stringify(db));
+    localStorage.setItem(PREFIX + account, JSON.stringify(db));
   } catch {
     toast(t('downloads.storageFull'));
   }
+}
+
+/** Identifiant de compte : utilisateur Jellyfin + hôte du serveur. */
+export function accountKey(serverUrl: string, userId: string) {
+  let host = serverUrl;
+  try {
+    host = new URL(serverUrl).host;
+  } catch {
+    /* adresse déjà normalisée */
+  }
+  return `${userId}@${host}`.toLowerCase();
+}
+
+/** Change de bibliothèque hors ligne quand le compte connecté change. */
+export function setDownloadsAccount(key: string | undefined) {
+  if (key === account) return;
+  account = key;
+  db = key ? load(key) : empty();
+  notify();
+}
+
+/** Titres téléchargés par les autres comptes de ce téléphone (leurs fichiers ne doivent pas être supprimés). */
+function usedByOtherAccounts(): Set<string> {
+  const ids = new Set<string>();
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(PREFIX) || k === PREFIX + account) continue;
+      const other = parse(localStorage.getItem(k));
+      if (other) for (const id of Object.keys(other.tracks)) ids.add(id);
+    }
+  } catch {
+    /* ignore */
+  }
+  return ids;
+}
+
+/** État natif d'un titre, seulement s'il appartient à la bibliothèque du compte connecté. */
+function ownState(trackId: string) {
+  return db.tracks[trackId] ? states.get(trackId) : undefined;
 }
 
 function notify() {
@@ -123,7 +186,7 @@ export async function initDownloads() {
 /* ------------------------------------------------------------------ lecture */
 
 export function isDownloaded(trackId: string) {
-  return states.get(trackId)?.state === 'done';
+  return ownState(trackId)?.state === 'done';
 }
 
 export function getOfflineTrack(trackId: string) {
@@ -242,9 +305,11 @@ async function purge(trackIds: string[]) {
   for (const id of orphans) delete db.tracks[id];
   save();
   notify();
-  if (orphans.length) {
+  const others = usedByOtherAccounts();
+  const files = orphans.filter((id) => !others.has(id));
+  if (files.length) {
     try {
-      await Downloads.remove({ ids: orphans });
+      await Downloads.remove({ ids: files });
     } catch {
       /* ignore */
     }
@@ -267,12 +332,21 @@ export async function removeTrack(trackId: string) {
   toast(t('downloads.removed'));
 }
 
+/** Supprime les téléchargements du compte connecté (les fichiers encore utilisés par un autre compte restent). */
 export async function removeAllDownloads() {
-  db = { tracks: {}, collections: {}, singles: [] };
+  const mine = Object.keys(db.tracks);
+  db = empty();
   save();
-  states.clear();
+  const others = usedByOtherAccounts();
   try {
-    await Downloads.removeAll();
+    if (others.size === 0) {
+      // Seul compte du téléphone : nettoyage complet, fichiers orphelins compris.
+      states.clear();
+      await Downloads.removeAll();
+    } else {
+      const files = mine.filter((id) => !others.has(id));
+      if (files.length) await Downloads.remove({ ids: files });
+    }
   } catch {
     /* ignore */
   }
@@ -294,7 +368,7 @@ function useVersion() {
 
 export function useTrackDownload(trackId: string | undefined) {
   useVersion();
-  return trackId ? states.get(trackId) : undefined;
+  return trackId ? ownState(trackId) : undefined;
 }
 
 export type CollectionStatus = { state: 'none' | 'downloading' | 'done' | 'partial'; percent: number };
@@ -305,7 +379,7 @@ export function collectionStatus(trackIds: string[]): CollectionStatus {
   let active = 0;
   let pctSum = 0;
   for (const id of trackIds) {
-    const d = states.get(id);
+    const d = ownState(id);
     if (!d) continue;
     if (d.state === 'done') {
       done++;
@@ -340,7 +414,7 @@ export function useOfflineLibrary() {
     freeBytes,
     totalBytes,
     waitingForWifi,
-    count: [...states.values()].filter((d) => d.state === 'done').length,
+    count: Object.keys(db.tracks).filter((id) => states.get(id)?.state === 'done').length,
   };
 }
 

@@ -3,14 +3,21 @@ import { createRoot } from 'react-dom/client';
 import App from './ui/App';
 import { getSettings, onSettingsChange } from './state/settings';
 import { applyAppearance } from './ui/theme/appearance';
+import { applySystemBars, getSystemInfo, initSystemUi, onSystemChange } from './platform/systemUi';
 import { resolveLang, setLang } from './i18n';
 import './ui/theme/tokens.css';
 import './ui/theme/app.css';
 
 setLang(resolveLang(getSettings().language));
-applyAppearance(getSettings());
+function applyTheme() {
+  const shown = applyAppearance(getSettings(), getSystemInfo());
+  applySystemBars(shown.light, shown.bg);
+}
+applyTheme();
+onSystemChange(applyTheme);
+initSystemUi();
 onSettingsChange((s, prev) => {
-  applyAppearance(s);
+  applyTheme();
   // Changer de langue recharge l'interface (la lecture, gérée par le service natif, continue).
   if (s.language !== prev.language) location.reload();
 });

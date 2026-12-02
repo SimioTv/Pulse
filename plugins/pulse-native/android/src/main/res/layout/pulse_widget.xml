@@ -32,7 +32,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="Pulse"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/pulse_widget_text"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -44,7 +44,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/pulse_widget_idle"
-            android:textColor="#B3BBCB"
+            android:textColor="@color/pulse_widget_muted"
             android:textSize="13sp" />
     </LinearLayout>
 

@@ -3,7 +3,7 @@ import { APP_VERSION } from '../../core/jellyfin/client';
 import { getLang, locale, t } from '../../i18n';
 import { notesToShow, RELEASE_NOTES, type ReleaseNote } from '../../i18n/releaseNotes';
 import { openSheet, Sheet } from './Sheet';
-import mark from '../assets/pulse-mark.png';
+import { BrandMark } from './Brand';
 
 const SEEN_KEY = 'pulse.seenVersion';
 
@@ -20,7 +20,7 @@ function WhatsNewSheet({ notes, onClose }: { notes: ReleaseNote[]; onClose: () =
   return (
     <Sheet onClose={onClose}>
       <div className="whatsnew">
-        <img src={mark} alt="" className="whatsnew__mark" />
+        <BrandMark className="whatsnew__mark" />
         <h2>{t('whatsnew.title', { version: notes[0].version })}</h2>
         {notes.map((n) => (
           <section key={n.version} className="whatsnew__release">

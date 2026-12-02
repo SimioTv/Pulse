@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import wordmark from '../assets/pulse-wordmark.png';
+import { BrandWordmark } from '../components/Brand';
 import { useAuth } from '../../state/auth';
 import { SCHEME_PREFIX, tidyServerInput } from '../../core/jellyfin/client';
 import { t } from '../../i18n';
@@ -78,7 +78,7 @@ export function LoginPage() {
   return (
     <div className="login">
       <div className="login__brand">
-        <img src={wordmark} alt="Pulse" className="login__logo" />
+        <BrandWordmark className="login__logo" />
         <p>{t('login.tagline')}</p>
       </div>
 

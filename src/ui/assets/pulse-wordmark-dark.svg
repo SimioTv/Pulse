@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1210 440">
+  <defs>
+    <linearGradient id="descend" gradientUnits="userSpaceOnUse" x1="390" y1="100" x2="440" y2="440">
+      <stop offset="0" stop-color="#FF8552"/>
+      <stop offset="0.3" stop-color="#C2406C"/>
+      <stop offset="1" stop-color="#94337E"/>
+    </linearGradient>
+    <linearGradient id="stroke" gradientUnits="userSpaceOnUse" x1="290" y1="240" x2="310" y2="372">
+      <stop offset="0" stop-color="#FF4D5A"/>
+      <stop offset="0.4" stop-color="#E0465C"/>
+      <stop offset="0.8" stop-color="#FF8552"/>
+      <stop offset="1" stop-color="#FF8552"/>
+    </linearGradient>
+    <filter id="shade" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <path id="over" d="M318 370 C292 392 252 372 252 330 C252 285 300 240 380 185 C440 140 482 110 478 70 C474 30 440 18 414 32 C390 46 382 70 382 92"/>
+    <linearGradient id="word" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="1190" y2="0">
+      <stop offset="0" stop-color="#FF4D5A"/>
+      <stop offset="0.45" stop-color="#FF8552"/>
+      <stop offset="0.78" stop-color="#C2406C"/>
+      <stop offset="1" stop-color="#9A3A86"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(10 10) scale(0.82)">
+  <g fill="none" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M154 400 V130 C154 84 190 80 212 112 L292 243" stroke="#FF4D5A"/>
+    <path d="M286 233 L292 243 C330 300 345 345 318 370" stroke="url(#stroke)"/>
+    <path d="M176 380 V424 C176 474 128 508 72 508 C28 508 2 482 4 450 C7 408 56 372 116 368 C142 366 162 370 176 380 Z" fill="#FF4D5A" stroke="none"/>
+    <path d="M382 92 C380 150 400 190 432 240 C470 300 492 340 490 378 C488 420 450 440 418 412" stroke="url(#descend)"/>
+    <path d="M256 314 C262 280 300 240 380 185 C415 160 440 142 456 126" stroke="#2A0A1E" stroke-opacity="0.35" filter="url(#shade)" transform="translate(0 4)"/>
+    <use href="#over" stroke="#FF8552"/>
+  </g>
+</g>
+  <g fill="none" stroke="url(#word)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M540 316 V152 Q540 132 560 132 H600 C640 132 666 160 666 198 C666 236 640 262 600 262 H544"/>
+    <path d="M712 186 V262 C712 296 732 318 762 318 C792 318 812 296 812 262 V186 M812 262 V318"/>
+    <path d="M866 120 V318"/>
+    <path d="M1002 204 C994 192 978 184 960 184 C936 184 920 196 920 214 C920 234 940 242 962 247 C988 253 1006 263 1006 286 C1006 306 988 320 962 320 C940 320 922 312 912 298"/>
+    <path d="M1048 254 H1170 C1170 214 1144 184 1108 184 C1072 184 1046 214 1046 252 C1046 292 1074 320 1110 320 C1134 320 1154 310 1166 294"/>
+  </g>
+</svg>

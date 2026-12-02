@@ -183,11 +183,16 @@ export const MESSAGES = {
   'source.tracks': ['Titres', 'Tracks'],
 
   // ---- Apparence
+  'theme.auto': ['Automatique', 'Automatic'],
+  'theme.autoHint': ['Clair ou Nuit, comme le téléphone', 'Light or Night, like your phone'],
+  'theme.clair': ['Clair', 'Light'],
+  'theme.clairHint': ['Fond nacré, accents de la marque', 'Pearly background, brand accents'],
   'theme.nuit': ['Nuit', 'Night'],
   'theme.nuitHint': ['Le Bleu Nuit de Pulse', 'Pulse’s signature night blue'],
   'theme.oledHint': ['Noir pur, idéal pour les écrans AMOLED', 'Pure black, ideal for AMOLED screens'],
   'theme.prune': ['Prune', 'Plum'],
   'theme.pruneHint': ['Teinté par la fin du dégradé', 'Tinted by the end of the gradient'],
+  'accent.wallpaper': ['Fond d’écran', 'Wallpaper'],
   'accent.coral': ['Rouge Corail', 'Coral Red'],
   'accent.peach': ['Orange Pêche', 'Peach Orange'],
   'accent.raspberry': ['Framboise', 'Raspberry'],

@@ -12,6 +12,24 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.7.0',
+    date: '2026-12-02',
+    fr: [
+      'Thème Clair, et thème Automatique qui suit le mode clair / sombre du téléphone : Réglages › Apparence.',
+      'Couleur d’accent « Fond d’écran » : Pulse reprend la couleur de ton fond d’écran (Android 12+).',
+      'Nouveau logo, redessiné en vectoriel : icône, écran de démarrage et connexion plus nets.',
+      'Les widgets passent en clair ou en sombre avec le téléphone.',
+      'Téléchargements séparés par compte : chaque compte ne voit que les siens.',
+    ],
+    en: [
+      'Light theme, plus an Automatic theme that follows your phone’s light / dark mode: Settings › Appearance.',
+      '“Wallpaper” accent color: Pulse picks up your wallpaper’s color (Android 12+).',
+      'New logo, redrawn as a vector: sharper icon, splash screen and sign-in.',
+      'Widgets switch between light and dark with your phone.',
+      'Downloads are kept per account: each account only sees its own.',
+    ],
+  },
+  {
     version: '0.6.1',
     date: '2026-12-02',
     fr: [

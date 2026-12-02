@@ -2,6 +2,23 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.7.0] — 2026-12-02
+
+### Ajouté
+
+- **Thème Clair** selon la charte (fond nacré teinté Prune, texte Bleu Nuit, accents Corail · Pêche · Framboise) ; le lecteur reste une « île » sombre teintée par la pochette. Accents ajustés automatiquement pour garder un contraste ≥ 4,5:1 (assombris sur fond clair, éclaircis sur fond sombre).
+- **Thème Automatique** : Clair ou Nuit selon le mode du téléphone, mis à jour en direct (`PulseSystemPlugin`, événement de changement de configuration, relecture au retour dans l'app).
+- **Accent « Fond d'écran »** (Material You, Android 12+) : palette `system_accent1` du téléphone, ton clair pour les thèmes sombres et ton soutenu pour le thème clair.
+- Barres système (heure, batterie, navigation) et fond de fenêtre assortis au thème (`SystemBars` de Capacitor).
+- **Nouveau logo vectoriel** (1,7 Ko au lieu de 25 Mo) : icône adaptative, icône monochrome One UI avec croisements lisibles, écran de démarrage, connexion, Nouveautés. Variante du ruban éclaircie pour les fonds sombres. Sources et script de génération dans `assets/brand/` (`render.py`).
+- **Widgets clair / sombre** selon le mode du téléphone (`values-night`).
+- **Téléchargements séparés par compte** (utilisateur + serveur) ; un fichier partagé par deux comptes n'est supprimé que lorsque plus aucun ne l'utilise. Les téléchargements existants sont rattachés au compte connecté.
+
+### Technique
+
+- Jetons `--ink`, `--search-*`, `--toast-*` : plus aucun voile blanc codé en dur dans l'interface.
+- `@capacitor/status-bar` n'est plus appelé (remplacé par `SystemBars`).
+
 ## [0.6.1] — 2026-12-02
 
 Audit de sécurité de la 0.6.0 (détail dans `docs/SECURITY.md`).

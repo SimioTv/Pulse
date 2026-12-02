@@ -32,7 +32,7 @@ plugins/pulse-native/ Module natif Android (Java) : lecture Media3, télécharge
 android-overlay/      Ressources Android de la marque (icônes, écran de démarrage, sécurité)
 scripts/              prepare-android.mjs : applique android-overlay + durcissement + version au projet généré
 .github/              Compilation automatique (workflows) et Dependabot
-assets/brand/         Sources du logo
+assets/brand/         Sources du logo (SVG) ; render.py régénère icônes, écran de démarrage et images
 docs/                 Cette documentation
 ```
 
@@ -87,6 +87,7 @@ iOS : Capacitor iOS, plus un module Swift (AVPlayer + MPNowPlayingInfoCenter) qu
 | `NativeSession` / `SecureBox`                                | Session chiffrée conservée entre deux lancements ; chiffrement Keystore partagé                                       |
 | `WidgetHub`, `PulseWidget*`                                  | Widgets de l'écran d'accueil (compact 4×1, lecteur et albums 4×2, pochette 2×2)                                       |
 | `NativePlayerPlugin`, `DownloadsPlugin`, `SecureStorePlugin` | Ponts avec l'interface                                                                                                |
+| `PulseSystemPlugin`                                          | Mode clair / sombre du téléphone et couleurs du fond d'écran (thème Automatique, accent Material You)                 |
 | `Lang`                                                       | Textes natifs dans la langue choisie dans Pulse (`res/values`, `res/values-fr`)                                       |
 
 ## Ajouter un texte

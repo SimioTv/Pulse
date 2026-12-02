@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs des widgets en mode clair du téléphone (charte Pulse, thème Clair). Mode sombre : values-night. -->
+<resources>
+    <color name="pulse_widget_surface">#F7F5F8</color>
+    <color name="pulse_widget_text">#141A24</color>
+    <color name="pulse_widget_muted">#565C6D</color>
+    <color name="pulse_widget_icon">#141A24</color>
+    <color name="pulse_widget_divider">#1A141A24</color>
+    <color name="pulse_widget_placeholder">#EBE6EE</color>
+</resources>

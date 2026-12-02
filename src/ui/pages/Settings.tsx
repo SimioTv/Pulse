@@ -356,7 +356,7 @@ export function SettingsPage() {
           hint={t('settings.appearanceHint')}
           value={
             <span className="srow__swatch">
-              <span style={{ background: settings.accent }} />
+              <span style={{ background: 'var(--accent)' }} />
               {THEMES.find((th) => th.id === settings.theme)?.name}
             </span>
           }

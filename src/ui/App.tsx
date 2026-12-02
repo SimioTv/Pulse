@@ -1,6 +1,5 @@
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
-import { StatusBar, Style } from '@capacitor/status-bar';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
 import { FullPlayer, MiniPlayer } from './components/Player';
@@ -9,6 +8,7 @@ import { closeTopOverlay } from './overlays';
 import { SheetHost } from './components/Sheet';
 import { useElastic } from './elastic';
 import { initNetwork } from '../platform/network';
+import { refreshSystemInfo } from '../platform/systemUi';
 import { AlbumPage } from './pages/Album';
 import { BrowseArtistsPage, GenrePage } from './pages/Browse';
 import { LikedPage } from './pages/Liked';
@@ -26,7 +26,7 @@ import { AuthProvider, useAuth } from '../state/auth';
 import { initDownloads } from '../state/downloads';
 import { PlayerProvider, usePlayer } from '../state/player';
 import { useToast } from '../state/toast';
-import mark from './assets/pulse-mark.png';
+import { BrandMark } from './components/Brand';
 import { WhatsNewOnUpdate } from './components/WhatsNew';
 
 function Page({ route }: { route: Route }) {
@@ -130,7 +130,7 @@ function Root() {
   if (status === 'loading') {
     return (
       <div className="splash">
-        <img src={mark} alt="Pulse" />
+        <BrandMark alt="Pulse" />
         <span className="spinner" />
       </div>
     );
@@ -157,7 +157,8 @@ export default function App() {
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
-    StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined);
+    // Fond d'écran ou mode sombre changés pendant que Pulse était en arrière-plan.
+    const resume = CapApp.addListener('resume', () => void refreshSystemInfo());
 
     // Bouton Retour Android : ferme ce qui est ouvert, sinon revient en arrière,
     // sinon met l'app en arrière-plan (la musique continue).
@@ -173,6 +174,7 @@ export default function App() {
     });
     return () => {
       void sub.then((s) => s.remove());
+      void resume.then((s) => s.remove());
     };
   }, []);
 

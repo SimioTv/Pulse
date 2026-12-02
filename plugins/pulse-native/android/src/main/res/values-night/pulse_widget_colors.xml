@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs des widgets en mode sombre du téléphone (thème Nuit). -->
+<resources>
+    <color name="pulse_widget_surface">#141A24</color>
+    <color name="pulse_widget_text">#FFFFFF</color>
+    <color name="pulse_widget_muted">#B3BBCB</color>
+    <color name="pulse_widget_icon">#FFFFFF</color>
+    <color name="pulse_widget_divider">#26FFFFFF</color>
+    <color name="pulse_widget_placeholder">#212A3A</color>
+</resources>

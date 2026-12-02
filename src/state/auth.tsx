@@ -16,6 +16,7 @@ import { NativePlayer } from '../platform/player';
 import { SecureStore } from '../platform/secureStore';
 import { clearCache } from './cache';
 import { lockToServer } from '../platform/csp';
+import { accountKey, setDownloadsAccount } from './downloads';
 
 const SESSION_KEY = 'session';
 const DEVICE_KEY = 'deviceId';
@@ -76,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const c = new JellyfinClient(session);
         lockToServer(session.serverUrl);
         await configureNative(c);
+        setDownloadsAccount(accountKey(session.serverUrl, session.userId));
         setClient(c);
         setStatus('signedIn');
         // Vérification en arrière-plan : on ne bloque pas l'ouverture hors ligne.
@@ -120,6 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const c = new JellyfinClient(session);
       lockToServer(session.serverUrl);
       await configureNative(c);
+      setDownloadsAccount(accountKey(session.serverUrl, session.userId));
       setClient(c);
       setStatus('signedIn');
     },

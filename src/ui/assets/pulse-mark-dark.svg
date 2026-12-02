@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="descend" gradientUnits="userSpaceOnUse" x1="390" y1="100" x2="440" y2="440">
+      <stop offset="0" stop-color="#FF8552"/>
+      <stop offset="0.3" stop-color="#C2406C"/>
+      <stop offset="1" stop-color="#94337E"/>
+    </linearGradient>
+    <linearGradient id="stroke" gradientUnits="userSpaceOnUse" x1="290" y1="240" x2="310" y2="372">
+      <stop offset="0" stop-color="#FF4D5A"/>
+      <stop offset="0.4" stop-color="#E0465C"/>
+      <stop offset="0.8" stop-color="#FF8552"/>
+      <stop offset="1" stop-color="#FF8552"/>
+    </linearGradient>
+    <filter id="shade" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <path id="over" d="M318 370 C292 392 252 372 252 330 C252 285 300 240 380 185 C440 140 482 110 478 70 C474 30 440 18 414 32 C390 46 382 70 382 92"/>
+  </defs>
+  <g fill="none" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M154 400 V130 C154 84 190 80 212 112 L292 243" stroke="#FF4D5A"/>
+    <path d="M286 233 L292 243 C330 300 345 345 318 370" stroke="url(#stroke)"/>
+    <path d="M176 380 V424 C176 474 128 508 72 508 C28 508 2 482 4 450 C7 408 56 372 116 368 C142 366 162 370 176 380 Z" fill="#FF4D5A" stroke="none"/>
+    <path d="M382 92 C380 150 400 190 432 240 C470 300 492 340 490 378 C488 420 450 440 418 412" stroke="url(#descend)"/>
+    <path d="M256 314 C262 280 300 240 380 185 C415 160 440 142 456 126" stroke="#2A0A1E" stroke-opacity="0.35" filter="url(#shade)" transform="translate(0 4)"/>
+    <use href="#over" stroke="#FF8552"/>
+  </g>
+</svg>

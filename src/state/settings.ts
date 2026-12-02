@@ -17,9 +17,11 @@ export interface Settings {
   downloadQuotaGb: number;
   normalize: boolean;
   resumeOnStart: boolean;
+  /** Couleur d'accent « #RRGGBB », ou « wallpaper » (couleur du fond d'écran, Android 12+). */
   accent: string;
   dynamicColors: boolean;
-  theme: 'nuit' | 'oled' | 'prune';
+  /** « auto » suit le mode clair / sombre du téléphone. */
+  theme: 'auto' | 'clair' | 'nuit' | 'oled' | 'prune';
   /** Facteur de taille du texte : 0.9, 1, 1.1 ou 1.2. */
   textScale: number;
   corners: 'round' | 'soft' | 'sharp';

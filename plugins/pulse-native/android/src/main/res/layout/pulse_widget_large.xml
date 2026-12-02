@@ -37,7 +37,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="Pulse"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/pulse_widget_text"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -49,7 +49,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/pulse_widget_idle"
-                android:textColor="#B3BBCB"
+                android:textColor="@color/pulse_widget_muted"
                 android:textSize="14sp" />
 
             <LinearLayout
@@ -97,7 +97,7 @@
         android:layout_height="1dp"
         android:layout_marginTop="10dp"
         android:layout_marginBottom="10dp"
-        android:background="#26FFFFFF"
+        android:background="@color/pulse_widget_divider"
         android:contentDescription="@null" />
 
     <LinearLayout
@@ -119,7 +119,7 @@
         android:layout_height="56dp"
         android:gravity="center"
         android:text="@string/pulse_widget_shelf_empty"
-        android:textColor="#B3BBCB"
+        android:textColor="@color/pulse_widget_muted"
         android:textSize="13sp"
         android:visibility="gone" />
 </LinearLayout>

@@ -1,8 +1,20 @@
 import { useSettings, updateSettings } from '../../state/settings';
 import { TopBar } from '../components/Detail';
 import { IconCheck, IconHeart, IconPause, IconShuffle } from '../components/Icons';
-import { BRAND_ACCENTS, THEMES, TEXT_SCALES, ensureContrast, type Corners } from '../theme/appearance';
-import mark from '../assets/pulse-mark.png';
+import {
+  BRAND_ACCENTS,
+  THEMES,
+  TEXT_SCALES,
+  WALLPAPER_ACCENT,
+  ensureContrast,
+  isLightTheme,
+  resolveAccent,
+  resolveTheme,
+  themeInfo,
+  type Corners,
+} from '../theme/appearance';
+import { useSystemInfo } from '../../platform/systemUi';
+import { BrandMark } from '../components/Brand';
 import { t } from '../../i18n';
 
 const DEFAULTS = {
@@ -23,9 +35,14 @@ const CORNERS: { id: Corners; label: string }[] = [
 /** Réglages d'apparence, avec un aperçu en direct. */
 export function AppearancePage() {
   const s = useSettings();
-  const theme = THEMES.find((th) => th.id === s.theme) ?? THEMES[0];
-  const custom = !BRAND_ACCENTS.some((a) => a.value.toLowerCase() === s.accent.toLowerCase());
-  const adjusted = ensureContrast(s.accent, theme.bg).toLowerCase() !== s.accent.toLowerCase();
+  const sys = useSystemInfo();
+  const shown = resolveTheme(s.theme, sys.dark);
+  const theme = themeInfo(shown);
+  const accent = resolveAccent(s.accent, isLightTheme(shown), sys);
+  const wallpaper = s.accent === WALLPAPER_ACCENT;
+  const hasWallpaper = Boolean(sys.accentDark);
+  const custom = !wallpaper && !BRAND_ACCENTS.some((a) => a.value.toLowerCase() === s.accent.toLowerCase());
+  const adjusted = ensureContrast(accent, theme.bg).toLowerCase() !== accent.toLowerCase();
 
   return (
     <div className="page page--settings">
@@ -37,7 +54,7 @@ export function AppearancePage() {
       {/* Aperçu en direct */}
       <div className="preview" aria-hidden="true">
         <div className="preview__hero">
-          <img src={mark} alt="" />
+          <BrandMark />
           <div className="preview__text">
             <strong>{t('appearance.previewAlbum')}</strong>
             <small>{t('common.artist')} · 2026</small>
@@ -73,9 +90,14 @@ export function AppearancePage() {
               className={`theme-card ${s.theme === th.id ? 'is-active' : ''}`}
               onClick={() => updateSettings({ theme: th.id })}
             >
-              <span className="theme-card__swatch" style={{ background: th.bg }}>
-                <span style={{ background: th.surface }} />
-                <span style={{ background: s.accent }} />
+              <span
+                className="theme-card__swatch"
+                style={{
+                  background: th.id === 'auto' ? `linear-gradient(135deg, ${th.surface} 50%, ${th.bg} 50%)` : th.bg,
+                }}
+              >
+                <span style={{ background: th.id === 'auto' ? 'transparent' : th.surface }} />
+                <span style={{ background: accent }} />
               </span>
               <strong>{th.name}</strong>
               <small>{th.hint}</small>
@@ -89,6 +111,17 @@ export function AppearancePage() {
         <h2>{t('appearance.accent')}</h2>
         <div className="settings-card accent-card">
           <div className="accent-grid">
+            {hasWallpaper && (
+              <button
+                className={`accent-swatch ${wallpaper ? 'is-active' : ''}`}
+                onClick={() => updateSettings({ accent: WALLPAPER_ACCENT })}
+              >
+                <span
+                  style={{ background: `linear-gradient(135deg, ${sys.accentDark} 50%, ${sys.accentLight} 50%)` }}
+                />
+                <small>{t('accent.wallpaper')}</small>
+              </button>
+            )}
             {BRAND_ACCENTS.map((a) => (
               <button
                 key={a.value}
@@ -100,10 +133,10 @@ export function AppearancePage() {
               </button>
             ))}
             <label className={`accent-swatch accent-swatch--custom ${custom ? 'is-active' : ''}`}>
-              <span style={custom ? { background: s.accent } : undefined}>
+              <span style={custom ? { background: accent } : undefined}>
                 <input
                   type="color"
-                  value={s.accent.length === 7 ? s.accent : '#ff4d5a'}
+                  value={accent.length === 7 ? accent : '#ff4d5a'}
                   onChange={(e) => updateSettings({ accent: e.target.value.toUpperCase() })}
                   aria-label={t('appearance.customColor')}
                 />

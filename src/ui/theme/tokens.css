@@ -90,6 +90,13 @@
   --divider: rgba(255, 255, 255, 0.06);
   --pressed: rgba(255, 255, 255, 0.07);
   --switch-off: #3a4457;
+  /* « Encre » des voiles, filets et états pressés (canaux RVB) : blanc sur les thèmes sombres */
+  --ink: 255 255 255;
+  --search-bg: #ffffff;
+  --search-fg: #111111;
+  --search-icon: #444444;
+  --toast-bg: #f2f2f2;
+  --toast-fg: #111111;
   color-scheme: dark;
 }
 
@@ -125,6 +132,53 @@
   --divider: rgba(255, 255, 255, 0.06);
   --pressed: rgba(255, 255, 255, 0.07);
   --switch-off: #4a3554;
+}
+
+/* Clair — fond nacré teinté Prune, texte Bleu Nuit, mêmes accents de marque.
+   Le lecteur (mini et plein écran) reste une « île » sombre teintée par la pochette, comme dans les autres thèmes. */
+[data-theme='clair'] {
+  --bg: #f7f5f8;
+  --bg-elev: #ffffff;
+  --surface: #ebe6ee;
+  --surface-2: #ded8e3;
+  --sheet: #ffffff;
+  --player-end: #10151d;
+  --mini-base: #0d1118;
+  --text: #141a24;
+  --muted: #565c6d;
+  --faint: #7d8292;
+  --divider: rgba(20, 26, 36, 0.09);
+  --pressed: rgba(20, 26, 36, 0.06);
+  --switch-off: #c5c9d3;
+  --ink: 20 26 36;
+  --search-bg: #ffffff;
+  --search-fg: #141a24;
+  --search-icon: #565c6d;
+  --toast-bg: #1d2433;
+  --toast-fg: #f7f4f5;
+  --shadow-1: 0 4px 14px rgba(20, 26, 36, 0.1);
+  --shadow-2: 0 8px 24px rgba(20, 26, 36, 0.14);
+  --shadow-3: 0 20px 50px rgba(20, 26, 36, 0.2);
+  color-scheme: light;
+}
+
+/* Îles sombres du thème clair : lecteur, file d'attente, paroles */
+[data-theme='clair'] :is(.mini, .full) {
+  --bg: #141a24;
+  --bg-elev: #1a2130;
+  --surface: #212a3a;
+  --surface-2: #2c3648;
+  --sheet: #1d2433;
+  --text: #f7f4f5;
+  --muted: #a7acba;
+  --faint: #6e7587;
+  --divider: rgba(255, 255, 255, 0.06);
+  --pressed: rgba(255, 255, 255, 0.07);
+  --switch-off: #3a4457;
+  --ink: 255 255 255;
+  --accent-text: var(--accent-text-dark);
+  color: var(--text);
+  color-scheme: dark;
 }
 
 /* Animations réduites (réglage Pulse ou réglage système) */
