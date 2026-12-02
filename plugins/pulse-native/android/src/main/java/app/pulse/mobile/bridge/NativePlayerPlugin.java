@@ -166,13 +166,17 @@ public class NativePlayerPlugin extends Plugin {
         String server = call.getString("serverUrl");
         String header = call.getString("authHeader");
         String userId = call.getString("userId");
+        String deviceId = call.getString("deviceId");
         if (server == null || header == null) {
             AuthConfig.clear();
+            NativeSession.clear(getContext());
             call.resolve();
             return;
         }
         try {
-            AuthConfig.set(server, header, userId);
+            AuthConfig.set(server, header, userId, deviceId);
+            // Conservée (chiffrée) pour Android Auto et le widget quand l'interface est fermée.
+            NativeSession.save(getContext());
             call.resolve();
         } catch (IllegalArgumentException e) {
             call.reject(e.getMessage());
@@ -342,6 +346,13 @@ public class NativePlayerPlugin extends Plugin {
     @PluginMethod
     public void setOptions(PluginCall call) {
         final Boolean normalize = call.getBoolean("normalize");
+        final String streamQuality = call.getString("streamQuality");
+        final String language = call.getString("language");
+        if (streamQuality != null) NativeSession.setStreamQuality(getContext(), streamQuality);
+        if (language != null) {
+            NativeSession.setLanguage(getContext(), language);
+            main.post(() -> PulseWidget.render(getContext().getApplicationContext()));
+        }
         main.post(() -> {
             if (normalize != null) {
                 PlaybackService.normalize = normalize;
@@ -475,7 +486,8 @@ public class NativePlayerPlugin extends Plugin {
         return out;
     }
 
-    private static MediaItem toMediaItem(JSONObject o) throws JSONException {
+    /** Élément de file (format de l'interface) → MediaItem. Aussi utilisé par Android Auto. */
+    static MediaItem toMediaItem(JSONObject o) throws JSONException {
         String id = o.getString("id");
         String url = o.getString("url");
         Uri uri = Uri.parse(url);

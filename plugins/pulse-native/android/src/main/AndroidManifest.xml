@@ -10,15 +10,35 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application>
-        <!-- Service de lecture : notification média, écran verrouillé, Bluetooth, Android Auto -->
+        <!-- Android Auto : Pulse est une application multimédia -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
+        <!-- Service de lecture : notification média, écran verrouillé, Bluetooth, Android Auto (bibliothèque) -->
         <service
             android:name="app.pulse.mobile.bridge.PlaybackService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService" />
                 <action android:name="androidx.media3.session.MediaSessionService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
+
+        <!-- Widget de l'écran d'accueil -->
+        <receiver
+            android:name="app.pulse.mobile.bridge.PulseWidget"
+            android:exported="false"
+            android:label="@string/pulse_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pulse_widget_info" />
+        </receiver>
 
         <!-- Téléchargements hors ligne -->
         <service

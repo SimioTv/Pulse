@@ -2467,3 +2467,127 @@ h3 {
     transform: translateX(-50%) scale(0.6);
   }
 }
+
+/* Paroles : ligne en cours pleinement lisible, les autres atténuées, fond teinté par la pochette. */
+.lyrics {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--full-bg, var(--player-end)) 78%, #000) 0%,
+    var(--player-end) 85%
+  );
+}
+.lyrics__head {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lyrics__head strong,
+.lyrics__head small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lyrics__head small {
+  color: var(--muted);
+  font-size: calc(13px * var(--fs));
+}
+.lyrics__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  padding: var(--space-6) var(--space-6) 45vh;
+}
+.lyrics__line {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  font-size: calc(25px * var(--fs));
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: color-mix(in srgb, var(--text) 36%, transparent);
+  transition: color var(--dur-base) var(--ease-standard);
+}
+.lyrics__line.is-past {
+  color: color-mix(in srgb, var(--text) 60%, transparent);
+}
+.lyrics__line.is-active {
+  color: var(--text);
+}
+.lyrics--plain .lyrics__line {
+  font-size: calc(19px * var(--fs));
+  font-weight: 600;
+  padding: 2px 0;
+  color: var(--text);
+}
+.lyrics__note {
+  margin-top: var(--space-6);
+  color: var(--muted);
+  font-size: calc(13px * var(--fs));
+}
+.lyrics__empty {
+  padding: 18vh var(--space-4) 0;
+  text-align: center;
+  color: var(--muted);
+}
+.lyrics__empty strong {
+  display: block;
+  color: var(--text);
+  font-size: calc(18px * var(--fs));
+  margin-bottom: var(--space-2);
+}
+.lyrics__spinner {
+  display: block;
+  margin: 20vh auto 0;
+}
+.lyrics-btn.is-dim {
+  opacity: 0.45;
+}
+.lyrics-btn.has-lyrics {
+  color: var(--accent-text);
+}
+
+/* Nouveautés après une mise à jour */
+.whatsnew {
+  padding: var(--space-2) var(--space-5) var(--space-5);
+}
+.whatsnew__mark {
+  width: 52px;
+  height: 52px;
+  border-radius: calc(14px * var(--radius-k));
+  margin-bottom: var(--space-3);
+}
+.whatsnew h2 {
+  font-size: calc(22px * var(--fs));
+  margin: 0 0 var(--space-3);
+  /* Partie lumineuse du dégradé de marque : lisible sur tous les thèmes sombres. */
+  background: linear-gradient(90deg, var(--brand-coral, #ff4d5a), var(--brand-peach, #ff8552));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.whatsnew__release h3 {
+  font-size: calc(15px * var(--fs));
+  margin: var(--space-4) 0 0;
+}
+.whatsnew__release small {
+  color: var(--muted);
+  font-size: calc(12px * var(--fs));
+}
+.whatsnew ul {
+  margin: var(--space-3) 0 var(--space-4);
+  padding-left: 1.1em;
+}
+.whatsnew li {
+  margin-bottom: var(--space-2);
+  line-height: 1.4;
+}
+.whatsnew li::marker {
+  color: var(--accent-text);
+}

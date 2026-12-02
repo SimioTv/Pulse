@@ -1,4 +1,5 @@
 import type { Settings } from '../../state/settings';
+import { t } from '../../i18n';
 
 /**
  * Applique les réglages d'apparence en modifiant uniquement les jetons de design (tokens.css).
@@ -9,18 +10,18 @@ export type ThemeId = 'nuit' | 'oled' | 'prune';
 export type Corners = 'round' | 'soft' | 'sharp';
 
 export const THEMES: { id: ThemeId; name: string; hint: string; bg: string; surface: string }[] = [
-  { id: 'nuit', name: 'Nuit', hint: 'Le Bleu Nuit de Pulse', bg: '#141a24', surface: '#212a3a' },
-  { id: 'oled', name: 'OLED', hint: 'Noir pur, idéal pour les écrans AMOLED', bg: '#000000', surface: '#141922' },
-  { id: 'prune', name: 'Prune', hint: 'Teinté par la fin du dégradé', bg: '#1a1020', surface: '#2c1c36' },
+  { id: 'nuit', name: t('theme.nuit'), hint: t('theme.nuitHint'), bg: '#141a24', surface: '#212a3a' },
+  { id: 'oled', name: 'OLED', hint: t('theme.oledHint'), bg: '#000000', surface: '#141922' },
+  { id: 'prune', name: t('theme.prune'), hint: t('theme.pruneHint'), bg: '#1a1020', surface: '#2c1c36' },
 ];
 
 export const BRAND_ACCENTS = [
-  { name: 'Rouge Corail', value: '#FF4D5A' },
-  { name: 'Orange Pêche', value: '#FF8552' },
-  { name: 'Framboise', value: '#E0507F' },
-  { name: 'Lilas', value: '#B98BFF' },
-  { name: 'Lagon', value: '#2EC4D6' },
-  { name: 'Menthe', value: '#3DD68C' },
+  { name: t('accent.coral'), value: '#FF4D5A' },
+  { name: t('accent.peach'), value: '#FF8552' },
+  { name: t('accent.raspberry'), value: '#E0507F' },
+  { name: t('accent.lilac'), value: '#B98BFF' },
+  { name: t('accent.lagoon'), value: '#2EC4D6' },
+  { name: t('accent.mint'), value: '#3DD68C' },
 ];
 
 export const CORNER_SCALE: Record<Corners, number> = { round: 1.35, soft: 1, sharp: 0.35 };

@@ -16,10 +16,11 @@ public final class AuthConfig {
     private static volatile int port = -1;
     private static volatile String authHeader;
     private static volatile String userId;
+    private static volatile String deviceId;
 
     private AuthConfig() {}
 
-    public static synchronized void set(String server, String header, String user) {
+    public static synchronized void set(String server, String header, String user, @Nullable String device) {
         Uri uri = Uri.parse(server);
         if (!"https".equalsIgnoreCase(uri.getScheme())) {
             throw new IllegalArgumentException("Seules les connexions HTTPS sont autorisées");
@@ -31,6 +32,7 @@ public final class AuthConfig {
         port = uri.getPort();
         authHeader = header;
         userId = user;
+        deviceId = device;
     }
 
     public static synchronized void clear() {
@@ -39,6 +41,7 @@ public final class AuthConfig {
         port = -1;
         authHeader = null;
         userId = null;
+        deviceId = null;
     }
 
     @Nullable
@@ -54,6 +57,11 @@ public final class AuthConfig {
     @Nullable
     public static String userId() {
         return userId;
+    }
+
+    @Nullable
+    public static String deviceId() {
+        return deviceId;
     }
 
     /** Renvoie l'en-tête d'authentification uniquement si l'URI pointe vers notre serveur, en HTTPS. */

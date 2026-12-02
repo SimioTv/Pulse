@@ -1,5 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import type { Album, AlbumSort, Artist, Genre, Playlist, Session, Track } from './types';
+import { t } from '../../i18n';
+import { parseLyrics, type Lyrics } from '../lyrics';
 
 export const APP_NAME = 'Pulse';
 /** Injectée à la compilation depuis package.json (voir vite.config.ts). */
@@ -49,16 +51,16 @@ export function tidyServerInput(input: string): string {
 
 export function normalizeServerUrl(input: string): string {
   let url = input.trim();
-  if (!url || /^[a-z]+:\/\/$/i.test(url)) throw new Error('Adresse du serveur manquante');
+  if (!url || /^[a-z]+:\/\/$/i.test(url)) throw new Error(t('error.serverMissing'));
   if (!/^[a-z]+:\/\//i.test(url)) url = `https://${url}`;
   let parsed: URL;
   try {
     parsed = new URL(url);
   } catch {
-    throw new Error('Adresse du serveur invalide');
+    throw new Error(t('error.serverInvalid'));
   }
   if (parsed.protocol !== 'https:') {
-    throw new Error('Connexion non chiffrée refusée : utilise une adresse en https://');
+    throw new Error(t('error.httpsOnly'));
   }
   if (parsed.username || parsed.password) {
     throw new Error("L'adresse ne doit pas contenir d'identifiants");
@@ -85,16 +87,13 @@ async function request<T>(url: string, init: RequestInit & { auth: string; timeo
       },
     });
   } catch (e) {
-    throw new ApiError(
-      (e as Error).name === 'AbortError' ? 'Le serveur ne répond pas' : 'Impossible de joindre le serveur',
-      0,
-    );
+    throw new ApiError((e as Error).name === 'AbortError' ? t('error.serverTimeout') : t('error.serverUnreachable'), 0);
   } finally {
     clearTimeout(timer);
   }
   if (!res.ok) {
-    if (res.status === 401) throw new ApiError('Session expirée ou identifiants refusés', 401);
-    throw new ApiError(`Erreur du serveur (${res.status})`, res.status);
+    if (res.status === 401) throw new ApiError(t('error.unauthorized'), 401);
+    throw new ApiError(t('error.server', { status: res.status }), res.status);
   }
   if (res.status === 204) return undefined as T;
   const text = await res.text();
@@ -133,8 +132,8 @@ export function mapTrack(i: Raw): Track {
   const hasOwnImage = !!i.ImageTags?.Primary;
   return {
     id: i.Id,
-    title: i.Name ?? 'Sans titre',
-    artist: (i.Artists && i.Artists.length ? i.Artists.join(', ') : i.AlbumArtist) ?? 'Artiste inconnu',
+    title: i.Name ?? t('common.untitled'),
+    artist: (i.Artists && i.Artists.length ? i.Artists.join(', ') : i.AlbumArtist) ?? t('common.unknownArtist'),
     artistId: i.ArtistItems?.[0]?.Id ?? i.AlbumArtists?.[0]?.Id,
     albumArtist: i.AlbumArtist,
     album: i.Album ?? '',
@@ -157,8 +156,8 @@ export function mapTrack(i: Raw): Track {
 export function mapAlbum(i: Raw): Album {
   return {
     id: i.Id,
-    name: i.Name ?? 'Sans titre',
-    artist: i.AlbumArtist ?? i.AlbumArtists?.[0]?.Name ?? 'Artiste inconnu',
+    name: i.Name ?? t('common.untitled'),
+    artist: i.AlbumArtist ?? i.AlbumArtists?.[0]?.Name ?? t('common.unknownArtist'),
     artistId: i.AlbumArtists?.[0]?.Id,
     year: i.ProductionYear,
     imageTag: i.ImageTags?.Primary,
@@ -172,7 +171,7 @@ export function mapAlbum(i: Raw): Album {
 export function mapArtist(i: Raw): Artist {
   return {
     id: i.Id,
-    name: i.Name ?? 'Artiste inconnu',
+    name: i.Name ?? t('common.unknownArtist'),
     imageTag: i.ImageTags?.Primary,
     backdropTag: i.BackdropImageTags?.[0],
     isFavorite: !!i.UserData?.IsFavorite,
@@ -320,6 +319,16 @@ export class JellyfinClient {
       mimeType: 'application/x-mpegURL',
       playSessionId: playSession,
     };
+  }
+
+  /** Paroles du titre (null s'il n'y en a pas). Nécessite Jellyfin 10.9+. */
+  async lyrics(trackId: string): Promise<Lyrics | null> {
+    try {
+      return parseLyrics(await this.get(p`/Audio/${trackId}/Lyrics`));
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 404 || e.status === 400)) return null;
+      throw e;
+    }
   }
 
   /** Fichier à télécharger : l'original si possible, sinon un MP3 complet (lisible hors ligne avec avance rapide). */
@@ -499,10 +508,10 @@ export class JellyfinClient {
     const r = await this.tracks({ sort: 'DatePlayed', order: 'Descending', limit: 80, played: true });
     const seen = new Set<string>();
     const ids: string[] = [];
-    for (const t of r.items) {
-      if (t.albumId && !seen.has(t.albumId)) {
-        seen.add(t.albumId);
-        ids.push(t.albumId);
+    for (const tr of r.items) {
+      if (tr.albumId && !seen.has(tr.albumId)) {
+        seen.add(tr.albumId);
+        ids.push(tr.albumId);
       }
       if (ids.length >= limit) break;
     }
@@ -557,9 +566,9 @@ export class JellyfinClient {
   async topArtists(limit = 10): Promise<Artist[]> {
     const r = await this.tracks({ sort: 'PlayCount', order: 'Descending', limit: 300, played: true });
     const score = new Map<string, number>();
-    for (const t of r.items) {
-      if (!t.artistId) continue;
-      score.set(t.artistId, (score.get(t.artistId) ?? 0) + Math.max(1, t.playCount ?? 1));
+    for (const tr of r.items) {
+      if (!tr.artistId) continue;
+      score.set(tr.artistId, (score.get(tr.artistId) ?? 0) + Math.max(1, tr.playCount ?? 1));
     }
     const ids = [...score.entries()]
       .sort((a, b) => b[1] - a[1])

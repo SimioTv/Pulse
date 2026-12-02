@@ -9,6 +9,7 @@ import { TrackRow } from '../components/TrackRow';
 import { useClient } from '../../state/auth';
 import { useQuery } from '../../state/cache';
 import { usePlayer } from '../../state/player';
+import { t } from '../../i18n';
 
 let lastTerm = '';
 
@@ -20,8 +21,8 @@ export function SearchPage() {
 
   useEffect(() => {
     lastTerm = term;
-    const t = setTimeout(() => setDebounced(term.trim()), 300);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setDebounced(term.trim()), 300);
+    return () => clearTimeout(timer);
   }, [term]);
 
   const { data, loading, error } = useQuery(debounced.length >= 2 ? `search:${debounced.toLowerCase()}` : null, () =>
@@ -35,7 +36,7 @@ export function SearchPage() {
     <div className="page page--search">
       <header className="lib-head">
         <Avatar />
-        <h1>Rechercher</h1>
+        <h1>{t('nav.search')}</h1>
       </header>
       <div className="search-box">
         <IconSearch size={22} />
@@ -47,13 +48,13 @@ export function SearchPage() {
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
-          placeholder="Artistes, albums ou titres"
+          placeholder={t('search.placeholder')}
           value={term}
           onChange={(e) => setTerm(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
         {term && (
-          <button className="icon-btn small" onClick={() => setTerm('')} aria-label="Effacer">
+          <button className="icon-btn small" onClick={() => setTerm('')} aria-label={t('common.clear')}>
             <IconClose size={20} />
           </button>
         )}
@@ -61,7 +62,7 @@ export function SearchPage() {
 
       {debounced.length < 2 && genres.data && (
         <section className="section">
-          <h2>Parcourir tout</h2>
+          <h2>{t('search.browseAll')}</h2>
           <div className="genre-grid">
             {genres.data.map((g, i) => (
               <GenreTile key={g.id} id={g.id} name={g.name} index={i} />
@@ -76,10 +77,10 @@ export function SearchPage() {
         </div>
       )}
       {error && <p className="empty">{error}</p>}
-      {empty && <p className="empty">Aucun résultat pour « {debounced} ».</p>}
+      {empty && <p className="empty">{t('search.noResults', { term: debounced })}</p>}
 
       {data && data.artists.length > 0 && (
-        <Shelf title="Artistes">
+        <Shelf title={t('library.artists')}>
           {data.artists.map((a) => (
             <ArtistCard key={a.id} artist={a} />
           ))}
@@ -87,21 +88,21 @@ export function SearchPage() {
       )}
       {data && data.tracks.length > 0 && (
         <section className="section">
-          <h2>Titres</h2>
+          <h2>{t('source.tracks')}</h2>
           <div className="track-list">
-            {data.tracks.slice(0, 12).map((t) => (
+            {data.tracks.slice(0, 12).map((tr) => (
               <TrackRow
-                key={t.id}
-                track={t}
+                key={tr.id}
+                track={tr}
                 onPlay={async () => {
-                  const source = { type: 'mix' as const, name: `Radio · ${t.title}` };
+                  const source = { type: 'mix' as const, name: t('menu.radioName', { title: tr.title }) };
                   let mix: Track[] = [];
                   try {
-                    mix = (await client.instantMix(t.id, 50)).filter((m) => m.id !== t.id);
+                    mix = (await client.instantMix(tr.id, 50)).filter((m) => m.id !== tr.id);
                   } catch {
                     /* lecture du titre seul */
                   }
-                  void player.playTracks([t, ...mix], 0, { source });
+                  void player.playTracks([tr, ...mix], 0, { source });
                 }}
               />
             ))}
@@ -109,7 +110,7 @@ export function SearchPage() {
         </section>
       )}
       {data && data.albums.length > 0 && (
-        <Shelf title="Albums">
+        <Shelf title={t('library.albums')}>
           {data.albums.map((a) => (
             <AlbumCard key={a.id} album={a} />
           ))}

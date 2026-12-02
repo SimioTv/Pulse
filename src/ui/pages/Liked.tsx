@@ -7,7 +7,8 @@ import { useClient } from '../../state/auth';
 import { useQuery } from '../../state/cache';
 import { getOfflineCollection } from '../../state/downloads';
 import { usePlayer } from '../../state/player';
-import { formatLongDuration, plural } from '../../core/format';
+import { formatLongDuration } from '../../core/format';
+import { t } from '../../i18n';
 
 const LIKED_ID = 'liked';
 
@@ -29,21 +30,21 @@ export function LikedPage() {
   if (!data) return <LoadingPage />;
 
   const tracks = data.items;
-  const total = tracks.reduce((s, t) => s + t.durationMs, 0);
-  const source = { type: 'favorites' as const, name: 'Titres likés' };
+  const total = tracks.reduce((s, tr) => s + tr.durationMs, 0);
+  const source = { type: 'favorites' as const, name: t('liked.title') };
   const isCurrent = player.source?.type === 'favorites';
 
   return (
     <div className="page page--detail">
-      <TopBar title="Titres likés" color="var(--brand-raspberry)" />
+      <TopBar title={t('liked.title')} color="var(--brand-raspberry)" />
       <header className="hero hero--liked">
         <span className="liked-tile liked-tile--hero">
           <IconHeart filled size={72} />
         </span>
-        <h1 className="hero__title">Titres likés</h1>
+        <h1 className="hero__title">{t('liked.title')}</h1>
         <div className="hero__meta">
-          {plural(tracks.length, 'titre', 'titres')} · {formatLongDuration(total)}
-          {!net.connected && ' · hors ligne'}
+          {t('common.tracks', { n: tracks.length })} · {formatLongDuration(total)}
+          {!net.connected && ` · ${t('network.offline')}`}
         </div>
       </header>
       <ActionRow
@@ -52,16 +53,16 @@ export function LikedPage() {
         onShuffle={() => void player.playTracks(tracks, 0, { source, shuffle: true })}
         left={
           <CollectionDownloadButton
-            collection={{ id: LIKED_ID, type: 'liked', name: 'Titres likés', subtitle: 'Playlist' }}
+            collection={{ id: LIKED_ID, type: 'liked', name: t('liked.title'), subtitle: t('common.playlist') }}
             tracks={tracks}
           />
         }
       />
       <div className="track-list">
-        {tracks.map((t, i) => (
-          <TrackRow key={t.id} track={t} onPlay={() => void player.playTracks(tracks, i, { source })} />
+        {tracks.map((tr, i) => (
+          <TrackRow key={tr.id} track={tr} onPlay={() => void player.playTracks(tracks, i, { source })} />
         ))}
-        {!tracks.length && <p className="empty">Touche le cœur d’un titre pour le retrouver ici.</p>}
+        {!tracks.length && <p className="empty">{t('liked.empty')}</p>}
       </div>
     </div>
   );

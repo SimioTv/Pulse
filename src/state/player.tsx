@@ -17,6 +17,7 @@ import { useClient } from './auth';
 import { isDownloaded } from './downloads';
 import { getSettings, onSettingsChange } from './settings';
 import { toast } from './toast';
+import { getLang, t } from '../i18n';
 
 /* ------------------------------------------------------------------ position */
 // La position change deux fois par seconde : store séparé pour ne pas re-rendre toute l'app.
@@ -220,7 +221,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const busy = useRef(0);
   const nativeCount = useRef(-1);
 
-  const native = useCallback((items: Track[]) => items.map((t) => toNative(client, t)), [client]);
+  const native = useCallback((items: Track[]) => items.map((tr) => toNative(client, tr)), [client]);
 
   const resync = useCallback(async () => {
     if (resyncing.current) return;
@@ -294,7 +295,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }));
       setPosition({ positionMs: saved.positionMs ?? 0, durationMs: saved.queue[index].durationMs, bufferedMs: 0 });
       await NativePlayer.setQueue({
-        items: saved.queue.map((t) => toNative(client, t)),
+        items: saved.queue.map((tr) => toNative(client, tr)),
         startIndex: index,
         startPositionMs: saved.positionMs ?? 0,
         play: false,
@@ -307,12 +308,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [client]);
 
-  // Options du lecteur natif.
+  // Options du lecteur natif. La qualité « données mobiles » sert à ce que lance Android Auto,
+  // la langue aux textes du widget et de la voiture.
   useEffect(() => {
-    void NativePlayer.setOptions({ normalize: getSettings().normalize }).catch(() => undefined);
-    return onSettingsChange((s, prev) => {
-      if (s.normalize !== prev.normalize)
-        void NativePlayer.setOptions({ normalize: s.normalize }).catch(() => undefined);
+    const s = getSettings();
+    void NativePlayer.setOptions({
+      normalize: s.normalize,
+      streamQuality: s.qualityMobile,
+      language: getLang(),
+    }).catch(() => undefined);
+    return onSettingsChange((next, prev) => {
+      if (next.normalize !== prev.normalize || next.qualityMobile !== prev.qualityMobile)
+        void NativePlayer.setOptions({ normalize: next.normalize, streamQuality: next.qualityMobile }).catch(
+          () => undefined,
+        );
     });
   }, []);
 
@@ -332,7 +341,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setState((p) => ({ ...p, index: s.index, isPlaying: s.isPlaying, buffering: s.buffering, repeat: s.repeat }));
       }
       if (s.error && s.error !== lastError.current && s.playWhenReady) {
-        toast('Lecture impossible : ' + s.error);
+        toast(t('player.playbackError', { error: s.error }));
       }
       lastError.current = s.error;
     },
@@ -382,7 +391,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         await fn();
       } catch (e) {
         failed = true;
-        toast((e as Error).message || 'Action impossible');
+        toast((e as Error).message || t('error.action'));
       }
       busy.current = Math.max(0, busy.current - 1);
       if (busy.current > 0) return;
@@ -396,15 +405,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     (tracks, start = 0, opts = {}) =>
       guard(async () => {
         if (!isOnline()) {
-          const playable = tracks.filter((t) => isDownloaded(t.id));
+          const playable = tracks.filter((tr) => isDownloaded(tr.id));
           if (!playable.length) {
-            toast('Hors ligne : ces titres ne sont pas téléchargés');
+            toast(t('player.offlineNotDownloaded'));
             return;
           }
           const startId = tracks[start]?.id;
           start = Math.max(
             0,
-            playable.findIndex((t) => t.id === startId),
+            playable.findIndex((tr) => tr.id === startId),
           );
           tracks = playable;
         }
@@ -464,13 +473,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           let original = p.original;
           if (original) {
             const cur = p.queue[p.index];
-            const oi = original.findIndex((t) => t.id === cur?.id);
+            const oi = original.findIndex((tr) => tr.id === cur?.id);
             original = [...original.slice(0, oi + 1), ...tracks, ...original.slice(oi + 1)];
           }
           return { ...p, queue, original };
         });
         await NativePlayer.addItems({ items: native(tracks), index: at });
-        toast(tracks.length > 1 ? `${tracks.length} titres lus ensuite` : 'Lu ensuite');
+        toast(t('player.playNextDone', { n: tracks.length }));
       }),
     [guard, native, playTracks],
   );
@@ -486,7 +495,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           original: p.original ? [...p.original, ...tracks] : null,
         }));
         await NativePlayer.addItems({ items: native(tracks) });
-        toast(tracks.length > 1 ? `${tracks.length} titres ajoutés à la file` : 'Ajouté à la file');
+        toast(t('player.queuedDone', { n: tracks.length }));
       }),
     [guard, native, playTracks],
   );
@@ -499,7 +508,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           const queue = p.queue.filter((_, i) => i !== index);
           let original = p.original;
           if (original && removed) {
-            const oi = original.findIndex((t) => t.id === removed.id);
+            const oi = original.findIndex((tr) => tr.id === removed.id);
             if (oi >= 0) original = original.filter((_, i) => i !== oi);
           }
           const newIndex = index < p.index ? p.index - 1 : p.index;
@@ -554,7 +563,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           await NativePlayer.replaceAround({ before: [], after: native(rest) });
         } else {
           const orig = s.original ?? s.queue;
-          let oi = orig.findIndex((t) => t.id === cur.id);
+          let oi = orig.findIndex((tr) => tr.id === cur.id);
           if (oi < 0) oi = 0;
           const before = orig.slice(0, oi);
           const after = orig.slice(oi + 1);

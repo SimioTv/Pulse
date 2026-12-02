@@ -1,5 +1,6 @@
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import type { RepeatMode, Track } from '../core/jellyfin/types';
+import { t } from '../i18n';
 
 export interface NativeQueueItem {
   id: string;
@@ -42,7 +43,7 @@ export interface NativeFullState extends NativeState {
 }
 
 export interface NativePlayerPlugin {
-  configure(opts: { serverUrl?: string; authHeader?: string; userId?: string }): Promise<void>;
+  configure(opts: { serverUrl?: string; authHeader?: string; userId?: string; deviceId?: string }): Promise<void>;
   setQueue(opts: {
     items: NativeQueueItem[];
     startIndex: number;
@@ -62,7 +63,7 @@ export interface NativePlayerPlugin {
   setRepeatMode(opts: { mode: RepeatMode }): Promise<void>;
   stop(): Promise<void>;
   getState(): Promise<NativeFullState>;
-  setOptions(opts: { normalize?: boolean }): Promise<void>;
+  setOptions(opts: { normalize?: boolean; streamQuality?: string; language?: 'fr' | 'en' }): Promise<void>;
   setSleepTimer(opts: { minutes?: number; endOfTrack?: boolean }): Promise<void>;
   openEqualizer(): Promise<void>;
   addListener(event: 'state', cb: (s: NativeState) => void): Promise<PluginListenerHandle>;
@@ -255,7 +256,7 @@ class NativePlayerWeb implements NativePlayerPlugin {
     this.emit();
   }
   async openEqualizer() {
-    throw new Error('Égaliseur disponible uniquement sur le téléphone');
+    throw new Error(t('player.eqPhoneOnly'));
   }
   async getState(): Promise<NativeFullState> {
     return { ...this.snapshot(), items: this.items.map((i) => i.track) };

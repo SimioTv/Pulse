@@ -42,7 +42,9 @@ Audit du code au 1er décembre 2026 (version 0.5.0). Ce document décrit le mod�
 
 ### Composants Android
 
-- `PlaybackService` est exporté (nécessaire pour l'écran verrouillé, le Bluetooth et la montre), mais **seule Pulse peut ajouter des titres** à la file (`onAddMediaItems`), et uniquement en HTTPS.
+- `PlaybackService` est exporté (nécessaire pour l'écran verrouillé, le Bluetooth, la montre et Android Auto). **Seule Pulse peut fournir des URL de lecture**, uniquement en HTTPS. Android Auto, l'Assistant et l'interface système ne peuvent désigner que des identifiants de la bibliothèque, toujours résolus auprès du serveur connecté (`AutoLibrary`). La navigation dans la bibliothèque est réservée à une liste d'applications connues (Android Auto, Automotive, Assistant, interface système).
+- Pour qu'Android Auto fonctionne sans ouvrir l'app, la session (adresse du serveur, en-tête d'authentification, identifiants) est **conservée chiffrée** (`NativeSession`, AES-256-GCM avec la même clé Keystore que le coffre de l'interface). Elle est effacée à la déconnexion et exclue des sauvegardes.
+- Widget : récepteur non exporté, `PendingIntent` immuables et explicites ; la pochette n'est téléchargée qu'en HTTPS, sans suivre de redirection.
 - `PulseDownloadService` n'est pas exporté.
 - `PendingIntent` immuables.
 

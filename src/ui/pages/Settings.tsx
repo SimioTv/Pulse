@@ -22,6 +22,8 @@ import { THEMES } from '../theme/appearance';
 import { toast } from '../../state/toast';
 import { navigate } from '../router';
 import { formatTime } from '../../core/format';
+import { LANGS, t, type LangSetting } from '../../i18n';
+import { openWhatsNew } from '../components/WhatsNew';
 
 const QUALITY_OPTIONS = (Object.keys(QUALITY_LABELS) as Quality[]).map((q) => ({
   value: q,
@@ -102,7 +104,7 @@ function pickQuality(title: string, key: 'quality' | 'qualityMobile' | 'download
       options={QUALITY_OPTIONS}
       onPick={(v) => {
         updateSettings({ [key]: v } as Partial<Settings>);
-        if (key !== 'downloadQuality') toast('S’applique aux prochains titres lancés');
+        if (key !== 'downloadQuality') toast(t('settings.appliesNext'));
       }}
       onClose={close}
     />
@@ -110,6 +112,10 @@ function pickQuality(title: string, key: 'quality' | 'qualityMobile' | 'download
 }
 
 /* ------------------------------------------------------------ page */
+
+function languageLabel(v: LangSetting) {
+  return v === 'auto' ? t('settings.languageAuto') : (LANGS.find((l) => l.value === v)?.label ?? v);
+}
 
 export function SettingsPage() {
   const client = useClient();
@@ -127,9 +133,9 @@ export function SettingsPage() {
 
   return (
     <div className="page page--settings">
-      <TopBar title="Réglages" color="var(--bg-elev)" />
+      <TopBar title={t('settings.title')} color="var(--bg-elev)" />
       <header className="page-head page-head--spaced">
-        <h1>Réglages</h1>
+        <h1>{t('settings.title')}</h1>
       </header>
 
       <div className="profile-card">
@@ -142,43 +148,45 @@ export function SettingsPage() {
         </div>
       </div>
 
-      <Group title="Lecture" note="L’enchaînement sans blanc entre les titres d’un album est automatique.">
-        <Toggle
-          title="Normalisation du volume"
-          hint="Même volume d’un titre à l’autre (gain calculé par Jellyfin 10.9+)"
-          setting="normalize"
-        />
-        <Toggle
-          title="Reprendre la dernière écoute"
-          hint="Au lancement, retrouve ta file et ta position, en pause"
-          setting="resumeOnStart"
-        />
+      <Group title={t('settings.playback')} note={t('settings.playbackNote')}>
+        <Toggle title={t('settings.normalize')} hint={t('settings.normalizeHint')} setting="normalize" />
+        <Toggle title={t('settings.resume')} hint={t('settings.resumeHint')} setting="resumeOnStart" />
         <Row
-          title="Minuterie de sommeil"
-          hint="Met la musique en pause après un délai"
-          value={sleepActive ? (sleep.endOfTrack ? 'Fin du titre' : formatTime(sleep.remainingMs)) : 'Désactivée'}
+          title={t('sleep.title')}
+          hint={t('settings.sleepHint')}
+          value={
+            sleepActive ? (sleep.endOfTrack ? t('sleep.endOfTrack') : formatTime(sleep.remainingMs)) : t('common.off')
+          }
           onClick={openSleepTimer}
         />
         <Row
-          title="Égaliseur"
-          hint="Ouvre l’égaliseur du téléphone (Qualité du son et effets)"
+          title={t('settings.equalizer')}
+          hint={t('settings.equalizerHint')}
           onClick={() => void NativePlayer.openEqualizer().catch((e: Error) => toast(e.message))}
         />
       </Group>
 
-      <Group title="Lecteur">
+      <Group title={t('settings.player')}>
         <Row
-          title="Durée affichée"
-          hint="Touche aussi la durée sous la barre de progression pour basculer"
-          value={settings.timeDisplay === 'remaining' ? 'Temps restant' : 'Durée totale'}
+          title={t('settings.timeDisplay')}
+          hint={t('settings.timeDisplayHint')}
+          value={settings.timeDisplay === 'remaining' ? t('settings.timeRemaining') : t('settings.timeTotal')}
           onClick={() =>
             openSheet((close) => (
               <PickerSheet
-                title="Durée affichée dans le lecteur"
+                title={t('settings.timeDisplayTitle')}
                 value={settings.timeDisplay}
                 options={[
-                  { value: 'total', label: 'Durée totale', hint: 'ex. 1:12 / 3:45' },
-                  { value: 'remaining', label: 'Temps restant', hint: 'ex. 1:12 / -2:33' },
+                  {
+                    value: 'total',
+                    label: t('settings.timeTotal'),
+                    hint: t('settings.example', { ex: '1:12 / 3:45' }),
+                  },
+                  {
+                    value: 'remaining',
+                    label: t('settings.timeRemaining'),
+                    hint: t('settings.example', { ex: '1:12 / -2:33' }),
+                  },
                 ]}
                 onPick={(v) => updateSettings({ timeDisplay: v })}
                 onClose={close}
@@ -189,36 +197,46 @@ export function SettingsPage() {
       </Group>
 
       <Group
-        title="Qualité de diffusion"
-        note={`Originale = fichier d’origine quand c’est possible ; sinon AAC transcodé par le serveur. Connexion actuelle : ${!net.connected ? 'hors ligne' : net.type === 'cellular' ? 'données mobiles' : net.type === 'wifi' ? 'Wi-Fi' : 'inconnue'}`}
+        title={t('settings.streamQuality')}
+        note={t('settings.streamQualityNote', {
+          network: !net.connected
+            ? t('network.offline')
+            : net.type === 'cellular'
+              ? t('network.cellular')
+              : net.type === 'wifi'
+                ? 'Wi-Fi'
+                : t('network.unknown'),
+        })}
       >
         <Row
           title="Wi-Fi"
           value={QUALITY_LABELS[settings.quality].label}
-          onClick={() => pickQuality('Qualité en Wi-Fi', 'quality', settings.quality)}
+          onClick={() => pickQuality(t('settings.qualityWifi'), 'quality', settings.quality)}
         />
         <Row
-          title="Données mobiles"
+          title={t('network.cellularTitle')}
           value={QUALITY_LABELS[settings.qualityMobile].label}
-          onClick={() => pickQuality('Qualité en données mobiles', 'qualityMobile', settings.qualityMobile)}
+          onClick={() => pickQuality(t('settings.qualityMobile'), 'qualityMobile', settings.qualityMobile)}
         />
       </Group>
 
       <section className="settings-group">
-        <h2>Téléchargements</h2>
+        <h2>{t('settings.downloads')}</h2>
         <div className="storage-card">
           <div className="storage-card__head">
             <strong>{formatBytes(offline.usedBytes)}</strong>
             <span>
-              {offline.quotaBytes > 0 ? `sur ${quotaLabel(settings.downloadQuotaGb)} autorisés` : 'utilisés par Pulse'}
-              {offline.freeBytes > 0 && ` · ${formatBytes(offline.freeBytes)} libres sur le téléphone`}
+              {offline.quotaBytes > 0
+                ? t('settings.ofQuota', { quota: quotaLabel(settings.downloadQuotaGb) })
+                : t('settings.usedByPulse')}
+              {offline.freeBytes > 0 && ` · ${t('settings.freeOnPhone', { size: formatBytes(offline.freeBytes) })}`}
             </span>
           </div>
           {offline.quotaBytes > 0 ? (
             <div
               className="storage-bar"
               role="meter"
-              aria-label="Quota de téléchargement utilisé"
+              aria-label={t('settings.quotaUsed')}
               aria-valuemin={0}
               aria-valuemax={offline.quotaBytes}
               aria-valuenow={offline.usedBytes}
@@ -247,52 +265,46 @@ export function SettingsPage() {
           <div className="storage-card__stats">
             <div>
               <strong>{offline.count}</strong>
-              <span>titres</span>
+              <span>{t('settings.statTracks')}</span>
             </div>
             <div>
               <strong>{offline.collections.filter((c) => c.type === 'album').length}</strong>
-              <span>albums</span>
+              <span>{t('settings.statAlbums')}</span>
             </div>
             <div>
               <strong>{offline.collections.filter((c) => c.type !== 'album').length}</strong>
-              <span>playlists</span>
+              <span>{t('settings.statPlaylists')}</span>
             </div>
           </div>
-          {offline.waitingForWifi && <p className="storage-card__warn">En attente d’une connexion Wi-Fi…</p>}
+          {offline.waitingForWifi && <p className="storage-card__warn">{t('settings.waitingWifi')}</p>}
           {offline.quotaBytes > 0 && offline.usedBytes > offline.quotaBytes && (
-            <p className="storage-card__warn">
-              Quota dépassé : les téléchargements existants sont gardés, mais aucun nouveau ne sera lancé.
-            </p>
+            <p className="storage-card__warn">{t('settings.quotaExceeded')}</p>
           )}
         </div>
         <div className="settings-card">
-          <Row title="Gérer les téléchargements" onClick={() => navigate('/library/downloads')} />
-          <Toggle
-            title="Télécharger uniquement en Wi-Fi"
-            hint="Les téléchargements attendent le Wi-Fi"
-            setting="downloadWifiOnly"
-          />
+          <Row title={t('settings.manageDownloads')} onClick={() => navigate('/library/downloads')} />
+          <Toggle title={t('settings.wifiOnly')} hint={t('settings.wifiOnlyHint')} setting="downloadWifiOnly" />
           <Row
-            title="Qualité des téléchargements"
+            title={t('settings.downloadQuality')}
             value={QUALITY_LABELS[settings.downloadQuality].label}
-            onClick={() => pickQuality('Qualité des téléchargements', 'downloadQuality', settings.downloadQuality)}
+            onClick={() => pickQuality(t('settings.downloadQuality'), 'downloadQuality', settings.downloadQuality)}
           />
           <Row
-            title="Quota de stockage"
-            hint="Place maximale que les téléchargements peuvent occuper"
+            title={t('settings.quota')}
+            hint={t('settings.quotaHint')}
             value={quotaLabel(settings.downloadQuotaGb)}
             onClick={() =>
               openSheet((close) => (
                 <PickerSheet
-                  title="Quota de stockage"
+                  title={t('settings.quota')}
                   value={settings.downloadQuotaGb}
                   options={QUOTA_OPTIONS.map((gb) => ({
                     value: gb,
                     label: quotaLabel(gb),
                     hint:
                       gb === 0
-                        ? 'Limité seulement par la place libre du téléphone'
-                        : `≈ ${Math.round((gb * 1024) / 2.4 / 60)} h en très haute qualité`,
+                        ? t('settings.quotaUnlimitedHint')
+                        : t('settings.quotaHours', { h: Math.round((gb * 1024) / 2.4 / 60) }),
                   }))}
                   onPick={(v) => updateSettings({ downloadQuotaGb: v })}
                   onClose={close}
@@ -301,14 +313,14 @@ export function SettingsPage() {
             }
           />
           <Row
-            title="Supprimer tous les téléchargements"
+            title={t('settings.removeAll')}
             danger
             onClick={() =>
               openSheet((close) => (
                 <ConfirmSheet
-                  title="Tout supprimer ?"
-                  message="Les titres téléchargés ne seront plus disponibles hors ligne."
-                  confirm="Supprimer"
+                  title={t('settings.removeAllTitle')}
+                  message={t('settings.removeAllMessage')}
+                  confirm={t('common.delete')}
                   danger
                   onConfirm={() => void removeAllDownloads()}
                   onClose={close}
@@ -319,43 +331,62 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <Group title="Apparence">
+      <Group title={t('settings.language')}>
         <Row
-          title="Thème, couleurs et texte"
-          hint="Thème, couleur d’accent, taille du texte, coins, animations"
+          title={t('settings.languageRow')}
+          hint={t('settings.languageHint')}
+          value={languageLabel(settings.language)}
+          onClick={() =>
+            openSheet((close) => (
+              <PickerSheet
+                title={t('settings.languageRow')}
+                value={settings.language}
+                options={LANGS.map((l) => ({ value: l.value, label: languageLabel(l.value) }))}
+                onPick={(v) => updateSettings({ language: v })}
+                onClose={close}
+              />
+            ))
+          }
+        />
+      </Group>
+
+      <Group title={t('appearance.title')}>
+        <Row
+          title={t('settings.appearanceRow')}
+          hint={t('settings.appearanceHint')}
           value={
             <span className="srow__swatch">
               <span style={{ background: settings.accent }} />
-              {THEMES.find((t) => t.id === settings.theme)?.name}
+              {THEMES.find((th) => th.id === settings.theme)?.name}
             </span>
           }
           onClick={() => navigate('/settings/appearance')}
         />
       </Group>
 
-      <Group title="Stockage">
+      <Group title={t('settings.storage')}>
         <Row
-          title="Vider le cache de l’interface"
-          hint="Recharge les listes depuis le serveur"
+          title={t('settings.clearCache')}
+          hint={t('settings.clearCacheHint')}
           onClick={() => {
             clearCache();
-            toast('Cache vidé');
+            toast(t('settings.cacheCleared'));
           }}
         />
       </Group>
 
-      <Group title="Compte">
-        <Row title="Serveur" value={info.data ? `Jellyfin ${info.data.Version}` : '…'} />
-        <Row title="Connexion" value="HTTPS · jeton chiffré" />
+      <Group title={t('settings.account')}>
+        <Row title={t('settings.server')} value={info.data ? `Jellyfin ${info.data.Version}` : '…'} />
+        <Row title={t('settings.connection')} value={t('settings.connectionValue')} />
         <Row
-          title="Se déconnecter"
+          title={t('settings.signOut')}
           danger
           onClick={() =>
             openSheet((close) => (
               <ConfirmSheet
-                title="Se déconnecter ?"
-                message="Ton jeton sera révoqué sur le serveur. Tes téléchargements restent sur le téléphone."
-                confirm="Se déconnecter"
+                title={t('settings.signOutTitle')}
+                message={t('settings.signOutMessage')}
+                confirm={t('settings.signOut')}
                 danger
                 onConfirm={() => void logout()}
                 onClose={close}
@@ -365,18 +396,17 @@ export function SettingsPage() {
         />
       </Group>
 
-      <Group title="À propos">
-        <Row title="Version" value={`Pulse ${APP_VERSION}`} />
+      <Group title={t('settings.about')}>
+        <Row title={t('settings.version')} value={`Pulse ${APP_VERSION}`} />
+        <Row title={t('whatsnew.row')} hint={t('whatsnew.rowHint')} onClick={openWhatsNew} />
         <Row
-          title="Licences des composants"
-          hint="Bibliothèques open source utilisées par Pulse"
+          title={t('settings.licenses')}
+          hint={t('settings.licensesHint')}
           onClick={() => navigate('/settings/licenses')}
         />
       </Group>
 
-      <p className="footnote">
-        Astuce One UI : Paramètres › Applications › Pulse › Batterie › « Non restreinte » pour une lecture sans coupure.
-      </p>
+      <p className="footnote">{t('settings.batteryTip')}</p>
     </div>
   );
 }

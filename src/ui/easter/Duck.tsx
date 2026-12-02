@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { vibrate } from '../haptics';
 import { choreograph, type Pose } from './choreography';
 import { DUCK_PATHS } from './duckPaths';
+import { t } from '../../i18n';
 
 const SIZE = 64;
 let lastPath = -1;
@@ -98,7 +99,7 @@ export function Duck({ onDone }: { onDone: () => void }) {
       <div className="duck__body" ref={inner}>
         <DuckArt />
       </div>
-      {quack && <span className="duck__quack">Coin !</span>}
+      {quack && <span className="duck__quack">{t('duck.quack')}</span>}
     </div>,
     document.body,
   );

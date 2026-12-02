@@ -8,10 +8,11 @@ import { TrackDownloadBadge } from './Actions';
 import { Cover } from './Cover';
 import { IconHeart, IconMore } from './Icons';
 import { openTrackMenu } from './TrackMenu';
+import { t } from '../../i18n';
 
 function Equalizer({ playing }: { playing: boolean }) {
   return (
-    <span className={`eq ${playing ? 'is-playing' : ''}`} aria-label="En cours">
+    <span className={`eq ${playing ? 'is-playing' : ''}`} aria-label={t('player.nowPlayingShort')}>
       <i />
       <i />
       <i />
@@ -71,7 +72,7 @@ export const TrackRow = memo(function TrackRow({
       <span className="track__time">{formatTime(track.durationMs)}</span>
       <button
         className="icon-btn track__more"
-        aria-label="Plus d'options"
+        aria-label={t('common.moreOptions')}
         onClick={(e) => {
           e.stopPropagation();
           openTrackMenu(track);

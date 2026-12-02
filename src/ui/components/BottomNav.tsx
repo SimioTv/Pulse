@@ -1,6 +1,7 @@
 import { navigate, parse, useHash } from '../router';
 import { openCreateMenu } from './Actions';
 import { IconHome, IconLibrary, IconPlus, IconSearch } from './Icons';
+import { t } from '../../i18n';
 
 export function BottomNav() {
   const route = parse(useHash());
@@ -28,19 +29,19 @@ export function BottomNav() {
     <nav className="bottom-nav">
       <button className={tab === 'home' ? 'is-active' : ''} onClick={() => go('/home', 'home')}>
         <IconHome filled={tab === 'home'} />
-        <span>Accueil</span>
+        <span>{t('nav.home')}</span>
       </button>
       <button className={tab === 'search' ? 'is-active' : ''} onClick={() => go('/search', 'search')}>
         <IconSearch filled={tab === 'search'} />
-        <span>Rechercher</span>
+        <span>{t('nav.search')}</span>
       </button>
       <button className={tab === 'library' ? 'is-active' : ''} onClick={() => go('/library', 'library')}>
         <IconLibrary filled={tab === 'library'} />
-        <span>Bibliothèque</span>
+        <span>{t('nav.library')}</span>
       </button>
       <button onClick={openCreateMenu}>
         <IconPlus />
-        <span>Créer</span>
+        <span>{t('nav.create')}</span>
       </button>
     </nav>
   );

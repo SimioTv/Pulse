@@ -2,9 +2,10 @@ import { useSyncExternalStore } from 'react';
 import type { JellyfinClient } from '../core/jellyfin/client';
 import type { Album, Playlist, Track } from '../core/jellyfin/types';
 import { Downloads, type NativeDownload } from '../platform/downloads';
-import { getSettings, onSettingsChange } from './settings';
+import { getSettings, onSettingsChange, quotaLabel } from './settings';
 import { toast } from './toast';
 import { estimateTrackBytes, fitInQuota, GB } from '../core/quota';
+import { locale, t } from '../i18n';
 
 /**
  * Bibliothèque hors ligne.
@@ -56,7 +57,7 @@ function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(db));
   } catch {
-    toast('Stockage des informations hors ligne plein');
+    toast(t('downloads.storageFull'));
   }
 }
 
@@ -106,7 +107,7 @@ export async function initDownloads() {
       else states.set(d.id, { ...(states.get(d.id) ?? {}), ...d });
       notify();
       ensurePolling();
-      if (d.state === 'failed') toast('Un téléchargement a échoué');
+      if (d.state === 'failed') toast(t('downloads.failed'));
     });
   } catch {
     /* plugin indisponible */
@@ -132,7 +133,7 @@ export function getOfflineTrack(trackId: string) {
 export function getOfflineCollection(id: string) {
   const c = db.collections[id];
   if (!c) return undefined;
-  return { collection: c, tracks: c.trackIds.map((t) => db.tracks[t]).filter((t): t is Track => !!t) };
+  return { collection: c, tracks: c.trackIds.map((tr) => db.tracks[tr]).filter((t): t is Track => !!t) };
 }
 
 /* ------------------------------------------------------------------ actions */
@@ -156,17 +157,17 @@ export function quotaBytes() {
 /** Lance les téléchargements qui tiennent dans le quota ; renvoie ceux qui ont été écartés. */
 async function enqueue(client: JellyfinClient, tracks: Track[]) {
   const quality = getSettings().downloadQuality;
-  const wanted = tracks.filter((t) => {
-    const st = states.get(t.id)?.state;
+  const wanted = tracks.filter((tr) => {
+    const st = states.get(tr.id)?.state;
     return st !== 'done' && st !== 'downloading' && st !== 'queued';
   });
   const { accepted, rejected } = fitInQuota(
     wanted,
-    (t) => estimateTrackBytes(t, quality),
+    (tr) => estimateTrackBytes(tr, quality),
     committedBytes(),
     quotaBytes(),
   );
-  const items = accepted.map((t) => ({ id: t.id, url: client.downloadUrl(t, quality), data: JSON.stringify(t) }));
+  const items = accepted.map((tr) => ({ id: tr.id, url: client.downloadUrl(tr, quality), data: JSON.stringify(tr) }));
   for (const it of items) states.set(it.id, { id: it.id, state: 'queued', percent: 0, bytes: 0 });
   notify();
   ensurePolling();
@@ -176,11 +177,11 @@ async function enqueue(client: JellyfinClient, tracks: Track[]) {
 
 function quotaToast(added: number, skipped: Track[], okMessage: string) {
   if (!skipped.length) return toast(okMessage);
-  const limit = `${getSettings().downloadQuotaGb} Go`;
+  const limit = quotaLabel(getSettings().downloadQuotaGb);
   toast(
     added
-      ? `Quota de ${limit} atteint : ${added} titre${added > 1 ? 's' : ''} téléchargé${added > 1 ? 's' : ''}, ${skipped.length} non`
-      : `Quota de ${limit} atteint : libère de la place ou augmente le quota`,
+      ? t('downloads.quotaPartial', { limit, n: added, skipped: skipped.length })
+      : t('downloads.quotaFull', { limit }),
   );
 }
 
@@ -189,8 +190,8 @@ export async function downloadCollection(
   coll: Omit<OfflineCollection, 'trackIds' | 'addedAt'>,
   tracks: Track[],
 ) {
-  for (const t of tracks) db.tracks[t.id] = t;
-  db.collections[coll.id] = { ...coll, trackIds: tracks.map((t) => t.id), addedAt: Date.now() };
+  for (const tr of tracks) db.tracks[tr.id] = tr;
+  db.collections[coll.id] = { ...coll, trackIds: tracks.map((tr) => tr.id), addedAt: Date.now() };
   save();
   try {
     const { added, skipped } = await enqueue(client, tracks);
@@ -198,36 +199,36 @@ export async function downloadCollection(
       added,
       skipped,
       getSettings().downloadWifiOnly
-        ? `Téléchargement de ${tracks.length} titres (Wi-Fi uniquement)`
-        : `Téléchargement de ${tracks.length} titres`,
+        ? t('downloads.startedWifi', { n: tracks.length })
+        : t('downloads.started', { n: tracks.length }),
     );
   } catch (e) {
-    toast((e as Error).message || 'Téléchargement impossible');
+    toast((e as Error).message || t('downloads.impossible'));
   }
 }
 
 export async function downloadTracks(client: JellyfinClient, tracks: Track[]) {
-  for (const t of tracks) {
-    db.tracks[t.id] = t;
-    if (!db.singles.includes(t.id)) db.singles.push(t.id);
+  for (const tr of tracks) {
+    db.tracks[tr.id] = tr;
+    if (!db.singles.includes(tr.id)) db.singles.push(tr.id);
   }
   save();
   try {
     const { added, skipped } = await enqueue(client, tracks);
     if (skipped.length) {
       // Les titres isolés qui ne tiennent pas ne restent pas marqués « à télécharger ».
-      db.singles = db.singles.filter((id) => !skipped.some((t) => t.id === id));
-      for (const t of skipped) if (!stillReferenced(t.id)) delete db.tracks[t.id];
+      db.singles = db.singles.filter((id) => !skipped.some((tr) => tr.id === id));
+      for (const tr of skipped) if (!stillReferenced(tr.id)) delete db.tracks[tr.id];
       save();
       notify();
     }
     quotaToast(
       added,
       skipped,
-      tracks.length > 1 ? `Téléchargement de ${tracks.length} titres` : 'Téléchargement lancé',
+      tracks.length > 1 ? t('downloads.started', { n: tracks.length }) : t('downloads.startedOne'),
     );
   } catch (e) {
-    toast((e as Error).message || 'Téléchargement impossible');
+    toast((e as Error).message || t('downloads.impossible'));
   }
 }
 
@@ -255,15 +256,15 @@ export async function removeCollection(id: string) {
   if (!c) return;
   delete db.collections[id];
   await purge(c.trackIds);
-  toast('Téléchargement supprimé');
+  toast(t('downloads.removed'));
 }
 
 export async function removeTrack(trackId: string) {
-  db.singles = db.singles.filter((t) => t !== trackId);
+  db.singles = db.singles.filter((tr) => tr !== trackId);
   // Retire aussi le titre des collections téléchargées pour libérer réellement l'espace.
-  for (const c of Object.values(db.collections)) c.trackIds = c.trackIds.filter((t) => t !== trackId);
+  for (const c of Object.values(db.collections)) c.trackIds = c.trackIds.filter((tr) => tr !== trackId);
   await purge([trackId]);
-  toast('Téléchargement supprimé');
+  toast(t('downloads.removed'));
 }
 
 export async function removeAllDownloads() {
@@ -276,7 +277,7 @@ export async function removeAllDownloads() {
     /* ignore */
   }
   await refresh();
-  toast('Tous les téléchargements ont été supprimés');
+  toast(t('downloads.allRemoved'));
 }
 
 /* ------------------------------------------------------------------ hooks */
@@ -344,7 +345,8 @@ export function useOfflineLibrary() {
 }
 
 export function formatBytes(n: number) {
-  if (n < 1024 * 1024) return `${Math.round(n / 1024)} Ko`;
-  if (n < 1024 * 1024 * 1024) return `${(n / 1024 / 1024).toFixed(0)} Mo`;
-  return `${(n / 1024 / 1024 / 1024).toFixed(2).replace('.', ',')} Go`;
+  if (n < 1024 * 1024) return t('units.kb', { v: Math.round(n / 1024) });
+  if (n < 1024 * 1024 * 1024) return t('units.mb', { v: Math.round(n / 1024 / 1024) });
+  const gb = (n / 1024 / 1024 / 1024).toLocaleString(locale(), { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  return t('units.gb', { v: gb });
 }

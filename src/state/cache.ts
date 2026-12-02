@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { t } from '../i18n';
 
 /** Petit cache mémoire pour revenir en arrière instantanément. */
 const cache = new Map<string, { data: unknown; at: number }>();
@@ -36,7 +37,7 @@ export function useQuery<T>(key: string | null, fn: () => Promise<T>) {
         cache.set(key, { data: d, at: Date.now() });
         setData(d);
       } catch (e) {
-        setError((e as Error).message || 'Erreur');
+        setError((e as Error).message || t('error.generic'));
       } finally {
         setLoading(false);
       }

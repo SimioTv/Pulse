@@ -5,6 +5,7 @@ import { getSettings } from '../../state/settings';
 import { useDominantColor } from '../hooks/useDominantColor';
 import { Cover } from './Cover';
 import { IconBack, IconPause, IconPlay, IconShuffle } from './Icons';
+import { t } from '../../i18n';
 
 /**
  * Barre du haut qui devient opaque en défilant.
@@ -37,7 +38,7 @@ export function TopBar({ title, color }: { title: string; color: string }) {
   }, []);
   return (
     <div className="topbar" ref={bar} style={{ ['--topbar-bg' as string]: color }}>
-      <button className="icon-btn topbar__back" onClick={goBack} aria-label="Retour">
+      <button className="icon-btn topbar__back" onClick={goBack} aria-label={t('common.back')}>
         <IconBack />
       </button>
       <span className="topbar__title">{title}</span>
@@ -94,13 +95,13 @@ export function ActionRow({
   return (
     <div className="action-row">
       <div className="action-row__left">{left}</div>
-      <button className="icon-btn" onClick={onShuffle} aria-label="Lecture aléatoire">
+      <button className="icon-btn" onClick={onShuffle} aria-label={t('player.shuffle')}>
         <IconShuffle size={28} />
       </button>
       <button
         className="play-btn play-btn--lg"
         onClick={() => (isCurrentSource ? void toggle() : onPlay())}
-        aria-label={playing ? 'Pause' : 'Lecture'}
+        aria-label={playing ? t('player.pause') : t('player.play')}
       >
         {playing ? <IconPause size={28} /> : <IconPlay size={28} />}
       </button>
@@ -122,7 +123,7 @@ export function ErrorPage({ message, onRetry }: { message: string; onRetry?: () 
       <p>{message}</p>
       {onRetry && (
         <button className="pill" onClick={onRetry}>
-          Réessayer
+          {t('common.retry')}
         </button>
       )}
     </div>

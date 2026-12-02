@@ -9,7 +9,8 @@ import { useQuery } from '../../state/cache';
 import { getOfflineCollection } from '../../state/downloads';
 import { usePlayer } from '../../state/player';
 import { markOpened } from '../../state/settings';
-import { formatLongDuration, plural } from '../../core/format';
+import { formatLongDuration } from '../../core/format';
+import { t } from '../../i18n';
 
 export function AlbumPage({ id }: { id: string }) {
   const client = useClient();
@@ -30,8 +31,8 @@ export function AlbumPage({ id }: { id: string }) {
   if (!data) return <LoadingPage />;
 
   const { album, tracks } = data;
-  const total = tracks.reduce((s, t) => s + t.durationMs, 0);
-  const multiDisc = new Set(tracks.map((t) => t.discNumber ?? 1)).size > 1;
+  const total = tracks.reduce((s, tr) => s + tr.durationMs, 0);
+  const multiDisc = new Set(tracks.map((tr) => tr.discNumber ?? 1)).size > 1;
   const source = { type: 'album' as const, id: album.id, name: album.name };
   const isCurrent = player.source?.type === 'album' && player.source.id === album.id;
 
@@ -48,7 +49,8 @@ export function AlbumPage({ id }: { id: string }) {
         }
         meta={
           <>
-            Album{album.year ? ` · ${album.year}` : ''} · {plural(tracks.length, 'titre', 'titres')} ·{' '}
+            {t('common.album')}
+            {album.year ? ` · ${album.year}` : ''} · {t('common.tracks', { n: tracks.length })} ·{' '}
             {formatLongDuration(total)}
           </>
         }
@@ -76,16 +78,16 @@ export function AlbumPage({ id }: { id: string }) {
         }
       />
       <div className="track-list">
-        {tracks.map((t, i) => {
-          const newDisc = multiDisc && (i === 0 || tracks[i - 1].discNumber !== t.discNumber);
+        {tracks.map((tr, i) => {
+          const newDisc = multiDisc && (i === 0 || tracks[i - 1].discNumber !== tr.discNumber);
           return (
-            <Fragment key={t.id}>
-              {newDisc && <h3 className="disc">Disque {t.discNumber ?? 1}</h3>}
+            <Fragment key={tr.id}>
+              {newDisc && <h3 className="disc">{t('album.disc', { n: tr.discNumber ?? 1 })}</h3>}
               <TrackRow
-                track={t}
+                track={tr}
                 showCover={false}
-                number={t.trackNumber ?? i + 1}
-                subtitle={t.artist !== album.artist ? t.artist : undefined}
+                number={tr.trackNumber ?? i + 1}
+                subtitle={tr.artist !== album.artist ? tr.artist : undefined}
                 onPlay={() => void player.playTracks(tracks, i, { source })}
               />
             </Fragment>

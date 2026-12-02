@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { useElastic } from '../elastic';
 import { pushOverlay } from '../overlays';
+import { t } from '../../i18n';
 
 /* ------------------------------------------------------------ feuille générique */
 
@@ -152,7 +153,7 @@ export function ConfirmSheet({
       {message && <p className="sheet__message">{message}</p>}
       <div className="sheet__actions">
         <button className="pill" onClick={onClose}>
-          Annuler
+          {t('common.cancel')}
         </button>
         <button
           className={`pill ${danger ? 'pill--danger' : 'pill--primary'}`}

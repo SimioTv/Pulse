@@ -21,6 +21,7 @@ import {
   IconPlus,
   IconRadio,
 } from './Icons';
+import { t } from '../../i18n';
 
 /* ------------------------------------------------------------ store global */
 
@@ -50,7 +51,7 @@ export function FavoriteButton({ id, initial, size = 24 }: { id: string; initial
   return (
     <button
       className={`icon-btn ${fav ? 'is-active' : ''}`}
-      aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+      aria-label={fav ? t('fav.remove') : t('fav.add')}
       disabled={busy}
       onClick={async (e) => {
         e.stopPropagation();
@@ -58,10 +59,10 @@ export function FavoriteButton({ id, initial, size = 24 }: { id: string; initial
         setFavoriteOverride(id, !fav);
         try {
           await client.setFavorite(id, !fav);
-          toast(!fav ? 'Ajouté aux favoris' : 'Retiré des favoris');
+          toast(!fav ? t('fav.added') : t('fav.removed'));
         } catch {
           setFavoriteOverride(id, fav);
-          toast('Impossible de modifier les favoris');
+          toast(t('fav.error'));
         } finally {
           setBusy(false);
         }
@@ -102,7 +103,7 @@ export function TrackMenuHost() {
 
   return (
     <div className="sheet-backdrop" onClick={closeMenu}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Actions">
+      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t('common.actions')}>
         <div className="sheet__grip" />
         <div className="sheet__head">
           <Cover src={client.imageUrl(track.imageId, track.imageTag, 120)} className="cover--sm" />
@@ -110,15 +111,15 @@ export function TrackMenuHost() {
             <strong>{track.title}</strong>
             <span>{track.artist}</span>
           </div>
-          <button className="icon-btn" onClick={closeMenu} aria-label="Fermer">
+          <button className="icon-btn" onClick={closeMenu} aria-label={t('common.close')}>
             <IconClose />
           </button>
         </div>
         <button className="sheet__item" onClick={act(() => void player.playNext([track]))}>
-          <IconPlayNext /> Lire ensuite
+          <IconPlayNext /> {t('menu.playNext')}
         </button>
         <button className="sheet__item" onClick={act(() => void player.addToQueue([track]))}>
-          <IconPlaylistAdd /> Ajouter à la file d'attente
+          <IconPlaylistAdd /> {t('menu.addToQueue')}
         </button>
         <button
           className="sheet__item"
@@ -126,25 +127,25 @@ export function TrackMenuHost() {
             setFavoriteOverride(track.id, !fav);
             try {
               await client.setFavorite(track.id, !fav);
-              toast(!fav ? 'Ajouté aux favoris' : 'Retiré des favoris');
+              toast(!fav ? t('fav.added') : t('fav.removed'));
             } catch {
               setFavoriteOverride(track.id, fav);
-              toast('Impossible de modifier les favoris');
+              toast(t('fav.error'));
             }
           })}
         >
-          <IconHeart filled={fav} /> {fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+          <IconHeart filled={fav} /> {fav ? t('fav.remove') : t('fav.add')}
         </button>
         <button className="sheet__item" onClick={act(() => openAddToPlaylist([track]))}>
-          <IconPlus /> Ajouter à une playlist
+          <IconPlus /> {t('menu.addToPlaylist')}
         </button>
         {dl?.state === 'done' ? (
           <button className="sheet__item" onClick={act(() => void removeTrack(track.id))}>
-            <IconDownloaded className="accent" /> Supprimer le téléchargement
+            <IconDownloaded className="accent" /> {t('menu.removeDownload')}
           </button>
         ) : (
           <button className="sheet__item" onClick={act(() => void downloadTracks(client, [track]))}>
-            <IconDownload /> Télécharger
+            <IconDownload /> {t('menu.download')}
           </button>
         )}
         <button
@@ -152,27 +153,29 @@ export function TrackMenuHost() {
           onClick={act(async () => {
             try {
               const mix = (await client.instantMix(track.id, 50)).filter((m) => m.id !== track.id);
-              await player.playTracks([track, ...mix], 0, { source: { type: 'mix', name: `Radio · ${track.title}` } });
+              await player.playTracks([track, ...mix], 0, {
+                source: { type: 'mix', name: t('menu.radioName', { title: track.title }) },
+              });
             } catch {
-              toast('Radio indisponible');
+              toast(t('menu.radioUnavailable'));
             }
           })}
         >
-          <IconRadio /> Lancer la radio
+          <IconRadio /> {t('menu.startRadio')}
         </button>
         {track.albumId && (
           <button className="sheet__item" onClick={act(() => navigate(`/album/${track.albumId}`))}>
-            <IconAlbum /> Voir l'album
+            <IconAlbum /> {t('menu.goToAlbum')}
           </button>
         )}
         {track.artistId && (
           <button className="sheet__item" onClick={act(() => navigate(`/artist/${track.artistId}`))}>
-            <IconArtist /> Voir l'artiste
+            <IconArtist /> {t('menu.goToArtist')}
           </button>
         )}
         {queueIndex !== undefined && queueIndex !== player.index && (
           <button className="sheet__item" onClick={act(() => void player.removeAt(queueIndex))}>
-            <IconClose /> Retirer de la file
+            <IconClose /> {t('menu.removeFromQueue')}
           </button>
         )}
       </div>

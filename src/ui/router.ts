@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { t } from '../i18n';
 
 export type Route =
   | { name: 'home' }
@@ -36,7 +37,7 @@ export function parse(hash: string): Route {
     case 'browse':
       return { name: 'browseArtists' };
     case 'genre':
-      return parts[1] ? { name: 'genre', id: parts[1], title: parts[2] ?? 'Genre' } : { name: 'search' };
+      return parts[1] ? { name: 'genre', id: parts[1], title: parts[2] ?? t('common.genre') } : { name: 'search' };
     default:
       return { name: 'home' };
   }

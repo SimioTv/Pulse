@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pulse_download_channel">Téléchargements</string>
+
+    <string name="pulse_widget_label">Pulse</string>
+    <string name="pulse_widget_description">Pochette, titre et commandes de lecture</string>
+    <string name="pulse_widget_idle">Touche pour ouvrir</string>
+    <string name="pulse_play">Lecture</string>
+    <string name="pulse_pause">Pause</string>
+    <string name="pulse_previous">Précédent</string>
+    <string name="pulse_next">Suivant</string>
+
+    <string name="pulse_auto_recent">Récents</string>
+    <string name="pulse_auto_albums">Albums</string>
+    <string name="pulse_auto_playlists">Playlists</string>
+    <string name="pulse_auto_liked">Titres likés</string>
+    <string name="pulse_auto_sign_in">Ouvre Pulse sur ton téléphone pour te connecter</string>
+
+    <string name="pulse_untitled">Sans titre</string>
+    <string name="pulse_unknown_artist">Artiste inconnu</string>
+</resources>

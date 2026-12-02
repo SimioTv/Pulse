@@ -18,12 +18,15 @@ import {
   IconPause,
   IconPlay,
   IconPrev,
+  IconLyrics,
   IconQueue,
   IconRepeat,
   IconShuffle,
 } from './Icons';
 import { FavoriteButton, openTrackMenu } from './TrackMenu';
 import { TrackRow } from './TrackRow';
+import { t } from '../../i18n';
+import { LyricsSheet, useLyrics } from './Lyrics';
 
 /* ------------------------------------------------------------ barre de progression */
 
@@ -56,7 +59,7 @@ function SeekBar() {
           max={max}
           step={500}
           value={Math.min(shown, max)}
-          aria-label="Position"
+          aria-label={t('player.position')}
           onChange={(e) => setDrag(Number(e.target.value))}
           onPointerUp={commit}
           onTouchEnd={commit}
@@ -69,7 +72,7 @@ function SeekBar() {
         <button
           className="seek__total"
           onClick={() => updateSettings({ timeDisplay: settings.timeDisplay === 'total' ? 'remaining' : 'total' })}
-          aria-label="Basculer durée totale / temps restant"
+          aria-label={t('player.toggleTime')}
         >
           {settings.timeDisplay === 'remaining'
             ? `-${formatTime(Math.max(0, durationMs - shown))}`
@@ -129,7 +132,7 @@ export function MiniPlayer({ onOpen }: { onOpen: () => void }) {
       <FavoriteButton id={current.id} initial={current.isFavorite} size={22} />
       <button
         className="icon-btn mini__play"
-        aria-label={isPlaying ? 'Pause' : 'Lecture'}
+        aria-label={isPlaying ? t('player.pause') : t('player.play')}
         onClick={(e) => {
           e.stopPropagation();
           void toggle();
@@ -149,6 +152,7 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
   const client = useClient();
   const p = usePlayer();
   const [showQueue, setShowQueue] = useState(false);
+  const [showLyrics, setShowLyrics] = useState(false);
   const [dragY, setDragY] = useState(0);
   const start = useRef<{ x: number; y: number; t: number } | null>(null);
   const cur = p.current;
@@ -168,6 +172,14 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
   }, [showQueue]);
 
   useEffect(() => {
+    if (!showLyrics) return;
+    return pushOverlay(() => setShowLyrics(false));
+  }, [showLyrics]);
+
+  // Paroles préchargées dès que le lecteur est ouvert : le bouton indique s'il y en a.
+  const lyricsState = useLyrics(cur?.id, open);
+
+  useEffect(() => {
     if (open && !cur) onClose();
   }, [open, cur, onClose]);
 
@@ -175,15 +187,15 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
 
   const sourceLabel = p.source
     ? {
-        album: 'Album',
-        artist: 'Artiste',
-        playlist: 'Playlist',
-        search: 'Recherche',
-        mix: 'Mix',
-        favorites: 'Favoris',
-        tracks: 'Titres',
+        album: t('common.album'),
+        artist: t('common.artist'),
+        playlist: t('common.playlist'),
+        search: t('source.search'),
+        mix: t('source.mix'),
+        favorites: t('source.favorites'),
+        tracks: t('source.tracks'),
       }[p.source.type]
-    : 'En lecture';
+    : t('player.playing');
 
   return (
     <div
@@ -198,7 +210,7 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
       <div
         className="full__inner"
         // File d'attente ouverte : le lecteur derrière n'est plus ni touchable ni lu par TalkBack.
-        inert={showQueue}
+        inert={showQueue || showLyrics}
         onTouchStart={(e) => {
           if (showQueue || (e.target as HTMLElement).closest('input')) return;
           start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
@@ -220,14 +232,14 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
         }}
       >
         <header className="full__head">
-          <button className="icon-btn" onClick={onClose} aria-label="Réduire">
+          <button className="icon-btn" onClick={onClose} aria-label={t('player.minimize')}>
             <IconChevronDown size={30} />
           </button>
           <div className="full__source">
             <small>{sourceLabel.toUpperCase()}</small>
             <strong>{p.source?.name ?? cur.album}</strong>
           </div>
-          <button className="icon-btn" onClick={() => openTrackMenu(cur)} aria-label="Plus d'options">
+          <button className="icon-btn" onClick={() => openTrackMenu(cur)} aria-label={t('common.moreOptions')}>
             <IconMore />
           </button>
         </header>
@@ -258,11 +270,11 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
           <button
             className={`icon-btn ${p.shuffle ? 'is-active dot' : ''}`}
             onClick={() => void p.toggleShuffle()}
-            aria-label="Lecture aléatoire"
+            aria-label={t('player.shuffle')}
           >
             <IconShuffle size={26} />
           </button>
-          <button className="icon-btn" onClick={() => void p.previous()} aria-label="Précédent">
+          <button className="icon-btn" onClick={() => void p.previous()} aria-label={t('player.previous')}>
             <IconPrev size={36} />
           </button>
           <button
@@ -271,18 +283,18 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
               vibrate();
               void p.toggle();
             }}
-            aria-label={p.isPlaying ? 'Pause' : 'Lecture'}
+            aria-label={p.isPlaying ? t('player.pause') : t('player.play')}
           >
             {p.isPlaying ? <IconPause size={34} /> : <IconPlay size={34} />}
             {p.buffering && <span className="spinner spinner--ring" />}
           </button>
-          <button className="icon-btn" onClick={() => void p.next()} aria-label="Suivant">
+          <button className="icon-btn" onClick={() => void p.next()} aria-label={t('player.next')}>
             <IconNext size={36} />
           </button>
           <button
             className={`icon-btn ${p.repeat !== 'off' ? 'is-active dot' : ''}`}
             onClick={() => void p.cycleRepeat()}
-            aria-label="Répéter"
+            aria-label={t('player.repeat')}
           >
             <IconRepeat size={26} one={p.repeat === 'one'} />
           </button>
@@ -291,13 +303,23 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
         <div className="full__footer">
           <SleepButton />
           <span className="full__quality">{cur.album}</span>
-          <button className="icon-btn" onClick={() => setShowQueue(true)} aria-label="File d'attente">
+          <button
+            className={`icon-btn lyrics-btn ${lyricsState.status === 'ready' ? 'has-lyrics' : ''} ${
+              lyricsState.status === 'none' ? 'is-dim' : ''
+            }`}
+            onClick={() => setShowLyrics(true)}
+            aria-label={t('lyrics.title')}
+          >
+            <IconLyrics />
+          </button>
+          <button className="icon-btn" onClick={() => setShowQueue(true)} aria-label={t('player.queue')}>
             <IconQueue />
           </button>
         </div>
       </div>
 
       {showQueue && <QueueSheet onClose={() => setShowQueue(false)} />}
+      {showLyrics && <LyricsSheet onClose={() => setShowLyrics(false)} />}
     </div>
   );
 }
@@ -309,10 +331,10 @@ function SleepButton() {
     <button
       className={`icon-btn sleep-btn ${active ? 'is-active' : ''}`}
       onClick={openSleepTimer}
-      aria-label="Minuterie de sommeil"
+      aria-label={t('sleep.title')}
     >
       <IconMoon size={22} />
-      {active && <small>{sleep.endOfTrack ? 'fin' : formatTime(sleep.remainingMs)}</small>}
+      {active && <small>{sleep.endOfTrack ? t('sleep.endShort') : formatTime(sleep.remainingMs)}</small>}
     </button>
   );
 }
@@ -362,47 +384,64 @@ function QueueSheet({ onClose }: { onClose: () => void }) {
   const upcoming = p.queue.slice(p.index + 1);
 
   return (
-    <div className="queue" role="dialog" aria-label="File d'attente">
+    <div className="queue" role="dialog" aria-label={t('player.queue')}>
       <header className="queue__head">
-        <button className="icon-btn" onClick={onClose} aria-label="Fermer">
+        <button className="icon-btn" onClick={onClose} aria-label={t('common.close')}>
           <IconChevronDown size={30} />
         </button>
-        <strong>File d'attente</strong>
+        <strong>{t('player.queue')}</strong>
         <span />
       </header>
       <div className="elastic-clip elastic-clip--fill">
         <div className="queue__list" ref={listRef}>
           {cur && (
             <>
-              <h3 className="queue__label">En cours de lecture</h3>
+              <h3 className="queue__label">{t('player.nowPlaying')}</h3>
               <TrackRow track={cur} onPlay={() => void p.toggle()} />
             </>
           )}
-          {upcoming.length > 0 && <h3 className="queue__label">À suivre{p.source ? ` · ${p.source.name}` : ''}</h3>}
-          {upcoming.map((t, i) => {
+          {upcoming.length > 0 && (
+            <h3 className="queue__label">
+              {t('player.upNext')}
+              {p.source ? ` · ${p.source.name}` : ''}
+            </h3>
+          )}
+          {upcoming.map((tr, i) => {
             const qi = p.index + 1 + i;
             return (
-              <div key={`${t.id}-${qi}`} className="queue__row">
-                <TrackRow track={t} onPlay={() => void p.skipTo(qi)} />
+              <div key={`${tr.id}-${qi}`} className="queue__row">
+                <TrackRow track={tr} onPlay={() => void p.skipTo(qi)} />
                 <div className="queue__actions">
                   {qi > p.index + 1 && (
-                    <button className="icon-btn small" onClick={() => void p.move(qi, qi - 1)} aria-label="Monter">
+                    <button
+                      className="icon-btn small"
+                      onClick={() => void p.move(qi, qi - 1)}
+                      aria-label={t('player.moveUp')}
+                    >
                       ▲
                     </button>
                   )}
                   {qi < p.queue.length - 1 && (
-                    <button className="icon-btn small" onClick={() => void p.move(qi, qi + 1)} aria-label="Descendre">
+                    <button
+                      className="icon-btn small"
+                      onClick={() => void p.move(qi, qi + 1)}
+                      aria-label={t('player.moveDown')}
+                    >
                       ▼
                     </button>
                   )}
-                  <button className="icon-btn small" onClick={() => void p.removeAt(qi)} aria-label="Retirer">
+                  <button
+                    className="icon-btn small"
+                    onClick={() => void p.removeAt(qi)}
+                    aria-label={t('player.remove')}
+                  >
                     ✕
                   </button>
                 </div>
               </div>
             );
           })}
-          {upcoming.length === 0 && <p className="empty">Rien d'autre dans la file.</p>}
+          {upcoming.length === 0 && <p className="empty">{t('player.queueEmpty')}</p>}
         </div>
       </div>
     </div>

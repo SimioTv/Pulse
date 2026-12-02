@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { TopBar } from '../components/Detail';
 import { Duck } from '../easter/Duck';
+import { t } from '../../i18n';
 
 const TAPS_NEEDED = 10;
 const TAP_WINDOW_MS = 2000; // au-delà de 2 s entre deux appuis, on recommence à compter
@@ -13,7 +14,7 @@ const COMPONENTS: { name: string; license: string; holder: string; url: string }
   {
     name: 'React, React DOM',
     license: 'MIT',
-    holder: 'Meta Platforms, Inc. et ses affiliés',
+    holder: 'Meta Platforms, Inc. and affiliates',
     url: 'https://github.com/facebook/react',
   },
   {
@@ -54,14 +55,11 @@ export function LicensesPage() {
 
   return (
     <div className="page page--settings">
-      <TopBar title="Licences" color="var(--bg-elev)" />
+      <TopBar title={t('licenses.title')} color="var(--bg-elev)" />
       <header className="page-head page-head--spaced">
-        <h1>Licences</h1>
+        <h1>{t('licenses.title')}</h1>
       </header>
-      <p className="muted">
-        Pulse utilise les composants open source suivants. Le texte complet de chaque licence est disponible à l’adresse
-        indiquée.
-      </p>
+      <p className="muted">{t('licenses.intro')}</p>
       <div className="settings-card">
         {COMPONENTS.map((c) => (
           <div key={c.name} className="srow">
@@ -77,12 +75,11 @@ export function LicensesPage() {
         ))}
       </div>
       <p className="footnote">
-        Pulse est une application indépendante. Elle n’est affiliée ni au projet Jellyfin, ni à aucun autre lecteur de
-        musique. Jellyfin est un logiciel{' '}
+        {t('licenses.footBefore')}{' '}
         <span className="egg" onClick={onSecretTap}>
-          libre
+          {t('licenses.footWord')}
         </span>{' '}
-        distinct, utilisé ici via son API publique.
+        {t('licenses.footAfter')}
       </p>
       {duck > 0 && <Duck key={duck} onDone={() => setDuck(0)} />}
     </div>

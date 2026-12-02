@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatLongDuration, formatTime, plural } from './format';
+import { formatLongDuration, formatTime } from './format';
+import { setLang } from '../i18n';
 
 describe('formatTime', () => {
   it('formate minutes et secondes', () => {
@@ -15,14 +16,19 @@ describe('formatTime', () => {
   });
 });
 
-describe('formatLongDuration / plural', () => {
+describe('formatLongDuration', () => {
   it('affiche minutes puis heures', () => {
+    setLang('fr');
     expect(formatLongDuration(33 * 60_000)).toBe('33 min');
     expect(formatLongDuration(90 * 60_000)).toBe('1 h 30 min');
     expect(formatLongDuration(120 * 60_000)).toBe('2 h');
   });
-  it('accorde au pluriel', () => {
-    expect(plural(1, 'titre', 'titres')).toBe('1 titre');
-    expect(plural(3, 'titre', 'titres')).toBe('3 titres');
+});
+
+describe('formatLongDuration (anglais)', () => {
+  it('traduit les unités', () => {
+    setLang('en');
+    expect(formatLongDuration(90 * 60_000)).toBe('1 hr 30 min');
+    setLang('fr');
   });
 });

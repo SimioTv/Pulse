@@ -13,14 +13,15 @@ import { invalidate, useQuery } from '../../state/cache';
 import { useOfflineLibrary } from '../../state/downloads';
 import { usePlayer } from '../../state/player';
 import { toast } from '../../state/toast';
+import { t } from '../../i18n';
 
 type Filter = 'all' | 'albums' | 'artists';
 let lastFilter: Filter = 'all';
 
 const FILTERS: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'Tout' },
-  { id: 'albums', label: 'Albums' },
-  { id: 'artists', label: 'Artistes' },
+  { id: 'all', label: t('library.all') },
+  { id: 'albums', label: t('library.albums') },
+  { id: 'artists', label: t('library.artists') },
 ];
 
 export function HomePage() {
@@ -33,7 +34,7 @@ export function HomePage() {
     invalidate('home:');
     setRound((r) => r + 1);
     await new Promise((r) => setTimeout(r, 700));
-    toast('Recommandations renouvelées');
+    toast(t('home.renewed'));
   }, []);
   useRefreshHandler(refresh);
   const setFilter = (f: Filter) => {
@@ -94,10 +95,10 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
     const top = [...(mostPlayed.data?.items ?? [])].sort((a, b) => score(a.id) - score(b.id)).slice(0, 6);
     const seen = new Set<string>();
     const out: Track[] = [];
-    for (const t of [...top, ...(favTracks.data?.items ?? []), ...(deepCuts.data?.items ?? [])]) {
-      if (seen.has(t.id)) continue;
-      seen.add(t.id);
-      out.push(t);
+    for (const tr of [...top, ...(favTracks.data?.items ?? []), ...(deepCuts.data?.items ?? [])]) {
+      if (seen.has(tr.id)) continue;
+      seen.add(tr.id);
+      out.push(tr);
       if (out.length >= 15) break;
     }
     return out;
@@ -111,9 +112,9 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
   const mix = async () => {
     try {
       const tracks = await client.randomTracks(150);
-      await player.playTracks(tracks, 0, { source: { type: 'mix', name: 'Mix aléatoire' } });
+      await player.playTracks(tracks, 0, { source: { type: 'mix', name: t('home.randomMix') } });
     } catch {
-      toast('Impossible de lancer le mix');
+      toast(t('home.mixError'));
     }
   };
 
@@ -125,7 +126,7 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
             <span className="liked-tile liked-tile--sm">
               <IconHeart filled size={22} />
             </span>
-            <span>Titres likés</span>
+            <span>{t('liked.title')}</span>
           </button>
           {quick.map((a) => (
             <button key={a.id} className="quick" onClick={() => navigate(`/album/${a.id}`)}>
@@ -138,34 +139,34 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
 
       {filter === 'all' && quickTracks.length > 0 && (
         <section className="section">
-          <p className="section__kicker">Selon tes écoutes</p>
+          <p className="section__kicker">{t('home.basedOnListening')}</p>
           <div className="shelf__head">
-            <h2>Lancer la lecture</h2>
+            <h2>{t('home.jumpBackIn')}</h2>
             <button className="link small" onClick={onRenew}>
-              Renouveler
+              {t('home.renew')}
             </button>
           </div>
           <div className="pager">
-            {quickTracks.map((t, i) => (
+            {quickTracks.map((tr, i) => (
               <div
-                key={t.id}
+                key={tr.id}
                 className="pager__row"
                 role="button"
                 onClick={() =>
-                  void player.playTracks(quickTracks, i, { source: { type: 'tracks', name: 'Lancer la lecture' } })
+                  void player.playTracks(quickTracks, i, { source: { type: 'tracks', name: t('home.jumpBackIn') } })
                 }
               >
-                <Cover src={client.imageUrl(t.imageId, t.imageTag, 120)} className="cover--sm" />
+                <Cover src={client.imageUrl(tr.imageId, tr.imageTag, 120)} className="cover--sm" />
                 <div className="pager__text">
-                  <span className={player.current?.id === t.id ? 'accent' : ''}>{t.title}</span>
-                  <small>{t.artist}</small>
+                  <span className={player.current?.id === tr.id ? 'accent' : ''}>{tr.title}</span>
+                  <small>{tr.artist}</small>
                 </div>
                 <button
                   className="icon-btn small"
-                  aria-label="Plus d'options"
+                  aria-label={t('common.moreOptions')}
                   onClick={(e) => {
                     e.stopPropagation();
-                    openTrackMenu(t);
+                    openTrackMenu(tr);
                   }}
                 >
                   <IconMore size={18} />
@@ -177,7 +178,7 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
       )}
 
       {show('artists') && topArtists.data && topArtists.data.length > 0 && (
-        <Shelf title="Radios de tes artistes">
+        <Shelf title={t('home.artistRadios')}>
           {topArtists.data.slice(0, 8).map((a, i, all) => (
             <RadioCard key={a.id} artist={a} friends={[all[(i + 1) % all.length], all[(i + 2) % all.length]]} />
           ))}
@@ -185,7 +186,7 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
       )}
 
       {show('albums') && recentPlayed.data && recentPlayed.data.length > 0 && (
-        <Shelf title="Écoutés récemment">
+        <Shelf title={t('home.recentlyPlayed')}>
           {recentPlayed.data.map((a) => (
             <AlbumCard key={a.id} album={a} />
           ))}
@@ -193,7 +194,7 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
       )}
 
       {show('albums') && (
-        <Shelf title="Nouvelles sorties">
+        <Shelf title={t('home.newReleases')}>
           {released.data ? (
             released.data.items.map((a) => (
               <AlbumCard key={a.id} album={a} subtitle={`${a.year ?? ''}${a.year ? ' · ' : ''}${a.artist}`} />
@@ -205,7 +206,7 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
       )}
 
       {show('artists') && topArtists.data && topArtists.data.length > 0 && (
-        <Shelf title="Tes artistes">
+        <Shelf title={t('home.yourArtists')}>
           {topArtists.data.map((a) => (
             <ArtistCard key={a.id} artist={a} />
           ))}
@@ -213,7 +214,7 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
       )}
 
       {filter === 'all' && playlists.data && playlists.data.length > 0 && (
-        <Shelf title="Tes playlists">
+        <Shelf title={t('home.yourPlaylists')}>
           {playlists.data.map((p) => (
             <PlaylistCard key={p.id} playlist={p} />
           ))}
@@ -221,13 +222,13 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
       )}
 
       {show('albums') && (
-        <Shelf title="Ajouts récents">
+        <Shelf title={t('home.recentlyAdded')}>
           {recentAdded.data ? recentAdded.data.items.map((a) => <AlbumCard key={a.id} album={a} />) : <SkeletonRow />}
         </Shelf>
       )}
 
       {show('albums') && favAlbums.data && favAlbums.data.items.length > 0 && (
-        <Shelf title="Tes albums favoris">
+        <Shelf title={t('home.favoriteAlbums')}>
           {favAlbums.data.items.map((a) => (
             <AlbumCard key={a.id} album={a} />
           ))}
@@ -238,15 +239,15 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
         <button className="mix-banner" onClick={mix}>
           <IconShuffle size={28} />
           <div>
-            <strong>Mix aléatoire</strong>
-            <span>150 titres pris au hasard dans ta bibliothèque</span>
+            <strong>{t('home.randomMix')}</strong>
+            <span>{t('home.randomMixHint', { n: 150 })}</span>
           </div>
         </button>
       )}
 
       {show('albums') && (
         <Shelf
-          title="À redécouvrir"
+          title={t('home.rediscover')}
           action={
             <button
               className="link small"
@@ -255,7 +256,7 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
                 void random.reload();
               }}
             >
-              Actualiser
+              {t('common.refresh')}
             </button>
           }
         >
@@ -268,7 +269,7 @@ function OnlineHome({ filter, onRenew }: { filter: Filter; onRenew: () => void }
           {recentAdded.error}
           <br />
           <button className="pill" onClick={() => void recentAdded.reload()}>
-            Réessayer
+            {t('common.retry')}
           </button>
         </p>
       )}
@@ -291,13 +292,15 @@ function RadioCard({ artist, friends }: { artist: Artist; friends: (Artist | und
         onClick={async () => {
           try {
             const mix = await client.instantMix(artist.id, 80);
-            await player.playTracks(mix, 0, { source: { type: 'mix', id: artist.id, name: `Radio ${artist.name}` } });
+            await player.playTracks(mix, 0, {
+              source: { type: 'mix', id: artist.id, name: t('home.radioName', { name: artist.name }) },
+            });
           } catch {
-            toast('Radio indisponible');
+            toast(t('menu.radioUnavailable'));
           }
         }}
       >
-        <span className="radio-card__label">RADIO</span>
+        <span className="radio-card__label">{t('home.radioLabel')}</span>
         <div className="radio-card__faces">
           {others[0] && <Cover round src={img(others[0])} className="radio-card__side" />}
           <Cover round src={img(artist)} className="radio-card__main" />
@@ -321,16 +324,16 @@ function OfflineHome() {
       <div className="offline-banner">
         <IconOffline size={22} />
         <div>
-          <strong>Hors ligne</strong>
-          <span>Seuls tes téléchargements sont disponibles.</span>
+          <strong>{t('home.offline')}</strong>
+          <span>{t('home.offlineHint')}</span>
         </div>
       </div>
       {offline.collections.length === 0 && offline.singles.length === 0 && (
-        <p className="empty">Aucun téléchargement. Touche ⬇ sur un album ou une playlist quand tu es connecté.</p>
+        <p className="empty">{t('home.noDownloads')}</p>
       )}
       {offline.collections.length > 0 && (
         <section className="section">
-          <h2>Téléchargés</h2>
+          <h2>{t('home.downloaded')}</h2>
           <div className="grid">
             {offline.collections.map((c) => (
               <button
@@ -362,14 +365,14 @@ function OfflineHome() {
           onClick={() =>
             void player.playTracks(offline.singles, 0, {
               shuffle: true,
-              source: { type: 'tracks', name: 'Titres téléchargés' },
+              source: { type: 'tracks', name: t('home.downloadedTracks') },
             })
           }
         >
           <IconShuffle size={28} />
           <div>
-            <strong>Titres téléchargés</strong>
-            <span>{offline.singles.length} titres en lecture aléatoire</span>
+            <strong>{t('home.downloadedTracks')}</strong>
+            <span>{t('home.shuffledTracks', { n: offline.singles.length })}</span>
           </div>
         </button>
       )}

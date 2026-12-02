@@ -1,4 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Textes natifs de Pulse. Anglais par défaut ; le français est dans values-fr. -->
 <resources>
-    <string name="pulse_download_channel">Téléchargements</string>
+    <string name="pulse_download_channel">Downloads</string>
+
+    <string name="pulse_widget_label">Pulse</string>
+    <string name="pulse_widget_description">Cover art, title and playback controls</string>
+    <string name="pulse_widget_idle">Tap to open</string>
+    <string name="pulse_play">Play</string>
+    <string name="pulse_pause">Pause</string>
+    <string name="pulse_previous">Previous</string>
+    <string name="pulse_next">Next</string>
+
+    <string name="pulse_auto_recent">Recent</string>
+    <string name="pulse_auto_albums">Albums</string>
+    <string name="pulse_auto_playlists">Playlists</string>
+    <string name="pulse_auto_liked">Liked songs</string>
+    <string name="pulse_auto_sign_in">Open Pulse on your phone to sign in</string>
+
+    <string name="pulse_untitled">Untitled</string>
+    <string name="pulse_unknown_artist">Unknown artist</string>
 </resources>

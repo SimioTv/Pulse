@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 /** Formatage (indépendant de la plateforme et de l'interface). */
 
 export function formatTime(ms: number) {
@@ -13,12 +14,8 @@ export function formatTime(ms: number) {
 
 export function formatLongDuration(ms: number) {
   const min = Math.round(ms / 60000);
-  if (min < 60) return `${min} min`;
+  if (min < 60) return t('time.minutes', { m: min });
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return m ? `${h} h ${m} min` : `${h} h`;
-}
-
-export function plural(n: number, one: string, many: string) {
-  return `${n} ${n > 1 ? many : one}`;
+  return m ? t('time.hoursMinutes', { h, m }) : t('time.hours', { h });
 }

@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Quality } from '../core/jellyfin/client';
+import type { LangSetting } from '../i18n';
+import { t } from '../i18n';
 
 export type LibraryView = 'list' | 'grid';
 
@@ -26,6 +28,8 @@ export interface Settings {
   /** Dans le lecteur : durée totale ou temps restant (comme YouTube). */
   timeDisplay: 'total' | 'remaining';
   librarySort: 'recent' | 'name';
+  /** Langue de l'interface : celle du téléphone par défaut. */
+  language: LangSetting;
 }
 
 const KEY = 'pulse.settings';
@@ -46,6 +50,7 @@ const DEFAULTS: Settings = {
   libraryView: 'list',
   timeDisplay: 'total',
   librarySort: 'recent',
+  language: 'auto',
 };
 
 function load(): Settings {
@@ -96,14 +101,14 @@ export function useSettings() {
 }
 
 export const QUALITY_LABELS: Record<Quality, { label: string; hint: string }> = {
-  original: { label: 'Originale', hint: 'Fichier d’origine (FLAC, MP3…) quand le téléphone sait le lire' },
-  '320': { label: 'Très haute', hint: 'MP3 320 kb/s · ~2,4 Mo/min' },
-  '192': { label: 'Haute', hint: 'MP3 192 kb/s · ~1,4 Mo/min' },
-  '128': { label: 'Normale', hint: 'MP3 128 kb/s · ~1 Mo/min' },
+  original: { label: t('quality.original'), hint: t('quality.originalHint') },
+  '320': { label: t('quality.veryHigh'), hint: t('quality.hint', { kbps: 320, mb: t('quality.mb24') }) },
+  '192': { label: t('quality.high'), hint: t('quality.hint', { kbps: 192, mb: t('quality.mb14') }) },
+  '128': { label: t('quality.normal'), hint: t('quality.hint', { kbps: 128, mb: t('quality.mb10') }) },
 };
 
 export const QUOTA_OPTIONS = [0, 1, 2, 5, 10, 20, 50, 100];
-export const quotaLabel = (gb: number) => (gb > 0 ? `${gb} Go` : 'Illimité');
+export const quotaLabel = (gb: number) => (gb > 0 ? t('units.gb', { v: gb }) : t('quota.unlimited'));
 
 /* ------------------------------------------------------------------ « Récents » de la bibliothèque */
 

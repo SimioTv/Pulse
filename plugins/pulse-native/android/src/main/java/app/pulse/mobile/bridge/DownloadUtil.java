@@ -12,6 +12,8 @@ import androidx.media3.datasource.ResolvingDataSource;
 import androidx.media3.datasource.cache.Cache;
 import androidx.media3.datasource.cache.NoOpCacheEvictor;
 import androidx.media3.datasource.cache.SimpleCache;
+import androidx.media3.exoplayer.offline.DefaultDownloadIndex;
+import androidx.media3.exoplayer.offline.DownloadIndex;
 import androidx.media3.exoplayer.offline.DownloadManager;
 import androidx.media3.exoplayer.offline.DownloadNotificationHelper;
 import androidx.media3.exoplayer.scheduler.Requirements;
@@ -35,6 +37,7 @@ public final class DownloadUtil {
     private static DatabaseProvider databaseProvider;
     private static Cache cache;
     private static DownloadManager downloadManager;
+    private static DownloadIndex downloadIndex;
     private static DownloadNotificationHelper notificationHelper;
     private static boolean wifiOnly = true;
 
@@ -69,6 +72,14 @@ public final class DownloadUtil {
             cache = new SimpleCache(dir, new NoOpCacheEvictor(), database(context));
         }
         return cache;
+    }
+
+    /** Index des téléchargements en lecture seule, utilisable hors du thread principal (Android Auto). */
+    public static synchronized DownloadIndex downloadIndex(Context context) {
+        if (downloadIndex == null) {
+            downloadIndex = new DefaultDownloadIndex(database(context.getApplicationContext()));
+        }
+        return downloadIndex;
     }
 
     /** À appeler sur le thread principal. */

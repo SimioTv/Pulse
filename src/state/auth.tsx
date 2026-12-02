@@ -37,6 +37,7 @@ async function configureNative(client: JellyfinClient | null) {
         serverUrl: client.session.serverUrl,
         authHeader: client.auth,
         userId: client.session.userId,
+        deviceId: client.session.deviceId,
       });
     } else {
       await NativePlayer.configure({});

@@ -17,6 +17,7 @@ import { formatTime } from '../../core/format';
 import { Cover } from './Cover';
 import { IconCheck, IconDownload, IconDownloaded, IconPlus } from './Icons';
 import { ConfirmSheet, openSheet, PromptSheet, Sheet } from './Sheet';
+import { t } from '../../i18n';
 
 /* ------------------------------------------------------------ téléchargement d'un album / d'une playlist */
 
@@ -28,7 +29,7 @@ export function CollectionDownloadButton({
   tracks: Track[];
 }) {
   const client = useClient();
-  const ids = tracks.map((t) => t.id);
+  const ids = tracks.map((tr) => tr.id);
   const st = useCollectionDownload(collection.id, ids);
   const busy = st.state === 'downloading';
   const done = st.registered && st.state === 'done';
@@ -36,15 +37,15 @@ export function CollectionDownloadButton({
   return (
     <button
       className={`icon-btn dl-btn ${done ? 'is-active' : ''} ${busy ? 'is-busy' : ''}`}
-      aria-label={done ? 'Supprimer le téléchargement' : 'Télécharger'}
+      aria-label={done ? t('menu.removeDownload') : t('menu.download')}
       style={busy ? { ['--pct' as string]: `${st.percent}%` } : undefined}
       onClick={() => {
         if (st.registered && (done || busy || st.state === 'partial')) {
           openSheet((close) => (
             <ConfirmSheet
-              title="Supprimer le téléchargement ?"
-              message={`« ${collection.name} » ne sera plus disponible hors ligne.`}
-              confirm="Supprimer"
+              title={t('downloads.removeConfirmTitle')}
+              message={t('downloads.removeConfirmMessage', { name: collection.name })}
+              confirm={t('common.delete')}
               danger
               onConfirm={() => void removeCollection(collection.id)}
               onClose={close}
@@ -88,20 +89,20 @@ function CreatePlaylistPrompt({
   const client = useClient();
   return (
     <PromptSheet
-      title="Nouvelle playlist"
-      placeholder="Nom de la playlist"
-      confirm="Créer"
+      title={t('playlist.new')}
+      placeholder={t('playlist.namePlaceholder')}
+      confirm={t('nav.create')}
       onClose={onClose}
       onSubmit={async (name) => {
         try {
           const id = await client.createPlaylist(name, trackIds);
           invalidate('playlists');
           invalidate('library');
-          toast(trackIds.length ? `Ajouté à « ${name} »` : `Playlist « ${name} » créée`);
+          toast(trackIds.length ? t('playlist.addedTo', { name }) : t('playlist.created', { name }));
           if (afterCreate) afterCreate(id);
           else if (!trackIds.length) navigate(`/playlist/${id}`);
         } catch (e) {
-          toast((e as Error).message || 'Création impossible');
+          toast((e as Error).message || t('playlist.createError'));
         }
       }}
     />
@@ -117,7 +118,7 @@ function AddToPlaylistSheet({ tracks, onClose }: { tracks: Track[]; onClose: () 
   const { data } = useQuery('playlists', () => client.playlists());
   const [done, setDone] = useState<string | null>(null);
   return (
-    <Sheet title="Ajouter à une playlist" onClose={onClose}>
+    <Sheet title={t('menu.addToPlaylist')} onClose={onClose}>
       <button
         className="sheet__item"
         onClick={() => {
@@ -125,7 +126,7 @@ function AddToPlaylistSheet({ tracks, onClose }: { tracks: Track[]; onClose: () 
           setTimeout(
             () =>
               openCreatePlaylist(
-                tracks.map((t) => t.id),
+                tracks.map((tr) => tr.id),
                 () => undefined,
               ),
             50,
@@ -135,7 +136,7 @@ function AddToPlaylistSheet({ tracks, onClose }: { tracks: Track[]; onClose: () 
         <span className="sheet__plus">
           <IconPlus />
         </span>
-        Nouvelle playlist
+        {t('playlist.new')}
       </button>
       <div className="sheet__scroll">
         {data?.map((p) => (
@@ -146,14 +147,14 @@ function AddToPlaylistSheet({ tracks, onClose }: { tracks: Track[]; onClose: () 
               try {
                 await client.addToPlaylist(
                   p.id,
-                  tracks.map((t) => t.id),
+                  tracks.map((tr) => tr.id),
                 );
                 invalidate(`playlist:${p.id}`);
                 setDone(p.id);
-                toast(`Ajouté à « ${p.name} »`);
+                toast(t('playlist.addedTo', { name: p.name }));
                 setTimeout(onClose, 350);
               } catch (e) {
-                toast((e as Error).message || 'Ajout impossible');
+                toast((e as Error).message || t('playlist.addError'));
               }
             }}
           >
@@ -162,7 +163,7 @@ function AddToPlaylistSheet({ tracks, onClose }: { tracks: Track[]; onClose: () 
             {done === p.id && <IconCheck className="accent" />}
           </button>
         ))}
-        {data && !data.length && <p className="sheet__message">Aucune playlist pour l’instant.</p>}
+        {data && !data.length && <p className="sheet__message">{t('playlist.none')}</p>}
       </div>
     </Sheet>
   );
@@ -182,8 +183,8 @@ export function openCreateMenu() {
       >
         <span className="sheet__round">♫</span>
         <div>
-          <strong>Playlist</strong>
-          <small>Crée une playlist de titres sur ton serveur.</small>
+          <strong>{t('common.playlist')}</strong>
+          <small>{t('create.playlistHint')}</small>
         </div>
       </button>
       <button
@@ -197,8 +198,8 @@ export function openCreateMenu() {
           <IconPlus />
         </span>
         <div>
-          <strong>Suivre des artistes</strong>
-          <small>Ajoute des artistes à ta bibliothèque.</small>
+          <strong>{t('create.followArtists')}</strong>
+          <small>{t('create.followArtistsHint')}</small>
         </div>
       </button>
     </Sheet>
@@ -224,23 +225,27 @@ function SleepSheet({ onClose }: { onClose: () => void }) {
       title={
         active
           ? sleep.endOfTrack
-            ? 'Arrêt à la fin du titre'
-            : `Arrêt dans ${formatTime(sleep.remainingMs)}`
-          : 'Minuterie de sommeil'
+            ? t('sleep.endOfTrackActive')
+            : t('sleep.stopsIn', { time: formatTime(sleep.remainingMs) })
+          : t('sleep.title')
       }
       onClose={onClose}
     >
       {[5, 10, 15, 30, 45, 60, 90].map((m) => (
-        <button key={m} className="sheet__item" onClick={pick({ minutes: m }, `Arrêt dans ${m} min`)}>
-          {m} minutes
+        <button
+          key={m}
+          className="sheet__item"
+          onClick={pick({ minutes: m }, t('sleep.stopsIn', { time: t('time.minutes', { m }) }))}
+        >
+          {t('sleep.minutes', { n: m })}
         </button>
       ))}
-      <button className="sheet__item" onClick={pick({ endOfTrack: true }, 'Arrêt à la fin du titre')}>
-        Fin du titre
+      <button className="sheet__item" onClick={pick({ endOfTrack: true }, t('sleep.endOfTrackActive'))}>
+        {t('sleep.endOfTrack')}
       </button>
       {active && (
-        <button className="sheet__item danger" onClick={pick({}, 'Minuterie désactivée')}>
-          Désactiver la minuterie
+        <button className="sheet__item danger" onClick={pick({}, t('sleep.disabled'))}>
+          {t('sleep.disable')}
         </button>
       )}
     </Sheet>
@@ -259,7 +264,7 @@ export function Avatar({ size = 34, onClick }: { size?: number; onClick?: () => 
       className="avatar"
       style={{ width: size, height: size }}
       onClick={onClick ?? (() => navigate('/settings'))}
-      aria-label="Profil et réglages"
+      aria-label={t('settings.profileAndSettings')}
     >
       {failed ? (
         <span>{initial}</span>

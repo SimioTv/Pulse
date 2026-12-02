@@ -108,6 +108,15 @@ export const IconMore = (p: P) => (
   </Svg>
 );
 
+export const IconLyrics = (p: P) => (
+  <Svg {...p}>
+    <path
+      fillRule="evenodd"
+      d="M4 3.5h16A1.5 1.5 0 0 1 21.5 5v11a1.5 1.5 0 0 1-1.5 1.5H9.2L5 21v-3.5H4A1.5 1.5 0 0 1 2.5 16V5A1.5 1.5 0 0 1 4 3.5ZM6.5 8v1.7h11V8h-11Zm0 3.6v1.7h7.5v-1.7H6.5Z"
+    />
+  </Svg>
+);
+
 export const IconQueue = (p: P) => (
   <Svg {...p}>
     <path d="M3 5h13v2H3V5Zm0 6h13v2H3v-2Zm0 6h8v2H3v-2Zm14-3.8V22l5-4.4-5-4.4Z" />

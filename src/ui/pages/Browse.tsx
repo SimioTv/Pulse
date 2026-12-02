@@ -9,6 +9,7 @@ import { useClient } from '../../state/auth';
 import { invalidate, useQuery } from '../../state/cache';
 import { setFavoriteOverride, useFavorite } from '../../state/favorites';
 import { toast } from '../../state/toast';
+import { t } from '../../i18n';
 
 /** « Ajouter des artistes » : suivre (= mettre en favori Jellyfin) des artistes de la bibliothèque. */
 export function BrowseArtistsPage() {
@@ -23,14 +24,14 @@ export function BrowseArtistsPage() {
 
   return (
     <div className="page page--detail">
-      <TopBar title="Ajouter des artistes" color="var(--bg-elev)" />
+      <TopBar title={t('library.addArtists')} color="var(--bg-elev)" />
       <header className="page-head page-head--spaced">
-        <h1>Ajouter des artistes</h1>
+        <h1>{t('library.addArtists')}</h1>
       </header>
-      <p className="muted">Les artistes suivis apparaissent dans ta bibliothèque (favoris Jellyfin).</p>
+      <p className="muted">{t('browse.followedHint')}</p>
       <div className="search-box search-box--dark">
         <IconSearch size={20} />
-        <input placeholder="Filtrer les artistes" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <input placeholder={t('browse.filter')} value={filter} onChange={(e) => setFilter(e.target.value)} />
       </div>
       <div className="list">
         {list.map((a) => (
@@ -54,7 +55,7 @@ function FollowRow({ artist }: { artist: Artist }) {
         />
         <div className="list-row__body">
           <span className="list-row__title">{artist.name}</span>
-          <span className="list-row__sub">Artiste</span>
+          <span className="list-row__sub">{t('common.artist')}</span>
         </div>
       </button>
       <button
@@ -66,11 +67,11 @@ function FollowRow({ artist }: { artist: Artist }) {
             invalidate('library');
           } catch {
             setFavoriteOverride(artist.id, fav);
-            toast('Action impossible');
+            toast(t('error.action'));
           }
         }}
       >
-        {fav ? 'Suivi' : 'Suivre'}
+        {fav ? t('browse.following') : t('browse.follow')}
       </button>
     </div>
   );

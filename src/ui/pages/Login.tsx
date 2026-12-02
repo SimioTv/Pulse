@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import wordmark from '../assets/pulse-wordmark.png';
 import { useAuth } from '../../state/auth';
 import { SCHEME_PREFIX, tidyServerInput } from '../../core/jellyfin/client';
+import { t } from '../../i18n';
 
 const LAST_SERVER = 'pulse.lastServer';
 
@@ -46,13 +47,13 @@ export function LoginPage() {
     <div className="login">
       <div className="login__brand">
         <img src={wordmark} alt="Pulse" className="login__logo" />
-        <p>Ta musique Jellyfin, partout.</p>
+        <p>{t('login.tagline')}</p>
       </div>
 
       {!serverInfo ? (
         <form className="login__form" onSubmit={submitServer}>
           <label>
-            <span>Adresse du serveur</span>
+            <span>{t('login.server')}</span>
             <input
               type="text"
               inputMode="url"
@@ -60,7 +61,7 @@ export function LoginPage() {
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="https://jellyfin.mondomaine.fr"
+              placeholder={t('login.serverPlaceholder')}
               aria-describedby="server-hint"
               value={server}
               onChange={(e) => setServer(tidyServerInput(e.target.value))}
@@ -72,11 +73,11 @@ export function LoginPage() {
             />
           </label>
           <p className="login__hint" id="server-hint">
-            🔒 Connexion HTTPS uniquement.
+            🔒 {t('login.httpsOnly')}
           </p>
           {error && <p className="login__error">{error}</p>}
           <button className="pill pill--primary" disabled={busy}>
-            {busy ? 'Connexion…' : 'Continuer'}
+            {busy ? t('login.connecting') : t('login.continue')}
           </button>
         </form>
       ) : (
@@ -84,11 +85,11 @@ export function LoginPage() {
           <button type="button" className="login__server" onClick={() => setServerInfo(null)}>
             <strong>{serverInfo.name}</strong>
             <span>
-              {new URL(serverInfo.url).host} · Jellyfin {serverInfo.version} · modifier
+              {new URL(serverInfo.url).host} · Jellyfin {serverInfo.version} · {t('login.change')}
             </span>
           </button>
           <label>
-            <span>Nom d’utilisateur</span>
+            <span>{t('login.username')}</span>
             <input
               autoComplete="username"
               autoCapitalize="off"
@@ -99,7 +100,7 @@ export function LoginPage() {
             />
           </label>
           <label>
-            <span>Mot de passe</span>
+            <span>{t('login.password')}</span>
             <input
               type="password"
               autoComplete="current-password"
@@ -109,7 +110,7 @@ export function LoginPage() {
           </label>
           {error && <p className="login__error">{error}</p>}
           <button className="pill pill--primary" disabled={busy || !user.trim()}>
-            {busy ? 'Connexion…' : 'Se connecter'}
+            {busy ? t('login.connecting') : t('login.signIn')}
           </button>
         </form>
       )}

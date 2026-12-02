@@ -27,6 +27,7 @@ import { initDownloads } from '../state/downloads';
 import { PlayerProvider, usePlayer } from '../state/player';
 import { useToast } from '../state/toast';
 import mark from './assets/pulse-mark.png';
+import { WhatsNewOnUpdate } from './components/WhatsNew';
 
 function Page({ route }: { route: Route }) {
   switch (route.name) {
@@ -119,6 +120,7 @@ function Shell() {
       <TrackMenuHost />
       <SheetHost />
       <Toast />
+      <WhatsNewOnUpdate />
     </div>
   );
 }

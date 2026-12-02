@@ -7,7 +7,8 @@ import { useQuery } from '../../state/cache';
 import { getOfflineCollection } from '../../state/downloads';
 import { usePlayer } from '../../state/player';
 import { markOpened } from '../../state/settings';
-import { formatLongDuration, plural } from '../../core/format';
+import { formatLongDuration } from '../../core/format';
+import { t } from '../../i18n';
 
 export function PlaylistPage({ id }: { id: string }) {
   const client = useClient();
@@ -27,7 +28,7 @@ export function PlaylistPage({ id }: { id: string }) {
   if (!data) return <LoadingPage />;
 
   const { playlist, tracks } = data;
-  const total = tracks.reduce((s, t) => s + t.durationMs, 0);
+  const total = tracks.reduce((s, tr) => s + tr.durationMs, 0);
   const source = { type: 'playlist' as const, id: playlist.id, name: playlist.name };
   const isCurrent = player.source?.type === 'playlist' && player.source.id === playlist.id;
   const image = playlist.imageTag ? client.imageUrl(playlist.id, playlist.imageTag, 700) : undefined;
@@ -40,7 +41,7 @@ export function PlaylistPage({ id }: { id: string }) {
         title={playlist.name}
         meta={
           <>
-            Playlist · {plural(tracks.length, 'titre', 'titres')} · {formatLongDuration(total)}
+            {t('common.playlist')} · {t('common.tracks', { n: tracks.length })} · {formatLongDuration(total)}
           </>
         }
       />
@@ -54,7 +55,7 @@ export function PlaylistPage({ id }: { id: string }) {
               id: playlist.id,
               type: 'playlist',
               name: playlist.name,
-              subtitle: `Playlist · ${tracks.length} titres`,
+              subtitle: `${t('common.playlist')} · ${t('common.tracks', { n: tracks.length })}`,
               imageId: playlist.imageTag ? playlist.id : tracks[0]?.imageId,
               imageTag: playlist.imageTag ?? tracks[0]?.imageTag,
               playlist,
@@ -64,10 +65,10 @@ export function PlaylistPage({ id }: { id: string }) {
         }
       />
       <div className="track-list">
-        {tracks.map((t, i) => (
-          <TrackRow key={`${t.id}-${i}`} track={t} onPlay={() => void player.playTracks(tracks, i, { source })} />
+        {tracks.map((tr, i) => (
+          <TrackRow key={`${tr.id}-${i}`} track={tr} onPlay={() => void player.playTracks(tracks, i, { source })} />
         ))}
-        {tracks.length === 0 && <p className="empty">Cette playlist est vide.</p>}
+        {tracks.length === 0 && <p className="empty">{t('playlist.empty')}</p>}
       </div>
     </div>
   );

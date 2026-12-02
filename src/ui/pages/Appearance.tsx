@@ -3,6 +3,7 @@ import { TopBar } from '../components/Detail';
 import { IconCheck, IconHeart, IconPause, IconShuffle } from '../components/Icons';
 import { BRAND_ACCENTS, THEMES, TEXT_SCALES, ensureContrast, type Corners } from '../theme/appearance';
 import mark from '../assets/pulse-mark.png';
+import { t } from '../../i18n';
 
 const DEFAULTS = {
   theme: 'nuit' as const,
@@ -14,23 +15,23 @@ const DEFAULTS = {
 };
 
 const CORNERS: { id: Corners; label: string }[] = [
-  { id: 'round', label: 'Arrondis' },
-  { id: 'soft', label: 'Doux' },
-  { id: 'sharp', label: 'Nets' },
+  { id: 'round', label: t('appearance.cornersRound') },
+  { id: 'soft', label: t('appearance.cornersSoft') },
+  { id: 'sharp', label: t('appearance.cornersSharp') },
 ];
 
 /** Réglages d'apparence, avec un aperçu en direct. */
 export function AppearancePage() {
   const s = useSettings();
-  const theme = THEMES.find((t) => t.id === s.theme) ?? THEMES[0];
+  const theme = THEMES.find((th) => th.id === s.theme) ?? THEMES[0];
   const custom = !BRAND_ACCENTS.some((a) => a.value.toLowerCase() === s.accent.toLowerCase());
   const adjusted = ensureContrast(s.accent, theme.bg).toLowerCase() !== s.accent.toLowerCase();
 
   return (
     <div className="page page--settings">
-      <TopBar title="Apparence" color="var(--bg-elev)" />
+      <TopBar title={t('appearance.title')} color="var(--bg-elev)" />
       <header className="page-head page-head--spaced">
-        <h1>Apparence</h1>
+        <h1>{t('appearance.title')}</h1>
       </header>
 
       {/* Aperçu en direct */}
@@ -38,13 +39,13 @@ export function AppearancePage() {
         <div className="preview__hero">
           <img src={mark} alt="" />
           <div className="preview__text">
-            <strong>Ton album préféré</strong>
-            <small>Artiste · 2026</small>
+            <strong>{t('appearance.previewAlbum')}</strong>
+            <small>{t('common.artist')} · 2026</small>
           </div>
         </div>
         <div className="preview__row">
-          <span className="chip is-active">Tout</span>
-          <span className="chip">Albums</span>
+          <span className="chip is-active">{t('library.all')}</span>
+          <span className="chip">{t('library.albums')}</span>
           <span className="preview__spacer" />
           <IconShuffle size={22} className="accent" />
           <span className="play-btn preview__play">
@@ -54,9 +55,9 @@ export function AppearancePage() {
         <div className="preview__track">
           <span className="preview__num accent">1</span>
           <div className="preview__text">
-            <strong className="accent">Titre en cours</strong>
+            <strong className="accent">{t('appearance.previewTrack')}</strong>
             <small>
-              <IconHeart size={12} filled className="accent" /> Artiste
+              <IconHeart size={12} filled className="accent" /> {t('common.artist')}
             </small>
           </div>
           <span className="switch is-on" />
@@ -64,28 +65,28 @@ export function AppearancePage() {
       </div>
 
       <section className="settings-group">
-        <h2>Thème</h2>
+        <h2>{t('appearance.theme')}</h2>
         <div className="theme-grid">
-          {THEMES.map((t) => (
+          {THEMES.map((th) => (
             <button
-              key={t.id}
-              className={`theme-card ${s.theme === t.id ? 'is-active' : ''}`}
-              onClick={() => updateSettings({ theme: t.id })}
+              key={th.id}
+              className={`theme-card ${s.theme === th.id ? 'is-active' : ''}`}
+              onClick={() => updateSettings({ theme: th.id })}
             >
-              <span className="theme-card__swatch" style={{ background: t.bg }}>
-                <span style={{ background: t.surface }} />
+              <span className="theme-card__swatch" style={{ background: th.bg }}>
+                <span style={{ background: th.surface }} />
                 <span style={{ background: s.accent }} />
               </span>
-              <strong>{t.name}</strong>
-              <small>{t.hint}</small>
-              {s.theme === t.id && <IconCheck size={18} className="theme-card__check" />}
+              <strong>{th.name}</strong>
+              <small>{th.hint}</small>
+              {s.theme === th.id && <IconCheck size={18} className="theme-card__check" />}
             </button>
           ))}
         </div>
       </section>
 
       <section className="settings-group">
-        <h2>Couleur d’accent</h2>
+        <h2>{t('appearance.accent')}</h2>
         <div className="settings-card accent-card">
           <div className="accent-grid">
             {BRAND_ACCENTS.map((a) => (
@@ -104,17 +105,13 @@ export function AppearancePage() {
                   type="color"
                   value={s.accent.length === 7 ? s.accent : '#ff4d5a'}
                   onChange={(e) => updateSettings({ accent: e.target.value.toUpperCase() })}
-                  aria-label="Couleur personnalisée"
+                  aria-label={t('appearance.customColor')}
                 />
               </span>
-              <small>Perso.</small>
+              <small>{t('appearance.customShort')}</small>
             </label>
           </div>
-          {adjusted && (
-            <p className="settings-note">
-              Cette couleur est éclaircie automatiquement dans les textes pour rester lisible sur le thème {theme.name}.
-            </p>
-          )}
+          {adjusted && <p className="settings-note">{t('appearance.adjusted', { theme: theme.name })}</p>}
         </div>
         <div className="settings-card">
           <button
@@ -124,8 +121,8 @@ export function AppearancePage() {
             onClick={() => updateSettings({ dynamicColors: !s.dynamicColors })}
           >
             <div className="srow__text">
-              <span>Couleurs dynamiques</span>
-              <small>Fonds du lecteur et des albums teintés par la pochette</small>
+              <span>{t('appearance.dynamic')}</span>
+              <small>{t('appearance.dynamicHint')}</small>
             </div>
             <span className={`switch ${s.dynamicColors ? 'is-on' : ''}`} />
           </button>
@@ -133,11 +130,11 @@ export function AppearancePage() {
       </section>
 
       <section className="settings-group">
-        <h2>Lisibilité</h2>
+        <h2>{t('appearance.readability')}</h2>
         <div className="settings-card">
           <div className="srow srow--stack">
             <div className="srow__text">
-              <span>Taille du texte</span>
+              <span>{t('appearance.textSize')}</span>
             </div>
             <div className="segmented">
               {TEXT_SCALES.map((k) => (
@@ -155,7 +152,7 @@ export function AppearancePage() {
           </div>
           <div className="srow srow--stack">
             <div className="srow__text">
-              <span>Style des coins</span>
+              <span>{t('appearance.corners')}</span>
             </div>
             <div className="segmented">
               {CORNERS.map((c) => (
@@ -177,8 +174,8 @@ export function AppearancePage() {
             onClick={() => updateSettings({ reduceMotion: !s.reduceMotion })}
           >
             <div className="srow__text">
-              <span>Réduire les animations</span>
-              <small>Transitions instantanées, sans effet élastique</small>
+              <span>{t('appearance.reduceMotion')}</span>
+              <small>{t('appearance.reduceMotionHint')}</small>
             </div>
             <span className={`switch ${s.reduceMotion ? 'is-on' : ''}`} />
           </button>
@@ -187,7 +184,7 @@ export function AppearancePage() {
 
       <div className="settings-group">
         <button className="pill pill--block" onClick={() => updateSettings(DEFAULTS)}>
-          Rétablir l’apparence Pulse
+          {t('appearance.reset')}
         </button>
       </div>
     </div>

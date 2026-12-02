@@ -1,0 +1,71 @@
+/**
+ * Notes de version affichées dans l'app (une fois après chaque mise à jour, et dans Réglages › À propos).
+ * Écrites pour l'utilisateur : courtes, sans jargon. La plus récente en premier.
+ * Le détail technique reste dans CHANGELOG.md.
+ */
+export interface ReleaseNote {
+  version: string;
+  date: string; // AAAA-MM-JJ
+  fr: string[];
+  en: string[];
+}
+
+export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    version: '0.6.0',
+    date: '2026-12-02',
+    fr: [
+      'Paroles synchronisées : touche l’icône de bulle dans le lecteur. Touche une ligne pour y aller.',
+      'Widget pour l’écran d’accueil : pochette, titre et commandes de lecture.',
+      'Android Auto : parcours tes albums, playlists et titres likés depuis la voiture.',
+      'Pulse parle anglais : Réglages › Langue (suit la langue du téléphone par défaut).',
+      'Ces notes s’affichent désormais après chaque mise à jour.',
+    ],
+    en: [
+      'Synced lyrics: tap the speech-bubble icon in the player. Tap a line to jump to it.',
+      'Home screen widget: cover art, title and playback controls.',
+      'Android Auto: browse your albums, playlists and liked songs from your car.',
+      'Pulse now speaks English: Settings › Language (follows your phone’s language by default).',
+      'These notes now show up after every update.',
+    ],
+  },
+  {
+    version: '0.5.1',
+    date: '2026-12-01',
+    fr: [
+      'Quota de stockage pour les téléchargements.',
+      'Avance rapide corrigée et reprise de la dernière écoute à la bonne position.',
+      'Défilement plus fluide et effet ressort repensé.',
+    ],
+    en: [
+      'Storage quota for downloads.',
+      'Fixed seeking, and resuming your last session at the right position.',
+      'Smoother scrolling and a reworked bounce effect.',
+    ],
+  },
+];
+
+/** Compare deux versions « X.Y.Z ». */
+export function compareVersions(a: string, b: string) {
+  const pa = a.split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const pb = b.split('.').map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) - (pb[i] ?? 0);
+  }
+  return 0;
+}
+
+/**
+ * Notes à montrer au démarrage.
+ * - première installation : rien ;
+ * - mise à jour : les versions plus récentes que la dernière vue (au plus 3) ;
+ * - mise à jour depuis une version qui ne mémorisait pas encore cette information : la version actuelle seulement.
+ */
+export function notesToShow(current: string, lastSeen: string | null, isExistingUser: boolean): ReleaseNote[] {
+  if (!lastSeen) {
+    return isExistingUser ? RELEASE_NOTES.filter((n) => n.version === current) : [];
+  }
+  return RELEASE_NOTES.filter(
+    (n) => compareVersions(n.version, lastSeen) > 0 && compareVersions(n.version, current) <= 0,
+  ).slice(0, 3);
+}

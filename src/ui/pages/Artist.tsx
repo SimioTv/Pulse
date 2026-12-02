@@ -8,7 +8,7 @@ import { useQuery } from '../../state/cache';
 import { usePlayer } from '../../state/player';
 import { markOpened } from '../../state/settings';
 import { toast } from '../../state/toast';
-import { plural } from '../../core/format';
+import { t } from '../../i18n';
 
 export function ArtistPage({ id }: { id: string }) {
   const client = useClient();
@@ -31,7 +31,7 @@ export function ArtistPage({ id }: { id: string }) {
       const tracks = await client.artistTracks(artist.id, shuffle);
       await player.playTracks(tracks, 0, { source, shuffle });
     } catch {
-      toast('Impossible de charger les titres');
+      toast(t('artist.loadError'));
     }
   };
 
@@ -42,7 +42,7 @@ export function ArtistPage({ id }: { id: string }) {
         image={artist.imageTag ? client.imageUrl(artist.id, artist.imageTag, 700) : undefined}
         colorSource={artist.imageTag ? client.imageUrl(artist.id, artist.imageTag, 160) : undefined}
         title={artist.name}
-        meta={plural(albums.length, 'album', 'albums')}
+        meta={t('common.albums', { n: albums.length })}
       />
       <ActionRow
         isCurrentSource={isCurrent}
@@ -57,14 +57,14 @@ export function ArtistPage({ id }: { id: string }) {
                 try {
                   const mix = await client.instantMix(artist.id, 80);
                   await player.playTracks(mix, 0, {
-                    source: { type: 'mix', id: artist.id, name: `Radio ${artist.name}` },
+                    source: { type: 'mix', id: artist.id, name: t('home.radioName', { name: artist.name }) },
                   });
                 } catch {
-                  toast('Radio indisponible');
+                  toast(t('menu.radioUnavailable'));
                 }
               }}
             >
-              Radio
+              {t('home.radioShort')}
             </button>
           </>
         }
@@ -72,37 +72,37 @@ export function ArtistPage({ id }: { id: string }) {
 
       {topTracks.length > 0 && (
         <section className="section">
-          <h2>Titres populaires</h2>
+          <h2>{t('artist.popular')}</h2>
           <div className="track-list">
-            {top.map((t, i) => (
+            {top.map((tr, i) => (
               <TrackRow
-                key={t.id}
-                track={t}
-                subtitle={t.album}
+                key={tr.id}
+                track={tr}
+                subtitle={tr.album}
                 onPlay={() => void player.playTracks(topTracks, i, { source })}
               />
             ))}
           </div>
           {topTracks.length > 5 && (
             <button className="pill pill--ghost" onClick={() => setShowAll((v) => !v)}>
-              {showAll ? 'Afficher moins' : 'Afficher plus'}
+              {showAll ? t('common.showLess') : t('common.showMore')}
             </button>
           )}
         </section>
       )}
 
       <section className="section">
-        <h2>Discographie</h2>
+        <h2>{t('artist.discography')}</h2>
         <div className="grid">
           {albums.map((a) => (
-            <AlbumCard key={a.id} album={a} subtitle={a.year ? String(a.year) : 'Album'} />
+            <AlbumCard key={a.id} album={a} subtitle={a.year ? String(a.year) : t('common.album')} />
           ))}
         </div>
       </section>
 
       {artist.overview && (
         <section className="section">
-          <h2>À propos</h2>
+          <h2>{t('settings.about')}</h2>
           <p className={`bio ${bioOpen ? 'is-open' : ''}`} onClick={() => setBioOpen((v) => !v)}>
             {artist.overview}
           </p>

@@ -22,14 +22,15 @@ import { useRefreshHandler } from '../elastic';
 import { formatBytes, removeCollection, useOfflineLibrary } from '../../state/downloads';
 import { usePlayer } from '../../state/player';
 import { openedAt, togglePin, updateSettings, usePins, useSettings } from '../../state/settings';
+import { locale, t } from '../../i18n';
 
 type Tab = 'playlists' | 'albums' | 'artists' | 'downloads';
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'playlists', label: 'Playlists' },
-  { id: 'albums', label: 'Albums' },
-  { id: 'artists', label: 'Artistes' },
-  { id: 'downloads', label: 'Téléchargés' },
+  { id: 'playlists', label: t('library.playlists') },
+  { id: 'albums', label: t('library.albums') },
+  { id: 'artists', label: t('library.artists') },
+  { id: 'downloads', label: t('home.downloaded') },
 ];
 
 /** Élément affiché dans la bibliothèque (liste ou grille). */
@@ -45,7 +46,7 @@ interface Item {
 }
 
 export function LibraryPage({ tab: tabParam }: { tab?: string }) {
-  const tab = TABS.find((t) => t.id === tabParam)?.id;
+  const tab = TABS.find((tr) => tr.id === tabParam)?.id;
   const settings = useSettings();
   const [searching, setSearching] = useState(false);
   const [round, setRound] = useState(0);
@@ -62,32 +63,32 @@ export function LibraryPage({ tab: tabParam }: { tab?: string }) {
     <div className="page page--library">
       <header className="lib-head">
         <Avatar />
-        <h1>Bibliothèque</h1>
-        <button
-          className="icon-btn"
-          onClick={() => setSearching((v) => !v)}
-          aria-label="Rechercher dans la bibliothèque"
-        >
+        <h1>{t('nav.library')}</h1>
+        <button className="icon-btn" onClick={() => setSearching((v) => !v)} aria-label={t('library.searchIn')}>
           <IconSearch />
         </button>
-        <button className="icon-btn" onClick={openCreateMenu} aria-label="Créer">
+        <button className="icon-btn" onClick={openCreateMenu} aria-label={t('nav.create')}>
           <IconPlus size={28} />
         </button>
       </header>
 
       <div className="chips">
         {tab && (
-          <button className="chip chip--icon" onClick={() => navigate('/library', true)} aria-label="Tout afficher">
+          <button
+            className="chip chip--icon"
+            onClick={() => navigate('/library', true)}
+            aria-label={t('library.showAll')}
+          >
             <IconClose size={18} />
           </button>
         )}
-        {TABS.filter((t) => !tab || t.id === tab).map((t) => (
+        {TABS.filter((tr) => !tab || tr.id === tab).map((tr) => (
           <button
-            key={t.id}
-            className={`chip ${tab === t.id ? 'is-active' : ''}`}
-            onClick={() => navigate(tab === t.id ? '/library' : `/library/${t.id}`, true)}
+            key={tr.id}
+            className={`chip ${tab === tr.id ? 'is-active' : ''}`}
+            onClick={() => navigate(tab === tr.id ? '/library' : `/library/${tr.id}`, true)}
           >
-            {t.label}
+            {tr.label}
           </button>
         ))}
       </div>
@@ -97,12 +98,12 @@ export function LibraryPage({ tab: tabParam }: { tab?: string }) {
           <IconSearch size={20} />
           <input
             autoFocus
-            placeholder="Rechercher dans ta bibliothèque"
+            placeholder={t('library.searchPlaceholder')}
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
           />
           {filter && (
-            <button className="icon-btn small" onClick={() => setFilter('')} aria-label="Effacer">
+            <button className="icon-btn small" onClick={() => setFilter('')} aria-label={t('common.clear')}>
               <IconClose size={18} />
             </button>
           )}
@@ -118,13 +119,14 @@ export function LibraryPage({ tab: tabParam }: { tab?: string }) {
               className="lib-sort"
               onClick={() => updateSettings({ librarySort: settings.librarySort === 'recent' ? 'name' : 'recent' })}
             >
-              <IconSort size={18} /> {settings.librarySort === 'recent' ? 'Récents' : 'Alphabétique'}
+              <IconSort size={18} />{' '}
+              {settings.librarySort === 'recent' ? t('library.sortRecent') : t('library.sortName')}
             </button>
           )}
           <button
             className="icon-btn small"
             onClick={() => updateSettings({ libraryView: settings.libraryView === 'list' ? 'grid' : 'list' })}
-            aria-label="Changer l'affichage"
+            aria-label={t('library.changeView')}
           >
             {settings.libraryView === 'list' ? <IconGrid size={20} /> : <IconList size={20} />}
           </button>
@@ -159,7 +161,7 @@ function ItemsView({ items, footer }: { items: Item[]; footer?: ReactNode }) {
             close();
           }}
         >
-          <IconPin /> {pins.includes(it.key) ? 'Désépingler' : 'Épingler en haut'}
+          <IconPin /> {pins.includes(it.key) ? t('library.unpin') : t('library.pin')}
         </button>
       </Sheet>
     ));
@@ -239,7 +241,7 @@ function ItemsView({ items, footer }: { items: Item[]; footer?: ReactNode }) {
 function sortItems(items: Item[], sort: 'recent' | 'name', pins: string[]) {
   const pinned = items.filter((i) => pins.includes(i.key)).sort((a, b) => pins.indexOf(a.key) - pins.indexOf(b.key));
   const rest = items.filter((i) => !pins.includes(i.key));
-  rest.sort((a, b) => (sort === 'name' ? a.title.localeCompare(b.title, 'fr') : b.date - a.date));
+  rest.sort((a, b) => (sort === 'name' ? a.title.localeCompare(b.title, locale()) : b.date - a.date));
   return [...pinned, ...rest];
 }
 
@@ -271,8 +273,8 @@ function MyLibrary({ filter, only }: { filter: string; only?: 'playlist' }) {
         key: 'liked',
         kind: 'liked',
         id: 'liked',
-        title: 'Titres likés',
-        subtitle: `Playlist · ${data.likedCount} titres`,
+        title: t('liked.title'),
+        subtitle: `${t('common.playlist')} · ${t('common.tracks', { n: data.likedCount })}`,
         date: Number.MAX_SAFE_INTEGER,
       },
       ...data.playlists.map<Item>((p) => ({
@@ -280,7 +282,7 @@ function MyLibrary({ filter, only }: { filter: string; only?: 'playlist' }) {
         kind: 'playlist',
         id: p.id,
         title: p.name,
-        subtitle: `Playlist${p.trackCount ? ` · ${p.trackCount} titres` : ''}`,
+        subtitle: `${t('common.playlist')}${p.trackCount ? ` · ${t('common.tracks', { n: p.trackCount })}` : ''}`,
         image: p.imageTag ? client.imageUrl(p.id, p.imageTag, 160) : undefined,
         date: openedAt(p.id),
       })),
@@ -292,7 +294,7 @@ function MyLibrary({ filter, only }: { filter: string; only?: 'playlist' }) {
           kind: 'album',
           id: a.id,
           title: a.name,
-          subtitle: `Album · ${a.artist}`,
+          subtitle: `${t('common.album')} · ${a.artist}`,
           image: client.imageUrl(a.id, a.imageTag, 160),
           date: openedAt(a.id),
         })),
@@ -301,7 +303,7 @@ function MyLibrary({ filter, only }: { filter: string; only?: 'playlist' }) {
           kind: 'artist',
           id: a.id,
           title: a.name,
-          subtitle: 'Artiste',
+          subtitle: t('common.artist'),
           image: a.imageTag ? client.imageUrl(a.id, a.imageTag, 160) : undefined,
           round: true,
           date: openedAt(a.id),
@@ -333,21 +335,21 @@ function MyLibrary({ filter, only }: { filter: string; only?: 'playlist' }) {
               <span className="add-tile add-tile--round">
                 <IconPlus size={28} />
               </span>
-              <span className="list-row__title">Ajouter des artistes</span>
+              <span className="list-row__title">{t('library.addArtists')}</span>
             </button>
           )}
           <button className="list-row" onClick={openCreateMenu}>
             <span className="add-tile">
               <IconPlus size={28} />
             </span>
-            <span className="list-row__title">Créer une playlist</span>
+            <span className="list-row__title">{t('library.createPlaylist')}</span>
           </button>
           {only !== 'playlist' && (
             <button className="list-row" onClick={() => navigate('/library/albums', true)}>
               <span className="add-tile">
                 <IconPlus size={28} />
               </span>
-              <span className="list-row__title">Parcourir tous les albums</span>
+              <span className="list-row__title">{t('library.browseAlbums')}</span>
             </button>
           )}
         </div>
@@ -359,12 +361,12 @@ function MyLibrary({ filter, only }: { filter: string; only?: 'playlist' }) {
 /* ------------------------------------------------------------ tous les albums / artistes */
 
 const SORT_LABELS: Record<AlbumSort, string> = {
-  recent: 'Ajouts récents',
-  released: 'Date de sortie',
-  name: 'Alphabétique',
-  artist: 'Artiste',
-  year: 'Année',
-  random: 'Aléatoire',
+  recent: t('home.recentlyAdded'),
+  released: t('sort.released'),
+  name: t('library.sortName'),
+  artist: t('common.artist'),
+  year: t('sort.year'),
+  random: t('sort.random'),
 };
 let albumSort: AlbumSort = 'recent';
 const albumSortSubs = new Set<(s: AlbumSort) => void>();
@@ -377,7 +379,7 @@ function AlbumSortButton() {
       onClick={() =>
         openSheet((close) => (
           <PickerSheet
-            title="Trier par"
+            title={t('sort.title')}
             value={sort}
             options={(Object.keys(SORT_LABELS) as AlbumSort[]).map((s) => ({ value: s, label: SORT_LABELS[s] }))}
             onPick={(s) => {
@@ -483,13 +485,13 @@ function AllAlbums({ filter }: { filter: string }) {
     .filter((i) => matches(i, filter));
   return (
     <>
-      {total !== null && <p className="muted lib-count">{total} albums</p>}
+      {total !== null && <p className="muted lib-count">{t('common.albums', { n: total })}</p>}
       <ItemsView items={view} />
       {error && (
         <p className="empty">
           {error}{' '}
           <button className="pill" onClick={() => void retry()}>
-            Réessayer
+            {t('common.retry')}
           </button>
         </p>
       )}
@@ -511,7 +513,7 @@ function AllArtists({ filter }: { filter: string }) {
       kind: 'artist',
       id: a.id,
       title: a.name,
-      subtitle: 'Artiste',
+      subtitle: t('common.artist'),
       image: a.imageTag ? client.imageUrl(a.id, a.imageTag, 160) : undefined,
       round: true,
       date: 0,
@@ -527,7 +529,7 @@ function AllArtists({ filter }: { filter: string }) {
               <span className="add-tile add-tile--round">
                 <IconPlus size={28} />
               </span>
-              <span className="list-row__title">Suivre des artistes</span>
+              <span className="list-row__title">{t('create.followArtists')}</span>
             </button>
           </div>
         }
@@ -536,7 +538,7 @@ function AllArtists({ filter }: { filter: string }) {
         <p className="empty">
           {error}{' '}
           <button className="pill" onClick={() => void retry()}>
-            Réessayer
+            {t('common.retry')}
           </button>
         </p>
       )}
@@ -557,26 +559,22 @@ function DownloadsTab() {
     <>
       <div className="lib-toolbar">
         <span className="muted">
-          {off.count} titres · {formatBytes(off.usedBytes)}
-          {off.waitingForWifi && ' · en attente du Wi-Fi'}
+          {t('common.tracks', { n: off.count })} · {formatBytes(off.usedBytes)}
+          {off.waitingForWifi && ` · ${t('library.waitingWifi')}`}
         </span>
         {off.singles.length + off.collections.length > 0 && (
           <button
             className="pill pill--small"
             onClick={() => {
               const all = Object.values(off.tracks);
-              void player.playTracks(all, 0, { shuffle: true, source: { type: 'tracks', name: 'Téléchargés' } });
+              void player.playTracks(all, 0, { shuffle: true, source: { type: 'tracks', name: t('home.downloaded') } });
             }}
           >
-            <IconShuffle size={16} /> Aléatoire
+            <IconShuffle size={16} /> {t('sort.random')}
           </button>
         )}
       </div>
-      {off.collections.length === 0 && off.singles.length === 0 && (
-        <p className="empty">
-          Rien de téléchargé pour l’instant. Touche ⬇ sur un album, une playlist ou tes titres likés.
-        </p>
-      )}
+      {off.collections.length === 0 && off.singles.length === 0 && <p className="empty">{t('library.noDownloads')}</p>}
       <div className="list">
         {off.collections.map((c) => (
           <div key={c.id} className="list-row">
@@ -596,11 +594,16 @@ function DownloadsTab() {
               <div className="list-row__body">
                 <span className="list-row__title">{c.name}</span>
                 <span className="list-row__sub">
-                  {c.type === 'album' ? 'Album' : 'Playlist'} · {c.trackIds.length} titres
+                  {c.type === 'album' ? t('common.album') : t('common.playlist')} ·{' '}
+                  {t('common.tracks', { n: c.trackIds.length })}
                 </span>
               </div>
             </button>
-            <button className="icon-btn small" onClick={() => void removeCollection(c.id)} aria-label="Supprimer">
+            <button
+              className="icon-btn small"
+              onClick={() => void removeCollection(c.id)}
+              aria-label={t('common.delete')}
+            >
               <IconClose size={18} />
             </button>
           </div>
@@ -608,14 +611,14 @@ function DownloadsTab() {
       </div>
       {off.singles.length > 0 && (
         <section className="section">
-          <h2>Titres</h2>
+          <h2>{t('source.tracks')}</h2>
           <div className="track-list">
-            {off.singles.map((t, i) => (
+            {off.singles.map((tr, i) => (
               <TrackRow
-                key={t.id}
-                track={t}
+                key={tr.id}
+                track={tr}
                 onPlay={() =>
-                  void player.playTracks(off.singles, i, { source: { type: 'tracks', name: 'Téléchargés' } })
+                  void player.playTracks(off.singles, i, { source: { type: 'tracks', name: t('home.downloaded') } })
                 }
               />
             ))}

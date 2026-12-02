@@ -3,7 +3,6 @@ package app.pulse.mobile.bridge;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.media.audiofx.AudioEffect;
-import android.net.Uri;
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -19,35 +18,33 @@ import androidx.media3.datasource.cache.CacheDataSource;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.extractor.DefaultExtractorsFactory;
+import androidx.media3.session.MediaLibraryService;
 import androidx.media3.session.MediaSession;
-import androidx.media3.session.MediaSessionService;
-
-import com.google.common.util.concurrent.Futures;
-import com.google.common.util.concurrent.ListenableFuture;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Service de lecture au premier plan (Media3).
  * Fournit la notification média, les commandes de l'écran verrouillé, du Bluetooth et des montres,
+ * la bibliothèque d'Android Auto, le widget de l'écran d'accueil ;
  * lit les titres téléchargés depuis le cache hors ligne et garde la musique en vie écran éteint.
  */
 @OptIn(markerClass = UnstableApi.class)
-public class PlaybackService extends MediaSessionService {
+public class PlaybackService extends MediaLibraryService {
 
     /** Lecteur actif (minuterie, égaliseur). Accès sur le thread principal uniquement. */
     @Nullable static volatile ExoPlayer current;
     /** Normalisation du volume (gain Jellyfin) activée par l'utilisateur. */
     static volatile boolean normalize = true;
 
-    @Nullable private MediaSession session;
+    @Nullable private MediaLibrarySession session;
+    @Nullable private AutoLibrary library;
     @Nullable private ExoPlayer player;
     @Nullable private PlaybackReporter reporter;
 
     @Override
     public void onCreate() {
         super.onCreate();
+        // Lancé par la voiture ou le widget sans l'interface : on reprend la session enregistrée.
+        NativeSession.restore(this);
 
         // Réseau (avec jeton) -> lu à travers le cache hors ligne, en lecture seule :
         // un titre téléchargé est servi localement, sinon il est diffusé depuis le serveur.
@@ -90,13 +87,25 @@ public class PlaybackService extends MediaSessionService {
                     SleepTimer.onPausedAtEndOfItem();
                 }
             }
+
+            @Override
+            public void onEvents(Player player, Player.Events events) {
+                if (events.containsAny(
+                        Player.EVENT_IS_PLAYING_CHANGED,
+                        Player.EVENT_MEDIA_METADATA_CHANGED,
+                        Player.EVENT_MEDIA_ITEM_TRANSITION,
+                        Player.EVENT_PLAYBACK_STATE_CHANGED,
+                        Player.EVENT_TIMELINE_CHANGED)) {
+                    PulseWidget.update(PlaybackService.this, player);
+                }
+            }
         });
 
         // Permet aux égaliseurs système (Samsung SoundAlive, Dolby Atmos…) d'agir sur notre son.
         sendAudioEffectBroadcast(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION, exo.getAudioSessionId());
 
-        MediaSession.Builder builder = new MediaSession.Builder(this, exo)
-                .setCallback(new SessionCallback());
+        library = new AutoLibrary(this);
+        MediaLibrarySession.Builder builder = new MediaLibrarySession.Builder(this, exo, library);
 
         Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (launch != null) {
@@ -131,7 +140,7 @@ public class PlaybackService extends MediaSessionService {
 
     @Nullable
     @Override
-    public MediaSession onGetSession(MediaSession.ControllerInfo controllerInfo) {
+    public MediaLibrarySession onGetSession(MediaSession.ControllerInfo controllerInfo) {
         return session;
     }
 
@@ -160,38 +169,11 @@ public class PlaybackService extends MediaSessionService {
             player = null;
         }
         current = null;
-        super.onDestroy();
-    }
-
-    private final class SessionCallback implements MediaSession.Callback {
-        @Override
-        public ListenableFuture<List<MediaItem>> onAddMediaItems(
-                MediaSession mediaSession,
-                MediaSession.ControllerInfo controller,
-                List<MediaItem> mediaItems) {
-            // Seule notre propre app peut ajouter des titres à la file.
-            if (!getPackageName().equals(controller.getPackageName())) {
-                return Futures.immediateFailedFuture(new UnsupportedOperationException());
-            }
-            List<MediaItem> resolved = new ArrayList<>(mediaItems.size());
-            for (MediaItem item : mediaItems) {
-                Uri uri = item.localConfiguration != null
-                        ? item.localConfiguration.uri
-                        : item.requestMetadata.mediaUri;
-                if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) {
-                    return Futures.immediateFailedFuture(
-                            new SecurityException("URL de lecture non HTTPS refusée"));
-                }
-                MediaItem.Builder b = item.buildUpon().setUri(uri);
-                // La clé de cache ne traverse pas toujours le MediaController : on la reprend des extras.
-                Bundle extras = item.mediaMetadata.extras;
-                String key = extras != null ? extras.getString("cacheKey") : null;
-                if (key != null) b.setCustomCacheKey(key);
-                String mime = extras != null ? extras.getString("mimeType") : null;
-                if (mime != null) b.setMimeType(mime);
-                resolved.add(b.build());
-            }
-            return Futures.immediateFuture(resolved);
+        if (library != null) {
+            library.release();
+            library = null;
         }
+        PulseWidget.showIdle(this);
+        super.onDestroy();
     }
 }

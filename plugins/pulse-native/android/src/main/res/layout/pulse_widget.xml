@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Pulse : pochette · titre / artiste · précédent, lecture, suivant. Couleurs de la charte (Bleu Nuit, Rouge Corail). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/pulse_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/pulse_widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="10dp">
+
+    <ImageView
+        android:id="@+id/pulse_widget_art"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/pulse_widget_art_placeholder" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="4dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/pulse_widget_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Pulse"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pulse_widget_artist"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/pulse_widget_idle"
+            android:textColor="#B3BBCB"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/pulse_widget_prev"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/pulse_widget_btn_bg"
+        android:contentDescription="@string/pulse_previous"
+        android:scaleType="center"
+        android:src="@drawable/pulse_ic_prev" />
+
+    <ImageButton
+        android:id="@+id/pulse_widget_play"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"
+        android:background="@drawable/pulse_widget_play_bg"
+        android:contentDescription="@string/pulse_play"
+        android:scaleType="center"
+        android:src="@drawable/pulse_ic_play" />
+
+    <ImageButton
+        android:id="@+id/pulse_widget_next"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/pulse_widget_btn_bg"
+        android:contentDescription="@string/pulse_next"
+        android:scaleType="center"
+        android:src="@drawable/pulse_ic_next" />
+</LinearLayout>
