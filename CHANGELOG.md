@@ -9,6 +9,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - **File d'attente façon Deezer** : poignée ≡ pour déplacer un titre au doigt (les autres titres s'écartent, la liste défile seule près des bords, retour haptique), glisser vers la gauche pour retirer. Au clavier, sur la poignée : flèches pour déplacer, Suppr pour retirer. Remplace les boutons ▲ ▼ ✕.
 - Thème Clair : tuiles de genre en couleurs pastel avec texte Bleu Nuit (au lieu de dégradés sombres).
 
+### Corrigé
+
+- Rangées horizontales (Accueil, Lancer la lecture, puces) : après un défilement, le premier élément ne se colle plus contre le bord de l'écran ; il garde la marge de la page (`scroll-padding-inline`).
+
 ## [0.7.0] — 2026-12-02
 
 ### Ajouté

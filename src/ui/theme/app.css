@@ -2107,6 +2107,8 @@ h3 {
 .chips {
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
+  /* L'aimantation s'arrête à la marge de la page, pas contre le bord de l'écran. */
+  scroll-padding-inline: 16px;
 }
 
 /* Cadre des listes intérieures (panneaux, file d'attente) : l'effet ressort y reste contenu. */
