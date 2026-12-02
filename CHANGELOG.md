@@ -9,6 +9,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - **Paroles synchronisées** (Jellyfin 10.9+) : vue plein écran depuis le lecteur, ligne en cours mise en avant et suivie automatiquement, toucher une ligne pour y aller ; paroles non synchronisées affichées en texte simple ; indicateur de disponibilité sur le bouton.
 - **Trois widgets pour l'écran d'accueil** : lecteur compact 4×1 ; lecteur et albums 4×2 (les 5 derniers albums écoutés, lancés d'un toucher même si rien ne joue) ; pochette 2×2 avec lecture / pause.
 - **Android Auto** : bibliothèque Récents · Albums · Playlists · Titres likés, recherche, commande vocale « Joue … sur Pulse » ; toucher un titre lance son album ou sa playlist. Fonctionne même si l'app n'a pas été ouverte (session native chiffrée).
+- **Quick Connect** : connexion sans mot de passe, en validant un code à 6 chiffres depuis un appareil déjà connecté à Jellyfin (bouton proposé seulement si le serveur l'autorise).
 - **Anglais** : toute l'interface, le widget et Android Auto ; réglage Langue (langue du téléphone par défaut, Français, English).
 - **Nouveautés** : pop-up une seule fois après chaque mise à jour, et Réglages › À propos › Nouveautés.
 

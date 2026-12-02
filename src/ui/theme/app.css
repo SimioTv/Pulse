@@ -2591,3 +2591,52 @@ h3 {
 .whatsnew li::marker {
   color: var(--accent-text);
 }
+
+/* Quick Connect : code à saisir dans Jellyfin depuis un appareil déjà connecté. */
+.login__or {
+  margin: var(--space-2) 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: calc(13px * var(--fs));
+}
+.qc {
+  text-align: center;
+}
+.qc__title {
+  margin: 0;
+  font-weight: 700;
+  font-size: calc(17px * var(--fs));
+}
+.qc__code {
+  margin: var(--space-2) 0;
+  min-height: 1.3em;
+  font-size: calc(44px * var(--fs));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.18em;
+  color: var(--accent-text);
+}
+.qc__steps {
+  margin: 0;
+  padding-left: 1.2em;
+  text-align: left;
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: calc(14px * var(--fs));
+}
+.qc__waiting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: calc(13px * var(--fs));
+}
+.spinner--sm {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
+.login__form .pill {
+  justify-content: center;
+}

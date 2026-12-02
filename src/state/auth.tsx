@@ -1,5 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ApiError, JellyfinClient, authenticate, getPublicInfo, normalizeServerUrl } from '../core/jellyfin/client';
+import {
+  ApiError,
+  JellyfinClient,
+  authenticate,
+  authenticateQuickConnect,
+  getPublicInfo,
+  normalizeServerUrl,
+  quickConnectAuthorized,
+  quickConnectEnabled,
+  quickConnectInitiate,
+} from '../core/jellyfin/client';
+import { t } from '../i18n';
 import type { Session } from '../core/jellyfin/types';
 import { NativePlayer } from '../platform/player';
 import { SecureStore } from '../platform/secureStore';
@@ -13,8 +24,10 @@ interface AuthCtx {
   status: 'loading' | 'signedOut' | 'signedIn';
   client: JellyfinClient | null;
   login(server: string, user: string, password: string): Promise<void>;
+  /** Quick Connect : affiche le code via onCode, attend l'autorisation, puis connecte. */
+  quickConnect(server: string, onCode: (code: string) => void, signal: AbortSignal): Promise<void>;
   logout(): Promise<void>;
-  probe(server: string): Promise<{ url: string; name: string; version: string }>;
+  probe(server: string): Promise<{ url: string; name: string; version: string; quickConnect: boolean }>;
 }
 
 const Ctx = createContext<AuthCtx | null>(null);
@@ -83,29 +96,67 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const probe = useCallback(async (server: string) => {
     const url = normalizeServerUrl(server);
     const info = await getPublicInfo(url);
-    return { url, name: info.ServerName, version: info.Version };
+    const quickConnect = await quickConnectEnabled(url, await getDeviceId());
+    return { url, name: info.ServerName, version: info.Version, quickConnect };
   }, []);
 
-  const login = useCallback(async (server: string, user: string, password: string) => {
-    const url = normalizeServerUrl(server);
-    const info = await getPublicInfo(url);
-    const deviceId = await getDeviceId();
-    const r = await authenticate(url, user, password, deviceId);
-    const session: Session = {
-      serverUrl: url,
-      serverName: info.ServerName,
-      userId: r.userId,
-      userName: r.userName,
-      token: r.token,
-      deviceId,
-    };
-    await SecureStore.set({ key: SESSION_KEY, value: JSON.stringify(session) });
-    const c = new JellyfinClient(session);
-    lockToServer(session.serverUrl);
-    await configureNative(c);
-    setClient(c);
-    setStatus('signedIn');
-  }, []);
+  /** Termine une connexion réussie (mot de passe ou Quick Connect). */
+  const finish = useCallback(
+    async (
+      url: string,
+      info: { ServerName: string },
+      r: { token: string; userId: string; userName: string },
+      deviceId: string,
+    ) => {
+      const session: Session = {
+        serverUrl: url,
+        serverName: info.ServerName,
+        userId: r.userId,
+        userName: r.userName,
+        token: r.token,
+        deviceId,
+      };
+      await SecureStore.set({ key: SESSION_KEY, value: JSON.stringify(session) });
+      const c = new JellyfinClient(session);
+      lockToServer(session.serverUrl);
+      await configureNative(c);
+      setClient(c);
+      setStatus('signedIn');
+    },
+    [],
+  );
+
+  const login = useCallback(
+    async (server: string, user: string, password: string) => {
+      const url = normalizeServerUrl(server);
+      const info = await getPublicInfo(url);
+      const deviceId = await getDeviceId();
+      await finish(url, info, await authenticate(url, user, password, deviceId), deviceId);
+    },
+    [finish],
+  );
+
+  const quickConnect = useCallback(
+    async (server: string, onCode: (code: string) => void, signal: AbortSignal) => {
+      const url = normalizeServerUrl(server);
+      const info = await getPublicInfo(url);
+      const deviceId = await getDeviceId();
+      const { secret, code } = await quickConnectInitiate(url, deviceId);
+      onCode(code);
+      // Le code reste valable une dizaine de minutes côté Jellyfin : on vérifie toutes les 3 s.
+      const deadline = Date.now() + 10 * 60_000;
+      while (!signal.aborted) {
+        await new Promise((res) => setTimeout(res, 3000));
+        if (signal.aborted) return;
+        if (Date.now() > deadline) throw new Error(t('quick.expired'));
+        if (await quickConnectAuthorized(url, deviceId, secret)) {
+          await finish(url, info, await authenticateQuickConnect(url, secret, deviceId), deviceId);
+          return;
+        }
+      }
+    },
+    [finish],
+  );
 
   const logout = useCallback(async () => {
     try {
@@ -128,7 +179,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     location.reload();
   }, [client]);
 
-  const value = useMemo(() => ({ status, client, login, logout, probe }), [status, client, login, logout, probe]);
+  const value = useMemo(
+    () => ({ status, client, login, quickConnect, logout, probe }),
+    [status, client, login, quickConnect, logout, probe],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

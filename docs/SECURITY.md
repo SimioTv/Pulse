@@ -26,7 +26,7 @@ Audit du code au 1er décembre 2026 (version 0.5.0). Ce document décrit le mod�
 ### Stockage
 
 - Jeton chiffré en **AES-256-GCM** avec une clé non exportable de l'**Android Keystore** (`SecureStorePlugin`).
-- Le mot de passe n'est jamais enregistré ; il ne sert qu'à obtenir le jeton.
+- Le mot de passe n'est jamais enregistré ; il ne sert qu'à obtenir le jeton. Avec **Quick Connect**, il n'est même jamais saisi : le secret est lié à l'identifiant de l'appareil et l'autorisation se fait depuis un appareil déjà connecté.
 - **Sauvegardes désactivées** : `allowBackup=false` et `data_extraction_rules` (ni cloud ni transfert vers un autre appareil).
 - Déconnexion : jeton révoqué sur le serveur (`/Sessions/Logout`), effacé du téléphone et du module natif, puis la page est rechargée.
 - Version navigateur (développement / future version de bureau) : `sessionStorage`, rien n'est conservé à la fermeture.

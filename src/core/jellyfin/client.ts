@@ -121,6 +121,52 @@ export async function authenticate(
   return { token: data.AccessToken, userId: data.User.Id, userName: data.User.Name };
 }
 
+/* ------------------------------------------------------------ Quick Connect
+ * Connexion sans mot de passe : Pulse affiche un code, l'utilisateur l'autorise depuis un appareil
+ * déjà connecté (Jellyfin › Profil › Quick Connect). Le secret reste lié à l'identifiant d'appareil. */
+
+export async function quickConnectEnabled(serverUrl: string, deviceId: string): Promise<boolean> {
+  try {
+    return (
+      (await request<boolean>(`${serverUrl}/QuickConnect/Enabled`, {
+        method: 'GET',
+        auth: buildAuthHeader(deviceId),
+      })) === true
+    );
+  } catch {
+    return false;
+  }
+}
+
+export async function quickConnectInitiate(serverUrl: string, deviceId: string) {
+  const r = await request<Raw>(`${serverUrl}/QuickConnect/Initiate`, {
+    method: 'POST',
+    auth: buildAuthHeader(deviceId),
+  });
+  if (typeof r?.Secret !== 'string' || typeof r?.Code !== 'string') throw new Error(t('quick.unavailable'));
+  return { secret: r.Secret as string, code: r.Code as string };
+}
+
+export async function quickConnectAuthorized(serverUrl: string, deviceId: string, secret: string): Promise<boolean> {
+  const u = new URL(`${serverUrl}/QuickConnect/Connect`);
+  u.searchParams.set('secret', secret);
+  const r = await request<Raw>(u.toString(), { method: 'GET', auth: buildAuthHeader(deviceId) });
+  return r?.Authenticated === true;
+}
+
+export async function authenticateQuickConnect(
+  serverUrl: string,
+  secret: string,
+  deviceId: string,
+): Promise<{ token: string; userId: string; userName: string }> {
+  const data = await request<Raw>(`${serverUrl}/Users/AuthenticateWithQuickConnect`, {
+    method: 'POST',
+    auth: buildAuthHeader(deviceId),
+    body: JSON.stringify({ Secret: secret }),
+  });
+  return { token: data.AccessToken, userId: data.User.Id, userName: data.User.Name };
+}
+
 const TRACK_FIELDS = 'ParentId,Genres,DateCreated,MediaStreams';
 const ALBUM_FIELDS = 'ChildCount,Genres,DateCreated,ProductionYear';
 

@@ -466,6 +466,26 @@ export const MESSAGES = {
   'whatsnew.ok': ['C’est parti', 'Let’s go'],
   'whatsnew.row': ['Nouveautés', 'What’s new'],
   'whatsnew.rowHint': ['Ce qui a changé dans les dernières versions', 'What changed in recent versions'],
+
+  // ---- Quick Connect
+  'quick.or': ['ou', 'or'],
+  'quick.button': ['Se connecter avec Quick Connect', 'Sign in with Quick Connect'],
+  'quick.title': ['Ton code Quick Connect', 'Your Quick Connect code'],
+  'quick.step1': [
+    'Sur un appareil déjà connecté à Jellyfin, ouvre ton profil.',
+    'On a device already signed in to Jellyfin, open your profile.',
+  ],
+  'quick.step2': ['Touche « Quick Connect ».', 'Tap “Quick Connect”.'],
+  'quick.step3': [
+    'Saisis ce code et valide : Pulse se connecte tout seul.',
+    'Enter this code and confirm: Pulse signs in by itself.',
+  ],
+  'quick.waiting': ['En attente d’autorisation…', 'Waiting for authorization…'],
+  'quick.expired': ['Le code a expiré. Réessaie.', 'The code expired. Try again.'],
+  'quick.unavailable': [
+    'Quick Connect est indisponible sur ce serveur.',
+    'Quick Connect is not available on this server.',
+  ],
 } satisfies Record<string, Entry>;
 
 export type MessageKey = keyof typeof MESSAGES;
