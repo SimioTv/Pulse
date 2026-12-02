@@ -239,3 +239,10 @@ export const IconOffline = (p: P) => (
     <path d="m3.3 2 18.7 18.7-1.4 1.4-5.9-5.9-2.7 3.4-10-12.4A15 15 0 0 1 4.3 5L1.9 3.4 3.3 2Zm8.7 3c3.6 0 7 1.3 9.6 3.4l-4.6 5.7-1.4-1.4 3.2-4A13 13 0 0 0 12 7c-1 0-2 .1-3 .3L7.4 5.7A15 15 0 0 1 12 5Z" />
   </Svg>
 );
+
+/** Poignée de déplacement (trois barres). */
+export const IconDragHandle = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 7h16v1.8H4V7Zm0 4.1h16v1.8H4v-1.8Zm0 4.1h16V17H4v-1.8Z" />
+  </Svg>
+);

@@ -25,6 +25,7 @@ import {
 } from './Icons';
 import { FavoriteButton, openTrackMenu } from './TrackMenu';
 import { TrackRow } from './TrackRow';
+import { QueueList } from './QueueList';
 import { t } from '../../i18n';
 import { LyricsSheet, useLyrics } from './Lyrics';
 
@@ -406,41 +407,19 @@ function QueueSheet({ onClose }: { onClose: () => void }) {
               {p.source ? ` · ${p.source.name}` : ''}
             </h3>
           )}
-          {upcoming.map((tr, i) => {
-            const qi = p.index + 1 + i;
-            return (
-              <div key={`${tr.id}-${qi}`} className="queue__row">
-                <TrackRow track={tr} onPlay={() => void p.skipTo(qi)} />
-                <div className="queue__actions">
-                  {qi > p.index + 1 && (
-                    <button
-                      className="icon-btn small"
-                      onClick={() => void p.move(qi, qi - 1)}
-                      aria-label={t('player.moveUp')}
-                    >
-                      ▲
-                    </button>
-                  )}
-                  {qi < p.queue.length - 1 && (
-                    <button
-                      className="icon-btn small"
-                      onClick={() => void p.move(qi, qi + 1)}
-                      aria-label={t('player.moveDown')}
-                    >
-                      ▼
-                    </button>
-                  )}
-                  <button
-                    className="icon-btn small"
-                    onClick={() => void p.removeAt(qi)}
-                    aria-label={t('player.remove')}
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+          {upcoming.length > 0 && (
+            <>
+              <p className="queue__hint">{t('player.queueHint')}</p>
+              <QueueList
+                tracks={upcoming}
+                firstIndex={p.index + 1}
+                listRef={listRef}
+                onPlay={(qi) => void p.skipTo(qi)}
+                onMove={(from, to) => void p.move(from, to)}
+                onRemove={(qi) => void p.removeAt(qi)}
+              />
+            </>
+          )}
           {upcoming.length === 0 && <p className="empty">{t('player.queueEmpty')}</p>}
         </div>
       </div>

@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.7.1] — 2026-12-02
+
+### Modifié
+
+- **File d'attente façon Deezer** : poignée ≡ pour déplacer un titre au doigt (les autres titres s'écartent, la liste défile seule près des bords, retour haptique), glisser vers la gauche pour retirer. Au clavier, sur la poignée : flèches pour déplacer, Suppr pour retirer. Remplace les boutons ▲ ▼ ✕.
+- Thème Clair : tuiles de genre en couleurs pastel avec texte Bleu Nuit (au lieu de dégradés sombres).
+
 ## [0.7.0] — 2026-12-02
 
 ### Ajouté

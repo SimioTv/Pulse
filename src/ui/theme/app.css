@@ -443,17 +443,86 @@ h3 {
   display: flex;
   align-items: center;
 }
-.queue__row .track {
-  flex: 1;
-  min-width: 0;
-}
 .queue__row .track__more,
 .queue__row .track__time {
   display: none;
 }
-.queue__actions {
+/* Rangée réorganisable : le contenu glisse au-dessus d'un fond « Retirer » */
+.queue__row {
+  position: relative;
+  border-radius: var(--radius-md);
+  transition: transform var(--dur-base) var(--ease-standard);
+  touch-action: pan-y;
+}
+.queue__slide {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
   display: flex;
-  gap: 2px;
+  align-items: center;
+  background: var(--player-end);
+  border-radius: inherit;
+  transform: translate3d(var(--swipe, 0px), 0, 0);
+  transition: transform var(--dur-base) var(--ease-standard);
+}
+.queue__row.is-swiping .queue__slide {
+  transition: none;
+}
+.queue__slide .track {
+  flex: 1;
+  min-width: 0;
+}
+.queue__remove {
+  position: absolute;
+  inset: 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 20px;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--danger) 55%, var(--player-end));
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--text-body-sm);
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast),
+    background var(--dur-fast);
+}
+.queue__row.is-swiping .queue__remove,
+.queue__row.is-leaving .queue__remove {
+  opacity: 1;
+}
+.queue__row.is-armed .queue__remove {
+  background: var(--danger);
+}
+.queue__handle {
+  flex: none;
+  color: var(--muted);
+  touch-action: none;
+  cursor: grab;
+}
+.queue__list.is-reordering .queue__row {
+  will-change: transform;
+}
+.queue__row.is-dragging {
+  z-index: 3;
+  transition: none;
+}
+.queue__row.is-dragging .queue__slide {
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  transform: scale(1.02);
+}
+.queue__row.is-dragging .queue__handle {
+  color: var(--text);
+  cursor: grabbing;
+}
+.queue__hint {
+  margin: -2px 0 6px;
+  color: var(--faint);
+  font-size: var(--text-caption);
 }
 
 /* --------------------------------------------------------------- boutons */
@@ -2681,4 +2750,13 @@ h3 {
 }
 [data-scheme='light'] .brand--on-dark {
   display: none;
+}
+
+/* Tuiles de genre : couleurs pastel en thème clair, comme les cartes Radio */
+[data-scheme='light'] .genre {
+  background: linear-gradient(135deg, hsl(var(--hue) 78% 82%), hsl(calc(var(--hue) + 40) 66% 70%));
+  color: var(--text);
+}
+[data-scheme='light'] .genre__cover {
+  box-shadow: 0 4px 12px rgba(20, 26, 36, 0.22);
 }

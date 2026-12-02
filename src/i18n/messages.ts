@@ -173,8 +173,11 @@ export const MESSAGES = {
   'player.queue': ["File d'attente", 'Queue'],
   'player.nowPlaying': ['En cours de lecture', 'Now playing'],
   'player.upNext': ['À suivre', 'Up next'],
-  'player.moveUp': ['Monter', 'Move up'],
-  'player.moveDown': ['Descendre', 'Move down'],
+  'player.reorder': ['Déplacer {title}', 'Move {title}'],
+  'player.queueHint': [
+    'Maintiens ≡ pour déplacer · glisse vers la gauche pour retirer',
+    'Hold ≡ to move · swipe left to remove',
+  ],
   'player.remove': ['Retirer', 'Remove'],
   'player.queueEmpty': ["Rien d'autre dans la file.", 'Nothing else in the queue.'],
   'source.search': ['Recherche', 'Search'],

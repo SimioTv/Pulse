@@ -12,6 +12,18 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.7.1',
+    date: '2026-12-02',
+    fr: [
+      'File d’attente repensée : maintiens ≡ pour déplacer un titre, glisse-le vers la gauche pour le retirer.',
+      'Thème Clair : tuiles de genre plus lumineuses dans Rechercher.',
+    ],
+    en: [
+      'Redesigned queue: hold ≡ to move a song, swipe it left to remove it.',
+      'Light theme: brighter genre tiles in Search.',
+    ],
+  },
+  {
     version: '0.7.0',
     date: '2026-12-02',
     fr: [

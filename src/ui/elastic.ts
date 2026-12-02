@@ -110,6 +110,8 @@ export function attachElastic(el: HTMLElement, opts: { refresh?: boolean } = {})
 
   const onStart = (e: TouchEvent) => {
     if (refreshing) return;
+    // Poignée de déplacement (file d'attente) : c'est elle qui gère le geste.
+    if ((e.target as Element | null)?.closest?.('[data-no-elastic]')) return;
     anim?.cancel();
     el.style.transition = '';
     touching = true;
@@ -282,6 +284,7 @@ export function attachElasticX(el: HTMLElement) {
   };
 
   const onStart = (e: TouchEvent) => {
+    if ((e.target as Element | null)?.closest?.('[data-no-elastic]')) return;
     touching = true;
     decided = false;
     horizontal = false;
