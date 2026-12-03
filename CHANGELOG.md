@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.7.2] — 2026-12-03
+
+### Ajouté
+
+- File d'attente : section « Déjà écoutés » au-dessus du titre en cours, en grisé, avec leur nombre. Un toucher relance le titre à cet endroit de la file. À l'ouverture, la liste se place sur le titre en cours en laissant voir le dernier titre écouté juste au-dessus, pour remonter d'un geste.
+
 ## [0.7.1] — 2026-12-02
 
 ### Modifié

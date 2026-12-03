@@ -12,6 +12,14 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.7.2',
+    date: '2026-12-03',
+    fr: [
+      'File d’attente : les titres déjà écoutés s’affichent en grisé au-dessus du titre en cours. Touche-en un pour le réécouter.',
+    ],
+    en: ['Queue: songs you already played now appear greyed out above the current one. Tap one to play it again.'],
+  },
+  {
     version: '0.7.1',
     date: '2026-12-02',
     fr: [

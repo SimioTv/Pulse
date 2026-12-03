@@ -173,6 +173,7 @@ export const MESSAGES = {
   'player.queue': ["File d'attente", 'Queue'],
   'player.nowPlaying': ['En cours de lecture', 'Now playing'],
   'player.upNext': ['À suivre', 'Up next'],
+  'player.history': ['Déjà écoutés', 'Played'],
   'player.reorder': ['Déplacer {title}', 'Move {title}'],
   'player.queueHint': [
     'Maintiens ≡ pour déplacer · glisse vers la gauche pour retirer',

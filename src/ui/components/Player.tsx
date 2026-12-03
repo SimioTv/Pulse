@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useElastic } from '../elastic';
 import { pushOverlay } from '../overlays';
 import { navigate } from '../router';
@@ -383,6 +383,21 @@ function QueueSheet({ onClose }: { onClose: () => void }) {
   useElastic(listRef);
   const cur = p.current;
   const upcoming = p.queue.slice(p.index + 1);
+  const played = p.queue.slice(0, Math.max(0, p.index));
+  const nowRef = useRef<HTMLHeadingElement>(null);
+
+  // À l'ouverture : le titre en cours en haut, le dernier titre écouté visible juste au-dessus
+  // (on remonte d'un geste dans les titres déjà écoutés).
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const now = nowRef.current;
+    if (!list || !now || played.length === 0) return;
+    const rows = list.querySelectorAll<HTMLElement>('.queue__played');
+    const peek = rows.length ? rows[rows.length - 1].offsetHeight : 64;
+    const top = now.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+    list.scrollTop = Math.max(0, top - peek - 8);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="queue" role="dialog" aria-label={t('player.queue')}>
@@ -395,9 +410,23 @@ function QueueSheet({ onClose }: { onClose: () => void }) {
       </header>
       <div className="elastic-clip elastic-clip--fill">
         <div className="queue__list" ref={listRef}>
+          {played.length > 0 && (
+            <>
+              <h3 className="queue__label queue__label--muted">
+                {t('player.history')} · {played.length}
+              </h3>
+              {played.map((tr, i) => (
+                <div key={`${tr.id}-${i}`} className="queue__played">
+                  <TrackRow track={tr} onPlay={() => void p.skipTo(i)} />
+                </div>
+              ))}
+            </>
+          )}
           {cur && (
             <>
-              <h3 className="queue__label">{t('player.nowPlaying')}</h3>
+              <h3 className="queue__label" ref={nowRef}>
+                {t('player.nowPlaying')}
+              </h3>
               <TrackRow track={cur} onPlay={() => void p.toggle()} />
             </>
           )}

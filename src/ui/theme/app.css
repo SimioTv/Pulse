@@ -519,6 +519,22 @@ h3 {
   color: var(--text);
   cursor: grabbing;
 }
+/* Titres déjà écoutés : grisés au-dessus du titre en cours, toujours relançables */
+.queue__label--muted {
+  color: var(--muted);
+}
+.queue__played .track {
+  opacity: 0.45;
+  transition: opacity var(--dur-fast);
+}
+.queue__played .track:active,
+.queue__played .track:focus-visible {
+  opacity: 1;
+}
+.queue__played .track__more,
+.queue__played .track__time {
+  display: none;
+}
 .queue__hint {
   margin: -2px 0 6px;
   color: var(--faint);
