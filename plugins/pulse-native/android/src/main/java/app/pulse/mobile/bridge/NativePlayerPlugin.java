@@ -315,11 +315,13 @@ public class NativePlayerPlugin extends Plugin {
     @PluginMethod
     public void skipTo(PluginCall call) {
         final int index = call.getInt("index", 0);
+        // play = false : on change de titre sans lancer la lecture (la pause est conservée).
+        final boolean play = Boolean.TRUE.equals(call.getBoolean("play", true));
         withController(call, c -> {
             if (index >= 0 && index < c.getMediaItemCount()) {
                 c.seekToDefaultPosition(index);
                 if (c.getPlaybackState() == Player.STATE_IDLE) c.prepare();
-                c.play();
+                if (play) c.play();
             }
         });
     }

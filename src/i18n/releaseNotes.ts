@@ -16,8 +16,12 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     date: '2026-12-03',
     fr: [
       'File d’attente : les titres déjà écoutés s’affichent en grisé au-dessus du titre en cours. Touche-en un pour le réécouter.',
+      'Changer de titre dans la file garde la lecture ou la pause en cours.',
     ],
-    en: ['Queue: songs you already played now appear greyed out above the current one. Tap one to play it again.'],
+    en: [
+      'Queue: songs you already played now appear greyed out above the current one. Tap one to play it again.',
+      'Jumping to a song in the queue keeps playback playing or paused, as it was.',
+    ],
   },
   {
     version: '0.7.1',

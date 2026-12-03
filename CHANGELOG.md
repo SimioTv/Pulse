@@ -8,6 +8,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 
 - File d'attente : section « Déjà écoutés » au-dessus du titre en cours, en grisé, avec leur nombre. Un toucher relance le titre à cet endroit de la file. À l'ouverture, la liste se place sur le titre en cours en laissant voir le dernier titre écouté juste au-dessus, pour remonter d'un geste.
 
+### Modifié
+
+- Toucher un titre de la file (déjà écouté ou à suivre) garde l'état de lecture : en pause, le titre est seulement chargé ; en lecture, il démarre (`skipTo` natif : option `play`).
+
 ## [0.7.1] — 2026-12-02
 
 ### Modifié

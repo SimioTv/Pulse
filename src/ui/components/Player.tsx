@@ -417,7 +417,7 @@ function QueueSheet({ onClose }: { onClose: () => void }) {
               </h3>
               {played.map((tr, i) => (
                 <div key={`${tr.id}-${i}`} className="queue__played">
-                  <TrackRow track={tr} onPlay={() => void p.skipTo(i)} />
+                  <TrackRow track={tr} onPlay={() => void p.skipTo(i, { keepState: true })} />
                 </div>
               ))}
             </>
@@ -443,7 +443,7 @@ function QueueSheet({ onClose }: { onClose: () => void }) {
                 tracks={upcoming}
                 firstIndex={p.index + 1}
                 listRef={listRef}
-                onPlay={(qi) => void p.skipTo(qi)}
+                onPlay={(qi) => void p.skipTo(qi, { keepState: true })}
                 onMove={(from, to) => void p.move(from, to)}
                 onRemove={(qi) => void p.removeAt(qi)}
               />

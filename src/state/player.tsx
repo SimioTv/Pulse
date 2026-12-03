@@ -157,7 +157,8 @@ interface PlayerApi extends PlayerState {
   next(): Promise<void>;
   previous(): Promise<void>;
   seek(ms: number): Promise<void>;
-  skipTo(index: number): Promise<void>;
+  /** `keepState` : garde la lecture ou la pause en cours au lieu de lancer la lecture. */
+  skipTo(index: number, opts?: { keepState?: boolean }): Promise<void>;
   playNext(tracks: Track[]): Promise<void>;
   addToQueue(tracks: Track[]): Promise<void>;
   removeAt(index: number): Promise<void>;
@@ -460,7 +461,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }),
     [guard],
   );
-  const skipTo = useCallback((index: number) => guard(() => NativePlayer.skipTo({ index })), [guard]);
+  const skipTo = useCallback(
+    (index: number, opts?: { keepState?: boolean }) =>
+      guard(() => NativePlayer.skipTo({ index, play: opts?.keepState ? stateRef.current.isPlaying : true })),
+    [guard],
+  );
 
   const playNext = useCallback(
     (tracks: Track[]) =>

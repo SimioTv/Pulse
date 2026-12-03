@@ -59,7 +59,8 @@ export interface NativePlayerPlugin {
   next(): Promise<void>;
   previous(): Promise<void>;
   seekTo(opts: { positionMs: number }): Promise<void>;
-  skipTo(opts: { index: number }): Promise<void>;
+  /** `play: false` change de titre sans lancer la lecture (défaut : lecture). */
+  skipTo(opts: { index: number; play?: boolean }): Promise<void>;
   setRepeatMode(opts: { mode: RepeatMode }): Promise<void>;
   stop(): Promise<void>;
   getState(): Promise<NativeFullState>;
@@ -228,8 +229,8 @@ class NativePlayerWeb implements NativePlayerPlugin {
   async seekTo({ positionMs }: { positionMs: number }) {
     this.audio.currentTime = positionMs / 1000;
   }
-  async skipTo({ index }: { index: number }) {
-    this.load(index, true);
+  async skipTo({ index, play = true }: { index: number; play?: boolean }) {
+    this.load(index, play);
   }
   async setRepeatMode({ mode }: { mode: RepeatMode }) {
     this.repeat = mode;
