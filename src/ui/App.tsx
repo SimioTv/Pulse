@@ -21,10 +21,6 @@ import { SearchPage } from './pages/Search';
 import { SettingsPage } from './pages/Settings';
 import { AppearancePage } from './pages/Appearance';
 import { LicensesPage } from './pages/Licenses';
-import { RequestsPage } from './pages/Requests';
-import { RequestNotices } from './components/Requests';
-import { refreshPortal } from '../state/portal';
-import { useClient } from '../state/auth';
 import { isRootHash, parse, useHash, type Route } from './router';
 import { AuthProvider, useAuth } from '../state/auth';
 import { initDownloads } from '../state/downloads';
@@ -53,8 +49,6 @@ function Page({ route }: { route: Route }) {
       return <LicensesPage />;
     case 'liked':
       return <LikedPage />;
-    case 'requests':
-      return <RequestsPage />;
     case 'browseArtists':
       return <BrowseArtistsPage />;
     case 'genre':
@@ -84,20 +78,9 @@ function Shell() {
   const contentRef = useRef<HTMLDivElement>(null);
   const prevHash = useRef(hash);
 
-  const client = useClient();
-
   useEffect(() => {
     void initDownloads();
   }, []);
-
-  // Demandes (Portal) : ce que le serveur propose est relu au retour au premier plan.
-  useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return;
-    const sub = CapApp.addListener('resume', () => void refreshPortal(client));
-    return () => {
-      void sub.then((s) => s.remove());
-    };
-  }, [client]);
 
   useElastic(contentRef, { refresh: true });
 
@@ -135,7 +118,6 @@ function Shell() {
       </div>
       <FullPlayer open={fullOpen} onClose={closeFull} />
       <TrackMenuHost />
-      <RequestNotices />
       <SheetHost />
       <Toast />
       <WhatsNewOnUpdate />

@@ -24,7 +24,6 @@ import { navigate } from '../router';
 import { formatTime } from '../../core/format';
 import { LANGS, t, type LangSetting } from '../../i18n';
 import { openWhatsNew } from '../components/WhatsNew';
-import { usePortal } from '../../state/portal';
 
 const QUALITY_OPTIONS = (Object.keys(QUALITY_LABELS) as Quality[]).map((q) => ({
   value: q,
@@ -119,7 +118,6 @@ function languageLabel(v: LangSetting) {
 }
 
 export function SettingsPage() {
-  const portal = usePortal();
   const client = useClient();
   const { logout } = useAuth();
   const settings = useSettings();
@@ -376,12 +374,6 @@ export function SettingsPage() {
           }}
         />
       </Group>
-
-      {portal.music && (
-        <Group title={t('settings.requests')}>
-          <Row title={t('requests.mine')} hint={t('requests.mineHint')} onClick={() => navigate('/requests')} />
-        </Group>
-      )}
 
       <Group title={t('settings.account')}>
         <Row title={t('settings.server')} value={info.data ? `Jellyfin ${info.data.Version}` : '…'} />

@@ -495,41 +495,6 @@ export const MESSAGES = {
     'Quick Connect est indisponible sur ce serveur.',
     'Quick Connect is not available on this server.',
   ],
-
-  // ---- Demandes (plugin Portal du serveur)
-  'requests.notHere': ['Pas dans ta bibliothèque ?', 'Not in your library?'],
-  'requests.searchCatalog': ['Chercher « {term} » pour le demander', 'Find “{term}” to request it'],
-  'requests.nothing': ['Rien trouvé pour « {term} » dans le catalogue.', 'Nothing found for “{term}” in the catalog.'],
-  'requests.ask': ['Demander', 'Request'],
-  'requests.sent': ['Demande envoyée : {title}', 'Request sent: {title}'],
-  'requests.stateRequested': ['Demandé', 'Requested'],
-  'requests.stateAvailable': ['Disponible', 'Available'],
-  'requests.left': [
-    { one: 'Encore {n} demande possible sur la période', other: 'Encore {n} demandes possibles sur la période' },
-    { one: '{n} request left this period', other: '{n} requests left this period' },
-  ],
-  'requests.quotaUsed': [
-    '{used} demande(s) sur {quota} pour la période en cours',
-    '{used} of {quota} requests used this period',
-  ],
-  'requests.mine': ['Mes demandes', 'My requests'],
-  'requests.mineHint': ['Suivre les albums demandés au serveur', 'Track the albums you requested'],
-  'requests.none': ['Aucune demande pour l’instant.', 'No requests yet.'],
-  'requests.cancel': ['Annuler', 'Cancel'],
-  'requests.cancelled': ['Demande annulée', 'Request cancelled'],
-  'requests.statusPending': ['En attente de validation', 'Waiting for approval'],
-  'requests.statusApproved': ['Validée', 'Approved'],
-  'requests.statusProcessing': ['En cours d’ajout', 'Being added'],
-  'requests.statusAvailable': ['Ajoutée', 'Added'],
-  'requests.statusDeclined': ['Refusée', 'Declined'],
-  'requests.statusFailed': ['En attente', 'On hold'],
-  'requests.statusCancelled': ['Annulée', 'Cancelled'],
-  'requests.noticeTitle': ['Du nouveau sur tes demandes', 'News about your requests'],
-  'requests.noticeAdded': ['ajouté à la bibliothèque', 'added to the library'],
-  'requests.noticeDeclined': ['Demande refusée', 'Request declined'],
-  'requests.noticeFailed': ['Ajout retardé', 'Delayed'],
-  'requests.ok': ['Super', 'Great'],
-  'settings.requests': ['Demandes', 'Requests'],
 } satisfies Record<string, Entry>;
 
 export type MessageKey = keyof typeof MESSAGES;

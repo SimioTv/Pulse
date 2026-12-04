@@ -12,20 +12,6 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    version: '0.8.0',
-    date: '2026-12-04',
-    fr: [
-      'Demandes : un album manque ? Dans Rechercher, « Pas dans ta bibliothèque ? » te permet de le demander au serveur (si ton serveur le propose).',
-      'Mes demandes (Réglages) : suis où en sont tes demandes, annule celles en attente.',
-      'À l’ouverture, une fenêtre te prévient quand un album demandé est arrivé, ou si une demande a été refusée.',
-    ],
-    en: [
-      'Requests: missing an album? In Search, “Not in your library?” lets you request it from the server (if your server offers it).',
-      'My requests (Settings): follow your requests and cancel pending ones.',
-      'When you open the app, a window tells you when a requested album has arrived, or if a request was declined.',
-    ],
-  },
-  {
     version: '0.7.2',
     date: '2026-12-03',
     fr: [
