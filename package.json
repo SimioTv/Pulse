@@ -1,7 +1,7 @@
 {
   "name": "pulse",
   "private": true,
-  "version": "0.7.4",
+  "version": "0.8.0",
   "description": "Pulse — lecteur de musique pour Jellyfin",
   "license": "UNLICENSED",
   "type": "module",
