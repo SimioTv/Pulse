@@ -178,6 +178,8 @@ export const IT: Translation = {
   'settings.normalizeHint': "Stesso volume da un brano all'altro (guadagno calcolato da Jellyfin 10.9+)",
   'settings.resume': "Riprendi l'ultima sessione",
   'settings.resumeHint': "All'avvio, ritrova la tua coda e la tua posizione, in pausa",
+  'settings.autoplay': 'Riproduzione automatica',
+  'settings.autoplayHint': 'Alla fine della coda, Pulse continua con brani simili',
   'settings.sleepFinish': 'Lascia finire il brano',
   'settings.sleepFinishHint': 'Allo scadere del tempo, la musica si ferma alla fine del brano in corso',
   'settings.sleepHint': 'Mette in pausa la musica dopo un certo tempo',

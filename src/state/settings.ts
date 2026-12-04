@@ -18,6 +18,8 @@ export interface Settings {
   downloadExtras: boolean;
   /** Minuterie : une fois le délai écoulé, laisser finir le titre en cours. */
   sleepFinishTrack: boolean;
+  /** Lecture continue : à la fin de la file, enchaîner sur des titres similaires (mix instantané Jellyfin). */
+  autoplay: boolean;
   /** Place maximale des téléchargements, en Go (0 = illimité). */
   downloadQuotaGb: number;
   normalize: boolean;
@@ -47,6 +49,7 @@ const DEFAULTS: Settings = {
   downloadWifiOnly: true,
   downloadExtras: true,
   sleepFinishTrack: true,
+  autoplay: true,
   downloadQuotaGb: 0,
   normalize: true,
   resumeOnStart: true,

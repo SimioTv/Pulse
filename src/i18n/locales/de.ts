@@ -181,6 +181,8 @@ export const DE: Translation = {
   'settings.normalizeHint': 'Gleiche Lautstärke von Titel zu Titel (von Jellyfin 10.9+ berechnet)',
   'settings.resume': 'Letzte Sitzung fortsetzen',
   'settings.resumeHint': 'Stellt beim Start deine Warteschlange und Position wieder her, pausiert',
+  'settings.autoplay': 'Automatische Wiedergabe',
+  'settings.autoplayHint': 'Am Ende der Warteschlange spielt Pulse ähnliche Titel weiter',
   'settings.sleepFinish': 'Titel zu Ende spielen',
   'settings.sleepFinishHint': 'Wenn die Zeit abgelaufen ist, stoppt die Musik am Ende des aktuellen Titels',
   'settings.sleepHint': 'Pausiert die Musik nach einer bestimmten Zeit',

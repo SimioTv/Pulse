@@ -14,6 +14,11 @@ final class Lang {
 
     private Lang() {}
 
+    /** Code de langue connu de Pulse (fr, en, es, de, pt, it). */
+    static boolean isSupported(String lang) {
+        return lang != null && SUPPORTED.contains(lang);
+    }
+
     static Context localized(Context base) {
         String lang = NativeSession.language(base);
         if (!SUPPORTED.contains(lang)) return base;

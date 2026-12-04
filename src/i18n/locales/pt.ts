@@ -181,6 +181,8 @@ export const PT: Translation = {
   'settings.normalizeHint': 'Mesmo volume de uma faixa para a outra (ganho calculado pelo Jellyfin 10.9+)',
   'settings.resume': 'Retomar a última sessão',
   'settings.resumeHint': 'Ao abrir, recupera a tua fila e a tua posição, em pausa',
+  'settings.autoplay': 'Reprodução automática',
+  'settings.autoplayHint': 'No fim da fila, o Pulse continua com faixas semelhantes',
   'settings.sleepFinish': 'Deixar terminar a faixa',
   'settings.sleepFinishHint': 'Quando o tempo acaba, a música para no fim da faixa atual',
   'settings.sleepHint': 'Coloca a música em pausa após um tempo definido',

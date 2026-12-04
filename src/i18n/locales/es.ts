@@ -184,6 +184,8 @@ export const ES: Translation = {
   'settings.normalizeHint': 'Mismo volumen de una canción a otra (ganancia calculada por Jellyfin 10.9+)',
   'settings.resume': 'Reanudar la última sesión',
   'settings.resumeHint': 'Al abrir, recupera tu cola y tu posición, en pausa',
+  'settings.autoplay': 'Reproducción automática',
+  'settings.autoplayHint': 'Al terminar la cola, Pulse sigue con canciones similares',
   'settings.sleepFinish': 'Dejar terminar la canción',
   'settings.sleepFinishHint': 'Cuando se acaba el tiempo, la música se detiene al final de la canción actual',
   'settings.sleepHint': 'Pausa la música después de un tiempo',

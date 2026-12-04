@@ -265,6 +265,11 @@ export const MESSAGES = {
     'Au lancement, retrouve ta file et ta position, en pause',
     'On launch, restores your queue and position, paused',
   ],
+  'settings.autoplay': ['Lecture continue', 'Autoplay'],
+  'settings.autoplayHint': [
+    'À la fin de la file, Pulse enchaîne sur des titres similaires',
+    'When the queue ends, Pulse keeps playing similar tracks',
+  ],
   'settings.sleepFinish': ['Laisser finir le titre', 'Let the track finish'],
   'settings.sleepFinishHint': [
     'Quand le délai est écoulé, la musique s’arrête à la fin du morceau en cours',

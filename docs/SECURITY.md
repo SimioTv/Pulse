@@ -135,6 +135,14 @@ Périmètre : coffre chiffré (`vault.ts`), pochettes et paroles hors ligne, ind
 
 Vérifié sans problème : coffre indisponible → rien de personnel n'est écrit ni effacé (données gardées en mémoire) ; donnée chiffrée modifiée ou illisible → rejetée par GCM puis effacée ; IV aléatoire à chaque écriture ; clés importées non exportables ; déconnexion → file effacée et écrite avant le rechargement ; adresse neutre refusée pour tout hôte autre que le serveur configuré, et jamais traduite sans session ; requêtes d'API toujours en `cache: 'no-store'` (aucune réponse gardée par la WebView).
 
+## Audit de la 0.8.0 — étapes 2 et 3 : langues, lecture continue
+
+| #   | Constat                                                                               | Gravité     | Correction                                                              |
+| --- | ------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------- |
+| 1   | Langue envoyée au côté natif enregistrée sans contrôle (vérifiée seulement à l'usage) | Très faible | Contrôlée aussi à l'enregistrement (`Lang.isSupported`), sinon « auto » |
+
+Vérifié sans problème : traductions = texte fixe, rendu comme du texte (jamais du HTML) ; langue enregistrée validée au démarrage (`isLang`, `sanitizeSettings`) ; ressources natives sans format ni balise. Lecture continue : une seule requête par fin de file, vers le serveur configuré uniquement (client verrouillé, HTTPS) ; titres ajoutés lus avec les mêmes règles que les autres (qualité selon le réseau, téléchargés lus depuis le cache) ; aucune donnée nouvelle stockée (la file reste dans le coffre chiffré).
+
 ## Risques acceptés
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.

@@ -7,6 +7,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 ### Ajouté
 
 - **Quatre nouvelles langues** : espagnol (Espagne), allemand, portugais (Portugal) et italien, en plus du français et de l'anglais. Tutoiement comme en français, termes courants des applications de musique. Un fichier complet par langue (`src/i18n/locales/`) : un texte manquant est une erreur de typage ; les tests vérifient les variables `{…}` et les pluriels. Langue du téléphone détectée automatiquement ; textes natifs (widgets, notifications de téléchargement, Android Auto) traduits aussi. Notes de version : anglais à défaut de traduction.
+- **Lecture continue** (Réglages › Lecture, activée par défaut) : quand le dernier titre de la file démarre, jusqu'à 20 titres similaires sont ajoutés derrière (mix instantané Jellyfin à partir de ce titre), sans doublon avec la file. Seulement en ligne et sans répétition ; rien n'est ajouté si la file a changé entre-temps.
 
 ### Sécurité
 
@@ -17,6 +18,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - **Adresses neutres dans l'index natif des téléchargements** : `pulse-dl:/Audio/…`, sans hôte, identifiant d'utilisateur ni d'appareil ; l'adresse réelle est reconstruite au téléchargement (et pour Android Auto) avec la session en cours.
 - **Titres orphelins récupérés** : si le coffre est perdu, les fichiers encore sur le téléphone sont rendus au compte connecté au démarrage (« N titres téléchargés retrouvés ») ; ceux que le serveur ne connaît plus sont supprimés.
 - Fichiers audio laissés non chiffrés (risque accepté, voir `docs/SECURITY.md`).
+- Langue transmise au côté natif vérifiée avant d'être enregistrée (sinon « auto »).
 - Réglages purs (thème, qualité, langue…) volontairement non chiffrés : ils ne disent rien de l'utilisateur et sont lus instantanément.
 
 ## [0.7.4] — 2026-12-04

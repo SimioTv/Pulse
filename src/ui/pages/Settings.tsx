@@ -78,7 +78,13 @@ function Toggle({
   hint?: ReactNode;
   setting: keyof Pick<
     Settings,
-    'normalize' | 'resumeOnStart' | 'downloadWifiOnly' | 'downloadExtras' | 'dynamicColors' | 'sleepFinishTrack'
+    | 'normalize'
+    | 'resumeOnStart'
+    | 'downloadWifiOnly'
+    | 'downloadExtras'
+    | 'dynamicColors'
+    | 'sleepFinishTrack'
+    | 'autoplay'
   >;
 }) {
   const settings = useSettings();
@@ -154,6 +160,7 @@ export function SettingsPage() {
       <Group title={t('settings.playback')} note={t('settings.playbackNote')}>
         <Toggle title={t('settings.normalize')} hint={t('settings.normalizeHint')} setting="normalize" />
         <Toggle title={t('settings.resume')} hint={t('settings.resumeHint')} setting="resumeOnStart" />
+        <Toggle title={t('settings.autoplay')} hint={t('settings.autoplayHint')} setting="autoplay" />
         <Row
           title={t('sleep.title')}
           hint={t('settings.sleepHint')}

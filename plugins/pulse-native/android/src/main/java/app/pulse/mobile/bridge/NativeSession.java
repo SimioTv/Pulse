@@ -71,7 +71,8 @@ final class NativeSession {
 
     /** Langue effective de l'interface (fr, en, es, de, pt ou it), pour les textes du widget et d'Android Auto. */
     static void setLanguage(Context ctx, String language) {
-        prefs(ctx).edit().putString(KEY_LANGUAGE, language).apply();
+        // Seule une langue connue est enregistrée ; sinon, les textes natifs suivent le téléphone.
+        prefs(ctx).edit().putString(KEY_LANGUAGE, Lang.isSupported(language) ? language : "auto").apply();
     }
 
     static String language(Context ctx) {

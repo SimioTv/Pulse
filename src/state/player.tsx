@@ -492,6 +492,35 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [guard, native, playTracks],
   );
 
+  // Lecture continue : dès que le dernier titre de la file démarre, on ajoute derrière des titres
+  // similaires (mix instantané Jellyfin à partir de ce titre), sans doublon. Désactivable dans les réglages.
+  const extendedFor = useRef<string | null>(null);
+  useEffect(() => {
+    const cur = state.queue[state.index];
+    if (!cur || state.index !== state.queue.length - 1 || state.repeat !== 'off') return;
+    if (!getSettings().autoplay || !isOnline() || extendedFor.current === cur.id) return;
+    extendedFor.current = cur.id;
+    void (async () => {
+      try {
+        const known = new Set(stateRef.current.queue.map((tr) => tr.id));
+        const more = (await client.instantMix(cur.id, 40)).filter((tr) => !known.has(tr.id)).slice(0, 20);
+        // La file a pu changer pendant la requête : on n'ajoute que si ce titre est toujours le dernier.
+        const now = stateRef.current;
+        if (!more.length || now.queue[now.queue.length - 1]?.id !== cur.id) return;
+        await guard(async () => {
+          setState((p) => ({
+            ...p,
+            queue: [...p.queue, ...more],
+            original: p.original ? [...p.original, ...more] : null,
+          }));
+          await NativePlayer.addItems({ items: native(more) });
+        });
+      } catch {
+        extendedFor.current = null; // réseau : nouvel essai au prochain changement d'état
+      }
+    })();
+  }, [state.index, state.queue, state.repeat, client, guard, native]);
+
   const removeAt = useCallback(
     (index: number) =>
       guard(async () => {
