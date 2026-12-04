@@ -265,6 +265,11 @@ export const MESSAGES = {
     'Au lancement, retrouve ta file et ta position, en pause',
     'On launch, restores your queue and position, paused',
   ],
+  'settings.sleepFinish': ['Laisser finir le titre', 'Let the track finish'],
+  'settings.sleepFinishHint': [
+    'Quand le délai est écoulé, la musique s’arrête à la fin du morceau en cours',
+    'When the time is up, music stops at the end of the current track',
+  ],
   'settings.sleepHint': ['Met la musique en pause après un délai', 'Pauses the music after a delay'],
   'settings.equalizer': ['Égaliseur', 'Equalizer'],
   'settings.equalizerHint': [

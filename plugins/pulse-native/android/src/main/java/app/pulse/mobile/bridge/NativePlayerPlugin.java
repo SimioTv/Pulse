@@ -365,14 +365,15 @@ public class NativePlayerPlugin extends Plugin {
         });
     }
 
-    /** minutes > 0 : arrêt après ce délai ; endOfTrack : à la fin du titre ; sinon annule. */
+    /** minutes > 0 : arrêt après ce délai (finishTrack : en laissant finir le titre) ; endOfTrack : à la fin du titre ; sinon annule. */
     @PluginMethod
     public void setSleepTimer(PluginCall call) {
         final double minutes = call.getDouble("minutes", 0.0);
         final boolean endOfTrack = call.getBoolean("endOfTrack", false);
+        final boolean finishTrack = call.getBoolean("finishTrack", false);
         main.post(() -> {
             if (endOfTrack) SleepTimer.startEndOfTrack();
-            else if (minutes > 0) SleepTimer.start((long) (minutes * 60_000));
+            else if (minutes > 0) SleepTimer.start((long) (minutes * 60_000), finishTrack);
             else SleepTimer.cancel();
             emitState();
             call.resolve();

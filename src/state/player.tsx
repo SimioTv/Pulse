@@ -95,7 +95,7 @@ export function useSleep() {
   );
 }
 export async function setSleepTimer(opts: { minutes?: number; endOfTrack?: boolean }) {
-  await NativePlayer.setSleepTimer(opts);
+  await NativePlayer.setSleepTimer({ ...opts, finishTrack: getSettings().sleepFinishTrack });
   if (!opts.minutes && !opts.endOfTrack) setSleep({ remainingMs: 0, endOfTrack: false });
   else setSleep({ remainingMs: (opts.minutes ?? 0) * 60000, endOfTrack: !!opts.endOfTrack });
 }

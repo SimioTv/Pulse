@@ -15,6 +15,8 @@ export interface Settings {
   downloadWifiOnly: boolean;
   /** Garder aussi pochettes et paroles des titres téléchargés (quelques centaines de Ko par album). */
   downloadExtras: boolean;
+  /** Minuterie : une fois le délai écoulé, laisser finir le titre en cours. */
+  sleepFinishTrack: boolean;
   /** Place maximale des téléchargements, en Go (0 = illimité). */
   downloadQuotaGb: number;
   normalize: boolean;
@@ -43,6 +45,7 @@ const DEFAULTS: Settings = {
   downloadQuality: 'original',
   downloadWifiOnly: true,
   downloadExtras: true,
+  sleepFinishTrack: true,
   downloadQuotaGb: 0,
   normalize: true,
   resumeOnStart: true,

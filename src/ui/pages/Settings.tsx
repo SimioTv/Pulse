@@ -78,7 +78,7 @@ function Toggle({
   hint?: ReactNode;
   setting: keyof Pick<
     Settings,
-    'normalize' | 'resumeOnStart' | 'downloadWifiOnly' | 'downloadExtras' | 'dynamicColors'
+    'normalize' | 'resumeOnStart' | 'downloadWifiOnly' | 'downloadExtras' | 'dynamicColors' | 'sleepFinishTrack'
   >;
 }) {
   const settings = useSettings();
@@ -162,6 +162,7 @@ export function SettingsPage() {
           }
           onClick={openSleepTimer}
         />
+        <Toggle title={t('settings.sleepFinish')} hint={t('settings.sleepFinishHint')} setting="sleepFinishTrack" />
         <Row
           title={t('settings.equalizer')}
           hint={t('settings.equalizerHint')}

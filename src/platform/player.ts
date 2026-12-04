@@ -65,7 +65,7 @@ export interface NativePlayerPlugin {
   stop(): Promise<void>;
   getState(): Promise<NativeFullState>;
   setOptions(opts: { normalize?: boolean; streamQuality?: string; language?: 'fr' | 'en' }): Promise<void>;
-  setSleepTimer(opts: { minutes?: number; endOfTrack?: boolean }): Promise<void>;
+  setSleepTimer(opts: { minutes?: number; endOfTrack?: boolean; finishTrack?: boolean }): Promise<void>;
   openEqualizer(): Promise<void>;
   addListener(event: 'state', cb: (s: NativeState) => void): Promise<PluginListenerHandle>;
 }
@@ -243,7 +243,15 @@ class NativePlayerWeb implements NativePlayerPlugin {
   private sleepEnd = false;
   private sleepTimer: ReturnType<typeof setTimeout> | undefined;
   async setOptions() {}
-  async setSleepTimer({ minutes, endOfTrack }: { minutes?: number; endOfTrack?: boolean }) {
+  async setSleepTimer({
+    minutes,
+    endOfTrack,
+    finishTrack,
+  }: {
+    minutes?: number;
+    endOfTrack?: boolean;
+    finishTrack?: boolean;
+  }) {
     clearTimeout(this.sleepTimer);
     this.sleepEnds = 0;
     this.sleepEnd = !!endOfTrack;
@@ -251,6 +259,13 @@ class NativePlayerWeb implements NativePlayerPlugin {
       this.sleepEnds = Date.now() + minutes * 60000;
       this.sleepTimer = setTimeout(() => {
         this.sleepEnds = 0;
+        const left = this.audio.duration - this.audio.currentTime;
+        if (finishTrack && !this.audio.paused && left > 1 && left <= 600) {
+          // Délai écoulé : on laisse finir le titre en cours.
+          this.sleepEnd = true;
+          this.emit();
+          return;
+        }
         this.audio.pause();
       }, minutes * 60000);
     }
