@@ -301,6 +301,10 @@ export const MESSAGES = {
   'settings.statTracks': ['titres', 'tracks'],
   'settings.statAlbums': ['albums', 'albums'],
   'settings.statPlaylists': ['playlists', 'playlists'],
+  'downloads.recovered': [
+    { one: '{n} titre téléchargé retrouvé', other: '{n} titres téléchargés retrouvés' },
+    { one: '{n} downloaded track recovered', other: '{n} downloaded tracks recovered' },
+  ],
   'settings.extras': ['Pochettes et paroles', 'Artwork and lyrics'],
   'settings.extrasHint': [
     'Gardées avec les titres pour un affichage complet hors ligne (quelques centaines de Ko par album)',

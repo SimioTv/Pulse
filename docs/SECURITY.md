@@ -121,12 +121,27 @@ Périmètre : option « Laisser finir le titre » de la minuterie ; relecture de
 
 Vérifié sans problème : aucune connexion, permission ni donnée nouvelle ; le paramètre natif est un booléen lu avec valeur par défaut ; la profondeur de navigation lue dans l'historique est contrôlée (nombre positif, sinon 0) et aucune adresse n'en est déduite.
 
+## Audit de la 0.8.0 — étape 1 : chiffrement des données personnelles
+
+Périmètre : coffre chiffré (`vault.ts`), pochettes et paroles hors ligne, index natif des téléchargements, migration des données 0.7.x.
+
+| #   | Constat                                                                                                                   | Gravité | Correction                                                                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Adresse du serveur, file de lecture, bibliothèque hors ligne, pages ouvertes, épingles en clair dans le stockage de l'app | Moyenne | Coffre AES-256-GCM, clé de 64 octets dans le coffre natif (Keystore) ; noms de stockage dérivés par HMAC ; migration automatique |
+| 2   | Pochettes et paroles hors ligne en clair, rangées sous l'adresse du serveur                                               | Faible  | Contenu chiffré ; clés de rangement opaques (HMAC)                                                                               |
+| 3   | Détails des titres copiés dans l'index natif des téléchargements (base Media3 non chiffrée), sans utilité                 | Faible  | Plus envoyés ; les anciens téléchargements les gardent jusqu'à leur suppression                                                  |
+| 4   | Index natif : adresse complète (serveur, identifiant d'utilisateur, identifiant d'appareil) de chaque téléchargement      | Faible  | Adresse neutre `pulse-dl:/Audio/…` sans hôte ni identifiants, traduite au moment du téléchargement avec la session en cours      |
+| 5   | Coffre perdu (réinitialisation du Keystore) : fichiers téléchargés invisibles qui occupent de la place                    | Faible  | Au démarrage, titres orphelins rendus au compte connecté (informations reprises du serveur) ; inconnus du serveur supprimés      |
+
+Vérifié sans problème : coffre indisponible → rien de personnel n'est écrit ni effacé (données gardées en mémoire) ; donnée chiffrée modifiée ou illisible → rejetée par GCM puis effacée ; IV aléatoire à chaque écriture ; clés importées non exportables ; déconnexion → file effacée et écrite avant le rechargement ; adresse neutre refusée pour tout hôte autre que le serveur configuré, et jamais traduite sans session ; requêtes d'API toujours en `cache: 'no-store'` (aucune réponse gardée par la WebView).
+
 ## Risques acceptés
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.
 - **Contrôle de la lecture par d'autres apps** : comme tout lecteur Android, une app du téléphone peut envoyer lecture / pause / suivant à la session média. Elle ne peut pas injecter de contenu.
 - **Jeton à portée complète** : Jellyfin n'offre pas de jeton limité à la lecture. Le jeton est révocable depuis le tableau de bord Jellyfin (Appareils).
 - **Liste d'apps autorisées figée** : si Google change la clé de signature d'Android Auto, la navigation dans la bibliothèque s'arrêtera jusqu'à une mise à jour de Pulse (la lecture et les commandes continuent de fonctionner).
+- **Fichiers audio téléchargés non chiffrés** (décision 0.8.0) : rangés dans l'espace privé de l'app, jamais sauvegardés ni transférés ; ils ne révèlent rien de plus que la liste des téléchargements, elle chiffrée. Les chiffrer imposerait de tout retélécharger et coûterait de la batterie à chaque écoute.
 - **Pas d'épinglage de certificat** : il casserait le renouvellement automatique Let's Encrypt. La validation par les autorités système est conservée.
 
 ## Bonnes pratiques côté serveur (recommandées)

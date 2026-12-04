@@ -25,7 +25,6 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.nio.charset.StandardCharsets;
 
 /** Téléchargements hors ligne (Media3 DownloadManager), stockés dans l'espace privé de l'app. */
 @OptIn(markerClass = UnstableApi.class)
@@ -78,10 +77,9 @@ public class DownloadsPlugin extends Plugin {
                     if (!"https".equalsIgnoreCase(uri.getScheme())) {
                         throw new JSONException("URL non HTTPS");
                     }
-                    String data = o.optString("data", "");
-                    DownloadRequest request = new DownloadRequest.Builder(id, uri)
+                    // L'index ne garde qu'une adresse neutre (sans hôte ni identifiants), et aucun détail du titre.
+                    DownloadRequest request = new DownloadRequest.Builder(id, DownloadUtil.neutralize(uri))
                             .setCustomCacheKey(DownloadUtil.KEY_PREFIX + id)
-                            .setData(data.getBytes(StandardCharsets.UTF_8))
                             .build();
                     DownloadService.sendAddDownload(
                             getContext(), PulseDownloadService.class, request, /* foreground= */ false);

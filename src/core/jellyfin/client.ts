@@ -581,6 +581,13 @@ export class JellyfinClient {
   }
 
   /** Mix automatique Jellyfin à partir d'un titre (équivalent « radio »). */
+  /** Titres par identifiant (les identifiants inconnus du serveur sont simplement absents). */
+  async tracksByIds(ids: string[]): Promise<Track[]> {
+    if (!ids.length) return [];
+    const r = await this.items({ Ids: ids.join(','), IncludeItemTypes: 'Audio', Fields: TRACK_FIELDS });
+    return r.Items.map(mapTrack);
+  }
+
   async instantMix(itemId: string, limit = 50) {
     const r = await this.get<{ Items: Raw[] }>(p`/Items/${itemId}/InstantMix`, {
       userId: this.session.userId,

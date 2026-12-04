@@ -18,7 +18,7 @@ import { NativePlayer } from '../platform/player';
 import { SecureStore } from '../platform/secureStore';
 import { clearCache } from './cache';
 import { lockToServer } from '../platform/csp';
-import { accountKey, setDownloadsAccount } from './downloads';
+import { accountKey, recoverOrphans, setDownloadsAccount } from './downloads';
 
 const SESSION_KEY = 'session';
 const DEVICE_KEY = 'deviceId';
@@ -82,6 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setDownloadsAccount(accountKey(session.serverUrl, session.userId));
         setClient(c);
         setStatus('signedIn');
+        void recoverOrphans(c);
         // Vérification en arrière-plan : on ne bloque pas l'ouverture hors ligne.
         c.validate().catch(async (e) => {
           if (e instanceof ApiError && e.status === 401) {
@@ -127,6 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setDownloadsAccount(accountKey(session.serverUrl, session.userId));
       setClient(c);
       setStatus('signedIn');
+      void recoverOrphans(c);
     },
     [],
   );

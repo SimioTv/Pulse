@@ -5,7 +5,7 @@ import type { Album, Playlist, Track } from '../core/jellyfin/types';
 import { Downloads, type NativeDownload } from '../platform/downloads';
 import { getSettings, onSettingsChange, quotaLabel } from './settings';
 import { toast } from './toast';
-import { onVaultWriteError, vaultGet, vaultNames, vaultRemove, vaultSet } from '../platform/vault';
+import { onVaultWriteError, vaultGet, vaultNames, vaultReady, vaultRemove, vaultSet } from '../platform/vault';
 import { estimateTrackBytes, fitInQuota, GB } from '../core/quota';
 import { locale, t } from '../i18n';
 
@@ -179,6 +179,42 @@ export async function initDownloads() {
     }
   });
   await refresh();
+}
+
+/* ------------------------------------------------------------------ fichiers orphelins */
+
+/**
+ * Titres présents sur le téléphone mais dans aucune bibliothèque hors ligne : cela arrive si le coffre
+ * chiffré a été perdu (réinitialisation du Keystore). Ils sont rendus au compte connecté, en « titres »,
+ * avec leurs informations reprises du serveur ; ceux que le serveur ne connaît plus sont supprimés.
+ */
+let recovering = false;
+export async function recoverOrphans(client: JellyfinClient) {
+  if (recovering || !account || !vaultReady()) return;
+  recovering = true;
+  try {
+    if (!states.size) await refresh();
+    const known = usedByOtherAccounts();
+    for (const id of Object.keys(db.tracks)) known.add(id);
+    const orphans = [...states.keys()].filter((id) => !known.has(id));
+    if (!orphans.length) return;
+    const found: Track[] = [];
+    for (let i = 0; i < orphans.length; i += 100) found.push(...(await client.tracksByIds(orphans.slice(i, i + 100))));
+    for (const tr of found) {
+      db.tracks[tr.id] = tr;
+      if (!db.singles.includes(tr.id)) db.singles.push(tr.id);
+    }
+    save();
+    notify();
+    keepExtras(client, found);
+    const gone = orphans.filter((id) => !found.some((tr) => tr.id === id));
+    if (gone.length) await Downloads.remove({ ids: gone });
+    if (found.length) toast(t('downloads.recovered', { n: found.length }));
+  } catch {
+    /* hors ligne : nouvel essai au prochain lancement */
+  } finally {
+    recovering = false;
+  }
 }
 
 /* ------------------------------------------------------------------ lecture */

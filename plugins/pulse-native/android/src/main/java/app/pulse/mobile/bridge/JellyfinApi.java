@@ -227,7 +227,9 @@ final class JellyfinApi {
             // index illisible : on diffuse
         }
         if (download != null && download.state == Download.STATE_COMPLETED) {
-            o.put("url", download.request.uri.toString());
+            Uri real = DownloadUtil.resolve(download.request.uri);
+            if (real == null) throw new IOException("Aucune session Jellyfin");
+            o.put("url", real.toString());
             if (download.request.customCacheKey != null) o.put("cacheKey", download.request.customCacheKey);
             if (download.request.mimeType != null) o.put("mimeType", download.request.mimeType);
         } else {

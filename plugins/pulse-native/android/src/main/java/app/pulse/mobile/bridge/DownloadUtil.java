@@ -1,6 +1,7 @@
 package app.pulse.mobile.bridge;
 
 import android.content.Context;
+import android.net.Uri;
 
 import androidx.annotation.OptIn;
 import androidx.media3.common.util.UnstableApi;
@@ -20,6 +21,7 @@ import androidx.media3.exoplayer.offline.DownloadNotificationHelper;
 import androidx.media3.exoplayer.scheduler.Requirements;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.Executors;
@@ -52,12 +54,59 @@ public final class DownloadUtil {
                 .setConnectTimeoutMs(15_000)
                 .setReadTimeoutMs(30_000);
         return new ResolvingDataSource.Factory(http, dataSpec -> {
+            if (NEUTRAL_SCHEME.equals(dataSpec.uri.getScheme())) {
+                Uri real = resolve(dataSpec.uri);
+                if (real == null) throw new IOException("Aucune session Jellyfin");
+                dataSpec = dataSpec.withUri(real);
+            }
             String header = AuthConfig.authHeaderFor(dataSpec.uri);
             if (header == null) return dataSpec;
             Map<String, String> headers = new HashMap<>();
             headers.put("Authorization", header);
             return dataSpec.withAdditionalHeaders(headers);
         });
+    }
+
+    // ------------------------------------------------------------ adresses neutres
+    // L'index des téléchargements (base Media3, non chiffrée) ne garde qu'une adresse interne sans hôte
+    // ni identifiants : « pulse-dl:/Audio/<id>/stream?static=true… ». L'adresse réelle est reconstruite
+    // au moment du téléchargement avec la session en cours.
+    static final String NEUTRAL_SCHEME = "pulse-dl";
+    private static final String[] PRIVATE_PARAMS = {"UserId", "DeviceId"};
+
+    /** Adresse de notre serveur → adresse neutre. Refuse tout autre hôte ou un protocole non HTTPS. */
+    static Uri neutralize(Uri real) {
+        String server = AuthConfig.serverUrl();
+        if (server == null || AuthConfig.authHeaderFor(real) == null) {
+            throw new IllegalArgumentException("Adresse hors du serveur configuré");
+        }
+        Uri base = Uri.parse(server);
+        String basePath = base.getEncodedPath() == null ? "" : base.getEncodedPath();
+        while (basePath.endsWith("/")) basePath = basePath.substring(0, basePath.length() - 1);
+        String path = real.getEncodedPath() == null ? "" : real.getEncodedPath();
+        if (!path.startsWith(basePath + "/")) throw new IllegalArgumentException("Chemin inattendu");
+        Uri.Builder b = new Uri.Builder().scheme(NEUTRAL_SCHEME).encodedPath(path.substring(basePath.length()));
+        for (String name : real.getQueryParameterNames()) {
+            boolean isPrivate = false;
+            for (String p : PRIVATE_PARAMS) if (p.equalsIgnoreCase(name)) isPrivate = true;
+            if (isPrivate) continue;
+            for (String v : real.getQueryParameters(name)) b.appendQueryParameter(name, v);
+        }
+        return b.build();
+    }
+
+    /** Adresse neutre → adresse réelle sur le serveur de la session (null sans session). Autres adresses inchangées. */
+    static Uri resolve(Uri uri) {
+        if (uri == null || !NEUTRAL_SCHEME.equals(uri.getScheme())) return uri;
+        String server = AuthConfig.serverUrl();
+        if (server == null) return null;
+        Uri.Builder b = Uri.parse(server + uri.getEncodedPath()).buildUpon().clearQuery();
+        for (String name : uri.getQueryParameterNames()) {
+            for (String v : uri.getQueryParameters(name)) b.appendQueryParameter(name, v);
+        }
+        if (AuthConfig.userId() != null) b.appendQueryParameter("UserId", AuthConfig.userId());
+        if (AuthConfig.deviceId() != null) b.appendQueryParameter("DeviceId", AuthConfig.deviceId());
+        return b.build();
     }
 
     private static synchronized DatabaseProvider database(Context context) {

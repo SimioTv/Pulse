@@ -10,6 +10,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - **Pochettes et paroles hors ligne chiffrées** de la même façon, avec des clés de rangement opaques.
 - Migration automatique au premier lancement : les valeurs en clair des versions 0.7.x sont chiffrées puis effacées.
 - Les détails des titres (titre, artiste…) ne sont plus copiés dans l'index natif des téléchargements, qui n'est pas chiffré.
+- **Adresses neutres dans l'index natif des téléchargements** : `pulse-dl:/Audio/…`, sans hôte, identifiant d'utilisateur ni d'appareil ; l'adresse réelle est reconstruite au téléchargement (et pour Android Auto) avec la session en cours.
+- **Titres orphelins récupérés** : si le coffre est perdu, les fichiers encore sur le téléphone sont rendus au compte connecté au démarrage (« N titres téléchargés retrouvés ») ; ceux que le serveur ne connaît plus sont supprimés.
+- Fichiers audio laissés non chiffrés (risque accepté, voir `docs/SECURITY.md`).
 - Réglages purs (thème, qualité, langue…) volontairement non chiffrés : ils ne disent rien de l'utilisateur et sont lus instantanément.
 
 ## [0.7.4] — 2026-12-04
