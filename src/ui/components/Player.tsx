@@ -307,7 +307,8 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
 
         <div className="full__footer">
           <SleepButton />
-          <span className="full__quality">{cur.album}</span>
+          {/* L'album n'est rappelé ici que s'il n'est pas déjà affiché en haut (lecture d'une playlist, d'un mix…). */}
+          <span className="full__quality">{(p.source?.name ?? cur.album) === cur.album ? '' : cur.album}</span>
           <button
             className={`icon-btn lyrics-btn ${lyricsState.status === 'ready' ? 'has-lyrics' : ''} ${
               lyricsState.status === 'none' ? 'is-dim' : ''

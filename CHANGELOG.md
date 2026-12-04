@@ -9,6 +9,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - **Quatre nouvelles langues** : espagnol (Espagne), allemand, portugais (Portugal) et italien, en plus du français et de l'anglais. Tutoiement comme en français, termes courants des applications de musique. Un fichier complet par langue (`src/i18n/locales/`) : un texte manquant est une erreur de typage ; les tests vérifient les variables `{…}` et les pluriels. Langue du téléphone détectée automatiquement ; textes natifs (widgets, notifications de téléchargement, Android Auto) traduits aussi. Notes de version : anglais à défaut de traduction.
 - **Lecture continue** (Réglages › Lecture, activée par défaut) : quand le dernier titre de la file démarre, jusqu'à 20 titres similaires sont ajoutés derrière (mix instantané Jellyfin à partir de ce titre), sans doublon avec la file. Seulement en ligne et sans répétition ; rien n'est ajouté si la file a changé entre-temps.
 
+### Corrigé
+
+- Lecteur : le nom de l'album n'est plus répété en bas quand il est déjà affiché en haut (lecture d'un album) ; il reste affiché pour une playlist ou un mix.
+
 ### Sécurité
 
 - **Données personnelles chiffrées** (`src/platform/vault.ts`) : adresse du serveur, file de lecture, bibliothèque hors ligne de chaque compte, pages ouvertes et épingles. Clé aléatoire de 64 octets (AES-256-GCM + HMAC-SHA-256) rangée dans le coffre natif (Android Keystore). Noms de stockage dérivés par HMAC : ni l'hôte ni le compte n'apparaissent. Lecture synchrone depuis une copie en mémoire déchiffrée au démarrage ; écriture chiffrée juste après.
