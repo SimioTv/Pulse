@@ -1,24 +1,14 @@
-import { navigate, parse, useHash } from '../router';
+import { isTabRoot, navigate, parse, sectionOf, useHash, type Tab } from '../router';
 import { openCreateMenu } from './Actions';
 import { IconHome, IconLibrary, IconPlus, IconSearch } from './Icons';
 import { t } from '../../i18n';
-
-type Tab = 'home' | 'search' | 'library';
-
-/** Onglet propre à une page ; null pour les pages de détail (album, artiste, playlist…). */
-function rootTab(name: string): Tab | null {
-  if (name === 'home') return 'home';
-  if (name === 'search' || name === 'genre') return 'search';
-  if (['library', 'settings', 'appearance', 'licenses', 'liked', 'browseArtists'].includes(name)) return 'library';
-  return null;
-}
 
 // Une page de détail garde l'onglet d'où on l'a ouverte (un album ouvert depuis Bibliothèque reste sous Bibliothèque).
 let lastTab: Tab = 'home';
 
 export function BottomNav() {
   const route = parse(useHash());
-  const own = rootTab(route.name);
+  const own = sectionOf(route.name);
   if (own) lastTab = own;
   const tab = own ?? lastTab;
   const go = (path: string, name: string) => {
@@ -28,7 +18,8 @@ export function BottomNav() {
       if (name === 'search') document.querySelector<HTMLInputElement>('.search-input')?.focus();
       return;
     }
-    navigate(path);
+    // D'un onglet à l'autre, on remplace la page : Retour ne repasse pas par chaque onglet visité.
+    navigate(path, isTabRoot(route));
   };
   return (
     <nav className="bottom-nav">

@@ -119,7 +119,7 @@ Périmètre : option « Laisser finir le titre » de la minuterie ; relecture de
 | 1   | Réglages relus sans contrôle de type : une valeur abîmée pouvait perturber l'affichage      | Faible  | `sanitizeSettings` : type et valeurs permises vérifiés, sinon valeur par défaut ; testé |
 | 2   | « Laisser finir le titre » pourrait prolonger la lecture longtemps sur un morceau très long | Faible  | Attente plafonnée à 10 min, sinon arrêt immédiat                                        |
 
-Vérifié sans problème : aucune connexion, permission ni donnée nouvelle ; le paramètre natif est un booléen lu avec valeur par défaut.
+Vérifié sans problème : aucune connexion, permission ni donnée nouvelle ; le paramètre natif est un booléen lu avec valeur par défaut ; la profondeur de navigation lue dans l'historique est contrôlée (nombre positif, sinon 0) et aucune adresse n'en est déduite.
 
 ## Risques acceptés
 

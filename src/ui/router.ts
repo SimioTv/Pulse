@@ -43,16 +43,46 @@ export function parse(hash: string): Route {
   }
 }
 
+export type Tab = 'home' | 'search' | 'library' | 'settings';
+
+/** Section à laquelle appartient une page ; null pour les pages de détail (album, artiste, playlist). */
+export function sectionOf(name: Route['name']): Tab | null {
+  if (name === 'home') return 'home';
+  if (name === 'search' || name === 'genre') return 'search';
+  if (name === 'library' || name === 'liked' || name === 'browseArtists') return 'library';
+  if (name === 'settings' || name === 'appearance' || name === 'licenses') return 'settings';
+  return null;
+}
+
+/** Page d'entrée d'un onglet (Recherche, Bibliothèque, Réglages) : Retour y ramène à l'Accueil. */
+export function isTabRoot(route: Route) {
+  return route.name === 'search' || route.name === 'library' || route.name === 'settings';
+}
+
+/** Profondeur de la page courante dans l'app (0 = première page ouverte). */
+function depth(): number {
+  const d = (history.state as { depth?: unknown } | null)?.depth;
+  return typeof d === 'number' && d > 0 ? d : 0;
+}
+
 export function navigate(path: string, replace = false) {
   const target = '#' + (path.startsWith('/') ? path : `/${path}`);
   if (location.hash === target) return;
-  if (replace) history.replaceState(null, '', target);
-  else history.pushState(null, '', target);
+  if (replace) history.replaceState({ depth: depth() }, '', target);
+  else history.pushState({ depth: depth() + 1 }, '', target);
   notify();
 }
 
-export function goBack() {
-  if (location.hash && location.hash !== '#/' && location.hash !== '#/home') history.back();
+/**
+ * Retour : rien sur l'Accueil ; depuis un onglet, retour à l'Accueil (sans repasser par
+ * les onglets visités) ; depuis une page de détail, page précédente.
+ * Renvoie false si on était déjà sur l'Accueil.
+ */
+export function goBack(): boolean {
+  if (isRootHash(location.hash)) return false;
+  if (isTabRoot(parse(location.hash)) || depth() === 0) navigate('/home', true);
+  else history.back();
+  return true;
 }
 
 const subs = new Set<() => void>();

@@ -8,6 +8,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 
 - **Minuterie : laisser finir le titre** (Réglages › Lecture, activé par défaut). Délai écoulé pendant un morceau : `setPauseAtEndOfMediaItems` au lieu d'une pause immédiate ; attente plafonnée à 10 min. Même comportement dans le lecteur web.
 
+### Corrigé
+
+- **Bouton Retour** : depuis Recherche, Bibliothèque ou Réglages, retour direct à l'Accueil ; passer d'un onglet à l'autre remplace la page au lieu de l'empiler ; une page de détail revient à la page précédente (ou à l'Accueil si l'app a été ouverte dessus) ; lecteur, file et paroles se ferment dans l'ordre ; sur l'Accueil, l'app passe en arrière-plan (la musique continue).
+- **Réglages** : section à part, aucun onglet de la barre n'est surligné (Apparence et Licences en font partie).
+
 ### Sécurité
 
 - Réglages relus avec vérification : chaque valeur doit avoir le type de sa valeur par défaut (et, pour les choix fixes, une valeur permise) ; sinon valeur par défaut. Clés inconnues ignorées.

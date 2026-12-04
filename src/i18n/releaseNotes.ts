@@ -16,10 +16,14 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     date: '2026-12-04',
     fr: [
       'Minuterie de sommeil : une fois le délai écoulé, le morceau en cours va jusqu’au bout avant l’arrêt (option « Laisser finir le titre » dans Réglages › Lecture).',
+      'Bouton Retour plus simple : depuis un onglet, il ramène à l’Accueil (sans repasser par chaque onglet visité) ; depuis l’Accueil, il quitte l’app.',
+      'Les Réglages forment une section à part : plus aucun onglet n’est surligné quand on y est.',
       'Réglages plus robustes : une valeur abîmée reprend sa valeur par défaut au lieu de gêner l’affichage.',
     ],
     en: [
       'Sleep timer: once time is up, the current track plays to the end before stopping (“Let the track finish” in Settings › Playback).',
+      'Simpler Back button: from a tab it returns to Home (without going through every visited tab); from Home it leaves the app.',
+      'Settings are now a section of their own: no tab is highlighted there.',
       'Sturdier settings: a damaged value falls back to its default instead of breaking the display.',
     ],
   },

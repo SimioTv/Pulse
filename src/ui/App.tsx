@@ -21,7 +21,7 @@ import { SearchPage } from './pages/Search';
 import { SettingsPage } from './pages/Settings';
 import { AppearancePage } from './pages/Appearance';
 import { LicensesPage } from './pages/Licenses';
-import { isRootHash, parse, useHash, type Route } from './router';
+import { goBack, parse, useHash, type Route } from './router';
 import { AuthProvider, useAuth } from '../state/auth';
 import { initDownloads } from '../state/downloads';
 import { PlayerProvider, usePlayer } from '../state/player';
@@ -199,8 +199,7 @@ export default function App() {
         active.blur();
         return;
       }
-      if (!isRootHash(location.hash)) history.back();
-      else void CapApp.minimizeApp();
+      if (!goBack()) void CapApp.minimizeApp();
     });
     return () => {
       void sub.then((s) => s.remove());
