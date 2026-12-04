@@ -27,7 +27,7 @@ function WhatsNewSheet({ notes, onClose }: { notes: ReleaseNote[]; onClose: () =
             {notes.length > 1 && <h3>{t('whatsnew.version', { version: n.version })}</h3>}
             <small>{formatDate(n.date)}</small>
             <ul>
-              {n[lang].map((item) => (
+              {(n[lang] ?? n.en).map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>

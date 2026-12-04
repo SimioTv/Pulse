@@ -512,3 +512,11 @@ export const MESSAGES = {
 } satisfies Record<string, Entry>;
 
 export type MessageKey = keyof typeof MESSAGES;
+
+/**
+ * Traduction complète dans une autre langue : chaque texte doit être présent (sinon erreur de typage),
+ * au pluriel quand l'original l'est. Les variables {…} sont vérifiées par les tests.
+ */
+export type Translation = {
+  [K in MessageKey]: (typeof MESSAGES)[K][1] extends string ? string : Plural;
+};

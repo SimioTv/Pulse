@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pulse_download_channel">Downloads</string>
+    <string name="pulse_widget_label">Kompakter Player</string>
+    <string name="pulse_widget_description">Cover, Titel und Wiedergabesteuerung</string>
+    <string name="pulse_widget_large_label">Player und Alben</string>
+    <string name="pulse_widget_large_description">Der Player und deine letzten 5 Alben, mit einem Tippen abspielen</string>
+    <string name="pulse_widget_square_label">Cover</string>
+    <string name="pulse_widget_square_description">Großes Cover mit Abspielen und Pause</string>
+    <string name="pulse_widget_shelf_empty">Hier erscheinen deine zuletzt gehörten Alben</string>
+    <string name="pulse_widget_play_album">Dieses Album abspielen</string>
+    <string name="pulse_widget_idle">Zum Öffnen tippen</string>
+    <string name="pulse_play">Abspielen</string>
+    <string name="pulse_pause">Pause</string>
+    <string name="pulse_previous">Zurück</string>
+    <string name="pulse_next">Weiter</string>
+    <string name="pulse_auto_recent">Zuletzt</string>
+    <string name="pulse_auto_albums">Alben</string>
+    <string name="pulse_auto_playlists">Playlists</string>
+    <string name="pulse_auto_liked">Lieblingstitel</string>
+    <string name="pulse_auto_sign_in">Öffne Pulse auf deinem Telefon, um dich anzumelden</string>
+    <string name="pulse_untitled">Ohne Titel</string>
+    <string name="pulse_unknown_artist">Unbekannter Künstler</string>
+</resources>

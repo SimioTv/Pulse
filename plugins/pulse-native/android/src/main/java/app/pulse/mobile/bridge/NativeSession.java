@@ -69,7 +69,7 @@ final class NativeSession {
         return prefs(ctx).getString(KEY_QUALITY, "320");
     }
 
-    /** Langue effective de l'interface (fr ou en), pour les textes du widget et d'Android Auto. */
+    /** Langue effective de l'interface (fr, en, es, de, pt ou it), pour les textes du widget et d'Android Auto. */
     static void setLanguage(Context ctx, String language) {
         prefs(ctx).edit().putString(KEY_LANGUAGE, language).apply();
     }

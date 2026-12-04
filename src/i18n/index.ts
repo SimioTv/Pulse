@@ -1,11 +1,29 @@
 /**
  * Langues de l'interface.
- * Chaque texte est déclaré une seule fois dans messages.ts avec ses deux langues :
- * une traduction manquante est une erreur de typage.
+ * Chaque texte est déclaré une fois dans messages.ts (français et anglais) ; les autres langues sont dans
+ * locales/, complètes : une traduction manquante est une erreur de typage.
  */
-import { MESSAGES, type MessageKey, type Plural } from './messages';
+import { MESSAGES, type MessageKey, type Plural, type Translation } from './messages';
+import { DE } from './locales/de';
+import { ES } from './locales/es';
+import { IT } from './locales/it';
+import { PT } from './locales/pt';
 
-export type Lang = 'fr' | 'en';
+export type Lang = 'fr' | 'en' | 'es' | 'de' | 'pt' | 'it';
+const CODES: readonly Lang[] = ['fr', 'en', 'es', 'de', 'pt', 'it'];
+const OTHERS: Partial<Record<Lang, Translation>> = { es: ES, de: DE, pt: PT, it: IT };
+const LOCALES: Record<Lang, string> = {
+  fr: 'fr-FR',
+  en: 'en-GB',
+  es: 'es-ES',
+  de: 'de-DE',
+  pt: 'pt-PT',
+  it: 'it-IT',
+};
+
+export function isLang(v: unknown): v is Lang {
+  return typeof v === 'string' && (CODES as readonly string[]).includes(v);
+}
 export type LangSetting = 'auto' | Lang;
 export type { MessageKey };
 
@@ -13,13 +31,17 @@ export const LANGS: { value: LangSetting; label: string }[] = [
   { value: 'auto', label: '' }, // libellé traduit à l'affichage
   { value: 'fr', label: 'Français' },
   { value: 'en', label: 'English' },
+  { value: 'es', label: 'Español' },
+  { value: 'de', label: 'Deutsch' },
+  { value: 'pt', label: 'Português' },
+  { value: 'it', label: 'Italiano' },
 ];
 
 /** Réglage enregistré, lu dès le chargement pour que les tout premiers textes soient déjà dans la bonne langue. */
 function savedSetting(): LangSetting {
   try {
     const l = JSON.parse(localStorage.getItem('pulse.settings') ?? '{}').language;
-    return l === 'fr' || l === 'en' ? l : 'auto';
+    return isLang(l) ? l : 'auto';
   } catch {
     return 'auto';
   }
@@ -28,11 +50,11 @@ function savedSetting(): LangSetting {
 // Hors navigateur (tests) : français par défaut.
 let lang: Lang = typeof window === 'undefined' ? 'fr' : resolveLang(savedSetting());
 
-/** Langue effective : celle choisie, sinon celle du téléphone (français si elle commence par « fr », anglais sinon). */
+/** Langue effective : celle choisie, sinon celle du téléphone si Pulse la connaît, sinon l'anglais. */
 export function resolveLang(setting: LangSetting, systemLang?: string): Lang {
-  if (setting === 'fr' || setting === 'en') return setting;
+  if (isLang(setting)) return setting;
   const sys = (systemLang ?? (typeof navigator !== 'undefined' ? navigator.language : 'fr')).toLowerCase();
-  return sys.startsWith('fr') ? 'fr' : 'en';
+  return CODES.find((c) => sys === c || sys.startsWith(c + '-')) ?? 'en';
 }
 
 export function setLang(next: Lang) {
@@ -46,7 +68,7 @@ export function getLang(): Lang {
 
 /** Locale pour les dates et nombres (Intl). */
 export function locale() {
-  return lang === 'fr' ? 'fr-FR' : 'en-GB';
+  return LOCALES[lang];
 }
 
 const pluralRules: Partial<Record<Lang, Intl.PluralRules>> = {};
@@ -64,7 +86,8 @@ function isPlural(v: string | Plural): v is Plural {
  * Ex. t('library.tracks', { n: 3 }) → « 3 titres » / « 3 tracks ».
  */
 export function t(key: MessageKey, vars?: Record<string, string | number>): string {
-  const entry = MESSAGES[key][lang === 'fr' ? 0 : 1];
+  const entry: string | Plural =
+    lang === 'fr' ? MESSAGES[key][0] : lang === 'en' ? MESSAGES[key][1] : (OTHERS[lang]?.[key] ?? MESSAGES[key][1]);
   let text: string;
   if (isPlural(entry)) {
     const n = typeof vars?.n === 'number' ? vars.n : 0;

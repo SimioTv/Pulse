@@ -1,3 +1,4 @@
+import type { Lang } from '../i18n';
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import type { RepeatMode, Track } from '../core/jellyfin/types';
 import { t } from '../i18n';
@@ -64,7 +65,7 @@ export interface NativePlayerPlugin {
   setRepeatMode(opts: { mode: RepeatMode }): Promise<void>;
   stop(): Promise<void>;
   getState(): Promise<NativeFullState>;
-  setOptions(opts: { normalize?: boolean; streamQuality?: string; language?: 'fr' | 'en' }): Promise<void>;
+  setOptions(opts: { normalize?: boolean; streamQuality?: string; language?: Lang }): Promise<void>;
   setSleepTimer(opts: { minutes?: number; endOfTrack?: boolean; finishTrack?: boolean }): Promise<void>;
   openEqualizer(): Promise<void>;
   addListener(event: 'state', cb: (s: NativeState) => void): Promise<PluginListenerHandle>;

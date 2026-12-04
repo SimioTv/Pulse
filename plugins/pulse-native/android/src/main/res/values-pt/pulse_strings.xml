@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pulse_download_channel">Transferências</string>
+    <string name="pulse_widget_label">Leitor compacto</string>
+    <string name="pulse_widget_description">Capa, título e controlos de reprodução</string>
+    <string name="pulse_widget_large_label">Leitor e álbuns</string>
+    <string name="pulse_widget_large_description">O leitor e os teus 5 últimos álbuns, um toque para reproduzir</string>
+    <string name="pulse_widget_square_label">Capa</string>
+    <string name="pulse_widget_square_description">Capa grande com reproduzir e pausa</string>
+    <string name="pulse_widget_shelf_empty">Os álbuns que ouviste recentemente vão aparecer aqui</string>
+    <string name="pulse_widget_play_album">Reproduzir este álbum</string>
+    <string name="pulse_widget_idle">Toca para abrir</string>
+    <string name="pulse_play">Reproduzir</string>
+    <string name="pulse_pause">Pausa</string>
+    <string name="pulse_previous">Anterior</string>
+    <string name="pulse_next">Seguinte</string>
+    <string name="pulse_auto_recent">Recentes</string>
+    <string name="pulse_auto_albums">Álbuns</string>
+    <string name="pulse_auto_playlists">Playlists</string>
+    <string name="pulse_auto_liked">Faixas favoritas</string>
+    <string name="pulse_auto_sign_in">Abre o Pulse no telemóvel para iniciar sessão</string>
+    <string name="pulse_untitled">Sem título</string>
+    <string name="pulse_unknown_artist">Artista desconhecido</string>
+</resources>

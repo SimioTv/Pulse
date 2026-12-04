@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pulse_download_channel">Download</string>
+    <string name="pulse_widget_label">Lettore compatto</string>
+    <string name="pulse_widget_description">Copertina, titolo e controlli di riproduzione</string>
+    <string name="pulse_widget_large_label">Lettore e album</string>
+    <string name="pulse_widget_large_description">Il lettore e i tuoi ultimi 5 album, un tocco per riprodurli</string>
+    <string name="pulse_widget_square_label">Copertina</string>
+    <string name="pulse_widget_square_description">Copertina grande con riproduci e pausa</string>
+    <string name="pulse_widget_shelf_empty">Qui compariranno gli album ascoltati di recente</string>
+    <string name="pulse_widget_play_album">Riproduci questo album</string>
+    <string name="pulse_widget_idle">Tocca per aprire</string>
+    <string name="pulse_play">Riproduci</string>
+    <string name="pulse_pause">Pausa</string>
+    <string name="pulse_previous">Precedente</string>
+    <string name="pulse_next">Successivo</string>
+    <string name="pulse_auto_recent">Recenti</string>
+    <string name="pulse_auto_albums">Album</string>
+    <string name="pulse_auto_playlists">Playlist</string>
+    <string name="pulse_auto_liked">Brani preferiti</string>
+    <string name="pulse_auto_sign_in">Apri Pulse sul telefono per accedere</string>
+    <string name="pulse_untitled">Senza titolo</string>
+    <string name="pulse_unknown_artist">Artista sconosciuto</string>
+</resources>

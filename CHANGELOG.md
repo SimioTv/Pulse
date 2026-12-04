@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 
 ## [0.8.0] — en cours
 
+### Ajouté
+
+- **Quatre nouvelles langues** : espagnol (Espagne), allemand, portugais (Portugal) et italien, en plus du français et de l'anglais. Tutoiement comme en français, termes courants des applications de musique. Un fichier complet par langue (`src/i18n/locales/`) : un texte manquant est une erreur de typage ; les tests vérifient les variables `{…}` et les pluriels. Langue du téléphone détectée automatiquement ; textes natifs (widgets, notifications de téléchargement, Android Auto) traduits aussi. Notes de version : anglais à défaut de traduction.
+
 ### Sécurité
 
 - **Données personnelles chiffrées** (`src/platform/vault.ts`) : adresse du serveur, file de lecture, bibliothèque hors ligne de chaque compte, pages ouvertes et épingles. Clé aléatoire de 64 octets (AES-256-GCM + HMAC-SHA-256) rangée dans le coffre natif (Android Keystore). Noms de stockage dérivés par HMAC : ni l'hôte ni le compte n'apparaissent. Lecture synchrone depuis une copie en mémoire déchiffrée au démarrage ; écriture chiffrée juste après.

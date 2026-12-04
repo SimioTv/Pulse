@@ -8,6 +8,11 @@ export interface ReleaseNote {
   date: string; // AAAA-MM-JJ
   fr: string[];
   en: string[];
+  /** Autres langues (facultatives : à défaut, l'anglais est affiché). */
+  es?: string[];
+  de?: string[];
+  pt?: string[];
+  it?: string[];
 }
 
 export const RELEASE_NOTES: ReleaseNote[] = [
