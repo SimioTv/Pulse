@@ -2,6 +2,16 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.7.4] — 2026-12-04
+
+### Ajouté
+
+- **Minuterie : laisser finir le titre** (Réglages › Lecture, activé par défaut). Délai écoulé pendant un morceau : `setPauseAtEndOfMediaItems` au lieu d'une pause immédiate ; attente plafonnée à 10 min. Même comportement dans le lecteur web.
+
+### Sécurité
+
+- Réglages relus avec vérification : chaque valeur doit avoir le type de sa valeur par défaut (et, pour les choix fixes, une valeur permise) ; sinon valeur par défaut. Clés inconnues ignorées.
+
 ## [0.7.3] — 2026-12-04
 
 ### Ajouté

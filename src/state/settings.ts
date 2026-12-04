@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Quality } from '../core/jellyfin/client';
 import type { LangSetting } from '../i18n';
-import { t } from '../i18n';
+import { LANGS, t } from '../i18n';
 
 export type LibraryView = 'list' | 'grid';
 
@@ -61,10 +61,44 @@ const DEFAULTS: Settings = {
   language: 'auto',
 };
 
+const QUALITIES = ['original', '320', '192', '128'];
+/** Valeurs permises pour les réglages à choix fixe ; les autres sont vérifiés par leur type. */
+const CHOICES: Partial<Record<keyof Settings, readonly string[]>> = {
+  quality: QUALITIES,
+  qualityMobile: QUALITIES,
+  downloadQuality: QUALITIES,
+  theme: ['auto', 'clair', 'nuit', 'oled', 'prune'],
+  corners: ['round', 'soft', 'sharp'],
+  libraryView: ['list', 'grid'],
+  timeDisplay: ['total', 'remaining'],
+  librarySort: ['recent', 'name'],
+  language: LANGS.map((l) => l.value),
+};
+
+/**
+ * Ne garde d'un réglage enregistré que ce qui a le bon type (et une valeur permise) ;
+ * le reste reprend sa valeur par défaut. Les clés inconnues sont ignorées.
+ */
+export function sanitizeSettings(stored: unknown): Settings {
+  const out: Settings = { ...DEFAULTS };
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return out;
+  const src = stored as Record<string, unknown>;
+  for (const key of Object.keys(DEFAULTS) as (keyof Settings)[]) {
+    const value = src[key];
+    const fallback = DEFAULTS[key];
+    if (typeof value !== typeof fallback) continue;
+    if (typeof value === 'number' && !Number.isFinite(value)) continue;
+    const allowed = CHOICES[key];
+    if (allowed && !allowed.includes(value as string)) continue;
+    (out as unknown as Record<string, unknown>)[key] = value;
+  }
+  return out;
+}
+
 function load(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : DEFAULTS;
+    return raw ? sanitizeSettings(JSON.parse(raw)) : DEFAULTS;
   } catch {
     return DEFAULTS;
   }

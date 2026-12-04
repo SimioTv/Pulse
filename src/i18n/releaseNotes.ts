@@ -12,6 +12,18 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.7.4',
+    date: '2026-12-04',
+    fr: [
+      'Minuterie de sommeil : une fois le délai écoulé, le morceau en cours va jusqu’au bout avant l’arrêt (option « Laisser finir le titre » dans Réglages › Lecture).',
+      'Réglages plus robustes : une valeur abîmée reprend sa valeur par défaut au lieu de gêner l’affichage.',
+    ],
+    en: [
+      'Sleep timer: once time is up, the current track plays to the end before stopping (“Let the track finish” in Settings › Playback).',
+      'Sturdier settings: a damaged value falls back to its default instead of breaking the display.',
+    ],
+  },
+  {
     version: '0.7.3',
     date: '2026-12-04',
     fr: [

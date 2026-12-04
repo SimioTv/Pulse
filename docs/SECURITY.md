@@ -110,6 +110,17 @@ Périmètre : pochettes et paroles hors ligne, suppression des téléchargements
 
 Vérifié sans problème : pochettes et paroles rangées dans le stockage privé de l'app, exclu des sauvegardes et transferts (`allowBackup=false`, règles d'extraction excluant tout) ; clés de stockage = hôte du serveur + identifiant d'élément, sans secret ; paroles toujours rendues en texte ; aucune page n'insère de HTML venant du serveur (seul `innerHTML` : un élément vide de l'indicateur d'actualisation) ; `localStorage` ne contient ni jeton ni mot de passe (réglages, dernier serveur, file de lecture, bibliothèque hors ligne) ; seuls composants exportés : l'écran principal et le service de lecture (protégé par `CallerValidator`).
 
+## Audit de la 0.7.4
+
+Périmètre : option « Laisser finir le titre » de la minuterie ; relecture des réglages.
+
+| #   | Constat                                                                                     | Gravité | Correction                                                                              |
+| --- | ------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------- |
+| 1   | Réglages relus sans contrôle de type : une valeur abîmée pouvait perturber l'affichage      | Faible  | `sanitizeSettings` : type et valeurs permises vérifiés, sinon valeur par défaut ; testé |
+| 2   | « Laisser finir le titre » pourrait prolonger la lecture longtemps sur un morceau très long | Faible  | Attente plafonnée à 10 min, sinon arrêt immédiat                                        |
+
+Vérifié sans problème : aucune connexion, permission ni donnée nouvelle ; le paramètre natif est un booléen lu avec valeur par défaut.
+
 ## Risques acceptés
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.
