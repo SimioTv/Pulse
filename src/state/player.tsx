@@ -319,12 +319,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       normalize: s.normalize,
       streamQuality: s.qualityMobile,
       language: getLang(),
+      fadeSeconds: s.crossfade,
     }).catch(() => undefined);
     return onSettingsChange((next, prev) => {
-      if (next.normalize !== prev.normalize || next.qualityMobile !== prev.qualityMobile)
-        void NativePlayer.setOptions({ normalize: next.normalize, streamQuality: next.qualityMobile }).catch(
-          () => undefined,
-        );
+      if (
+        next.normalize !== prev.normalize ||
+        next.qualityMobile !== prev.qualityMobile ||
+        next.crossfade !== prev.crossfade
+      )
+        void NativePlayer.setOptions({
+          normalize: next.normalize,
+          streamQuality: next.qualityMobile,
+          fadeSeconds: next.crossfade,
+        }).catch(() => undefined);
     });
   }, []);
 

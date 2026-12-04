@@ -65,7 +65,12 @@ export interface NativePlayerPlugin {
   setRepeatMode(opts: { mode: RepeatMode }): Promise<void>;
   stop(): Promise<void>;
   getState(): Promise<NativeFullState>;
-  setOptions(opts: { normalize?: boolean; streamQuality?: string; language?: Lang }): Promise<void>;
+  setOptions(opts: {
+    normalize?: boolean;
+    streamQuality?: string;
+    language?: Lang;
+    fadeSeconds?: number;
+  }): Promise<void>;
   setSleepTimer(opts: { minutes?: number; endOfTrack?: boolean; finishTrack?: boolean }): Promise<void>;
   openEqualizer(): Promise<void>;
   addListener(event: 'state', cb: (s: NativeState) => void): Promise<PluginListenerHandle>;

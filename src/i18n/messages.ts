@@ -366,6 +366,15 @@ export const MESSAGES = {
     'All your recaps will start from zero. Your liked songs and downloads stay as they are.',
   ],
   'recap.cleared': ["Historique d'écoute effacé", 'Listening history cleared'],
+  'settings.crossfade': ['Fondu entre les titres', 'Fade between tracks'],
+  'settings.crossfadeHint': [
+    "Le son baisse à la fin d'un titre et remonte au début du suivant ; jamais entre deux titres d'un même album",
+    'Volume fades out at the end of a track and back in on the next; never between two tracks of the same album',
+  ],
+  'settings.seconds': [
+    { one: '{n} seconde', other: '{n} secondes' },
+    { one: '{n} second', other: '{n} seconds' },
+  ],
   'settings.sleepFinish': ['Laisser finir le titre', 'Let the track finish'],
   'settings.sleepFinishHint': [
     'Quand le délai est écoulé, la musique s’arrête à la fin du morceau en cours',

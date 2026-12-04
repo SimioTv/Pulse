@@ -12,6 +12,7 @@ describe('sanitizeSettings', () => {
       corners: 42,
       reduceMotion: 'oui',
       inconnu: true,
+      crossfade: 7,
     });
     expect(s.normalize).toBe(false);
     expect(s.theme).toBe('oled');
@@ -21,6 +22,8 @@ describe('sanitizeSettings', () => {
     expect(s.corners).toBe('soft');
     expect(s.reduceMotion).toBe(false);
     expect('inconnu' in s).toBe(false);
+    expect(s.crossfade).toBe(0);
+    expect(sanitizeSettings({ crossfade: 5 }).crossfade).toBe(5);
   });
 
   it('résiste aux contenus qui ne sont pas des objets', () => {

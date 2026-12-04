@@ -20,6 +20,8 @@ export interface Settings {
   sleepFinishTrack: boolean;
   /** Lecture continue : à la fin de la file, enchaîner sur des titres similaires (mix instantané Jellyfin). */
   autoplay: boolean;
+  /** Fondu entre les titres, en secondes (0 = désactivé, par défaut). */
+  crossfade: number;
   /** Place maximale des téléchargements, en Go (0 = illimité). */
   downloadQuotaGb: number;
   normalize: boolean;
@@ -50,6 +52,7 @@ const DEFAULTS: Settings = {
   downloadExtras: true,
   sleepFinishTrack: true,
   autoplay: true,
+  crossfade: 0,
   downloadQuotaGb: 0,
   normalize: true,
   resumeOnStart: true,
@@ -66,6 +69,8 @@ const DEFAULTS: Settings = {
 };
 
 const QUALITIES = ['original', '320', '192', '128'];
+/** Durées de fondu proposées (secondes ; 0 = désactivé). */
+export const FADE_OPTIONS = [0, 3, 5, 8, 12];
 /** Valeurs permises pour les réglages à choix fixe ; les autres sont vérifiés par leur type. */
 const CHOICES: Partial<Record<keyof Settings, readonly string[]>> = {
   quality: QUALITIES,
@@ -92,6 +97,7 @@ export function sanitizeSettings(stored: unknown): Settings {
     const fallback = DEFAULTS[key];
     if (typeof value !== typeof fallback) continue;
     if (typeof value === 'number' && !Number.isFinite(value)) continue;
+    if (key === 'crossfade' && !FADE_OPTIONS.includes(value as number)) continue;
     const allowed = CHOICES[key];
     if (allowed && !allowed.includes(value as string)) continue;
     (out as unknown as Record<string, unknown>)[key] = value;

@@ -34,6 +34,8 @@ public class PlaybackService extends MediaLibraryService {
     @Nullable static volatile ExoPlayer current;
     /** Normalisation du volume (gain Jellyfin) activée par l'utilisateur. */
     static volatile boolean normalize = true;
+    /** Fondu entre les titres (option). Accès sur le thread principal uniquement. */
+    @Nullable static Fader fader;
 
     @Nullable private MediaLibrarySession session;
     @Nullable private AutoLibrary library;
@@ -75,6 +77,9 @@ public class PlaybackService extends MediaLibraryService {
 
         reporter = new PlaybackReporter(exo);
         exo.addListener(reporter);
+        Fader.fadeMs = NativeSession.fadeSeconds(this) * 1000;
+        fader = new Fader(exo);
+        exo.addListener(fader);
         exo.addListener(new Player.Listener() {
             @Override
             public void onMediaItemTransition(@Nullable MediaItem mediaItem, int reason) {
@@ -117,7 +122,8 @@ public class PlaybackService extends MediaLibraryService {
         session = builder.build();
     }
 
-    static void applyNormalization(ExoPlayer exo, @Nullable MediaItem item) {
+    /** Volume de base d'un titre : gain de normalisation Jellyfin si l'option est active, sinon 1. */
+    static float baseVolume(@Nullable MediaItem item) {
         float volume = 1f;
         if (normalize && item != null) {
             Bundle extras = item.mediaMetadata.extras;
@@ -126,7 +132,13 @@ public class PlaybackService extends MediaLibraryService {
                 volume = (float) Math.min(1.0, Math.pow(10.0, gainDb / 20.0));
             }
         }
-        exo.setVolume(volume);
+        return volume;
+    }
+
+    static void applyNormalization(ExoPlayer exo, @Nullable MediaItem item) {
+        // Pendant un fondu, c'est le Fader qui règle le volume (base × fondu).
+        if (Fader.fadeMs > 0) return;
+        exo.setVolume(baseVolume(item));
     }
 
     private void sendAudioEffectBroadcast(String action, int audioSessionId) {
@@ -156,6 +168,10 @@ public class PlaybackService extends MediaLibraryService {
     @Override
     public void onDestroy() {
         SleepTimer.cancel();
+        if (fader != null) {
+            fader.release();
+            fader = null;
+        }
         if (reporter != null) reporter.release();
         if (player != null) {
             sendAudioEffectBroadcast(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION, player.getAudioSessionId());

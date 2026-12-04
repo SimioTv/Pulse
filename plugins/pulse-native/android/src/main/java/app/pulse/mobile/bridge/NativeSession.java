@@ -18,6 +18,7 @@ final class NativeSession {
     private static final String KEY_SESSION = "session";
     private static final String KEY_QUALITY = "streamQuality";
     private static final String KEY_LANGUAGE = "language";
+    private static final String KEY_FADE = "fadeSeconds";
 
     private NativeSession() {}
 
@@ -73,6 +74,15 @@ final class NativeSession {
     static void setLanguage(Context ctx, String language) {
         // Seule une langue connue est enregistrée ; sinon, les textes natifs suivent le téléphone.
         prefs(ctx).edit().putString(KEY_LANGUAGE, Lang.isSupported(language) ? language : "auto").apply();
+    }
+
+    /** Fondu entre les titres, en secondes (0 = désactivé), pour la lecture lancée sans l'interface. */
+    static void setFadeSeconds(Context ctx, int seconds) {
+        prefs(ctx).edit().putInt(KEY_FADE, Math.max(0, Math.min(12, seconds))).apply();
+    }
+
+    static int fadeSeconds(Context ctx) {
+        return Math.max(0, Math.min(12, prefs(ctx).getInt(KEY_FADE, 0)));
     }
 
     static String language(Context ctx) {

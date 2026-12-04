@@ -246,6 +246,10 @@ export const DE: Translation = {
   'recap.clearTitle': 'Verlauf löschen?',
   'recap.clearMessage': 'Alle Rückblicke beginnen von vorn. Deine Lieblingstitel und Downloads bleiben, wie sie sind.',
   'recap.cleared': 'Hörverlauf gelöscht',
+  'settings.crossfade': 'Überblenden zwischen Titeln',
+  'settings.crossfadeHint':
+    'Die Lautstärke wird am Ende eines Titels aus- und beim nächsten wieder eingeblendet; nie zwischen zwei Titeln desselben Albums',
+  'settings.seconds': { one: '{n} Sekunde', other: '{n} Sekunden' },
   'settings.sleepFinish': 'Titel zu Ende spielen',
   'settings.sleepFinishHint': 'Wenn die Zeit abgelaufen ist, stoppt die Musik am Ende des aktuellen Titels',
   'settings.sleepHint': 'Pausiert die Musik nach einer bestimmten Zeit',

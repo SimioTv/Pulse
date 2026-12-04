@@ -249,6 +249,10 @@ export const ES: Translation = {
   'recap.clearTitle': '¿Borrar el historial?',
   'recap.clearMessage': 'Todos tus resúmenes empezarán de cero. Tus favoritos y descargas no cambian.',
   'recap.cleared': 'Historial de escucha borrado',
+  'settings.crossfade': 'Fundido entre canciones',
+  'settings.crossfadeHint':
+    'El volumen baja al final de una canción y sube al empezar la siguiente; nunca entre dos canciones del mismo álbum',
+  'settings.seconds': { one: '{n} segundo', other: '{n} segundos' },
   'settings.sleepFinish': 'Dejar terminar la canción',
   'settings.sleepFinishHint': 'Cuando se acaba el tiempo, la música se detiene al final de la canción actual',
   'settings.sleepHint': 'Pausa la música después de un tiempo',

@@ -172,6 +172,10 @@ Vérifié sans problème : profil de goûts calculé en mémoire seulement (jama
 
 Vérifié sans problème : rien n'est envoyé au serveur ni ailleurs (calcul sur le téléphone) ; contenu relu vérifié (forme des écoutes) ; base IndexedDB exclue des sauvegardes comme le reste du stockage de l'app ; seules les métadonnées utiles au récap sont gardées (titre, artiste, album, pochette, genres), aucun chemin ni adresse.
 
+## Audit de la 0.8.0 — étape 7 : fondu entre les titres
+
+Vérifié sans problème : durée reçue de l'interface bornée de 0 à 12 s côté natif et côté réglages ; aucune permission, aucune requête réseau ; minuterie de volume active seulement pendant la lecture avec l'option, arrêtée à la destruction du service.
+
 ## Risques acceptés
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.

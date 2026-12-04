@@ -17,6 +17,7 @@ import {
   updateSettings,
   useSettings,
   type Settings,
+  FADE_OPTIONS,
 } from '../../state/settings';
 import { THEMES } from '../theme/appearance';
 import { toast } from '../../state/toast';
@@ -165,6 +166,25 @@ export function SettingsPage() {
         <Toggle title={t('settings.normalize')} hint={t('settings.normalizeHint')} setting="normalize" />
         <Toggle title={t('settings.resume')} hint={t('settings.resumeHint')} setting="resumeOnStart" />
         <Toggle title={t('settings.autoplay')} hint={t('settings.autoplayHint')} setting="autoplay" />
+        <Row
+          title={t('settings.crossfade')}
+          hint={t('settings.crossfadeHint')}
+          value={settings.crossfade ? t('settings.seconds', { n: settings.crossfade }) : t('common.off')}
+          onClick={() =>
+            openSheet((close) => (
+              <PickerSheet
+                title={t('settings.crossfade')}
+                value={settings.crossfade}
+                options={FADE_OPTIONS.map((v) => ({
+                  value: v,
+                  label: v ? t('settings.seconds', { n: v }) : t('common.off'),
+                }))}
+                onPick={(v) => updateSettings({ crossfade: v })}
+                onClose={close}
+              />
+            ))
+          }
+        />
         <Row
           title={t('sleep.title')}
           hint={t('settings.sleepHint')}

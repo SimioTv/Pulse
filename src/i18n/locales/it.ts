@@ -243,6 +243,10 @@ export const IT: Translation = {
   'recap.clearTitle': 'Cancellare la cronologia?',
   'recap.clearMessage': 'Tutti i tuoi riepiloghi ripartiranno da zero. I preferiti e i download non cambiano.',
   'recap.cleared': "Cronologia d'ascolto cancellata",
+  'settings.crossfade': 'Dissolvenza tra i brani',
+  'settings.crossfadeHint':
+    "Il volume si abbassa alla fine di un brano e risale all'inizio del successivo; mai tra due brani dello stesso album",
+  'settings.seconds': { one: '{n} secondo', other: '{n} secondi' },
   'settings.sleepFinish': 'Lascia finire il brano',
   'settings.sleepFinishHint': 'Allo scadere del tempo, la musica si ferma alla fine del brano in corso',
   'settings.sleepHint': 'Mette in pausa la musica dopo un certo tempo',

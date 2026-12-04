@@ -348,6 +348,7 @@ public class NativePlayerPlugin extends Plugin {
     @PluginMethod
     public void setOptions(PluginCall call) {
         final Boolean normalize = call.getBoolean("normalize");
+        final Integer fadeSeconds = call.getInt("fadeSeconds");
         final String streamQuality = call.getString("streamQuality");
         final String language = call.getString("language");
         if (streamQuality != null) NativeSession.setStreamQuality(getContext(), streamQuality);
@@ -360,6 +361,12 @@ public class NativePlayerPlugin extends Plugin {
                 PlaybackService.normalize = normalize;
                 ExoPlayer p = PlaybackService.current;
                 if (p != null) PlaybackService.applyNormalization(p, p.getCurrentMediaItem());
+            }
+            if (fadeSeconds != null) {
+                NativeSession.setFadeSeconds(getContext(), fadeSeconds);
+                // Bornée : 0 (désactivé) à 12 secondes.
+                Fader.fadeMs = Math.max(0, Math.min(12, fadeSeconds)) * 1000;
+                if (PlaybackService.fader != null) PlaybackService.fader.refresh();
             }
             call.resolve();
         });

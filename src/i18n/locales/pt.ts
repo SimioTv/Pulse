@@ -246,6 +246,10 @@ export const PT: Translation = {
   'recap.clearTitle': 'Apagar o histórico?',
   'recap.clearMessage': 'Todos os teus resumos recomeçam do zero. As tuas faixas favoritas e transferências não mudam.',
   'recap.cleared': 'Histórico de audição apagado',
+  'settings.crossfade': 'Transição suave entre faixas',
+  'settings.crossfadeHint':
+    'O volume baixa no fim de uma faixa e sobe no início da seguinte; nunca entre duas faixas do mesmo álbum',
+  'settings.seconds': { one: '{n} segundo', other: '{n} segundos' },
   'settings.sleepFinish': 'Deixar terminar a faixa',
   'settings.sleepFinishHint': 'Quando o tempo acaba, a música para no fim da faixa atual',
   'settings.sleepHint': 'Coloca a música em pausa após um tempo definido',
