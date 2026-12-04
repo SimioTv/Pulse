@@ -153,6 +153,15 @@ Vérifié sans problème : traductions = texte fixe, rendu comme du texte (jamai
 
 Vérifié sans problème : récepteur des connexions enregistré à l'exécution et non exporté (`RECEIVER_NOT_EXPORTED`, diffusions du système uniquement), désinscrit à la fermeture ; `BLUETOOTH` limité à Android ≤ 11 (`maxSdkVersion="30"`) ; autorisation retirée → liste vide, aucun plantage ; aucune nouvelle requête réseau (Parcourir réutilise les appels existants vers le serveur) ; simulation de connexion présente seulement dans la version navigateur de développement.
 
+## Audit de la 0.8.0 — étape 5 : goûts et suggestions
+
+| #   | Constat                                              | Gravité | Correction                                                                                         |
+| --- | ---------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| 1   | Nouvelle écriture sur le serveur (« je n'aime pas ») | Faible  | Uniquement vers le serveur configuré, identifiant encodé, paramètre booléen ; échec → état rétabli |
+| 2   | Titres masqués et exclus : indices sur les goûts     | Faible  | Rangés dans le coffre chiffré                                                                      |
+
+Vérifié sans problème : profil de goûts calculé en mémoire seulement (jamais écrit), effacé à la déconnexion ; aucune donnée envoyée ailleurs qu'au serveur Jellyfin ; valeurs lues du coffre vérifiées (types) avant usage.
+
 ## Risques acceptés
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.

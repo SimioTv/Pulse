@@ -3186,3 +3186,13 @@ html[data-keyboard] .content {
   font-size: 15px;
   color: #a7acba;
 }
+
+/* Titre masqué dans cet album / cette playlist : grisé, barré, sauté à la lecture. */
+.track.is-hidden .track__title {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+.track.is-hidden .track__sub,
+.track.is-hidden .track__time {
+  color: var(--faint);
+}

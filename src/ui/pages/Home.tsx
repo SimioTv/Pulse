@@ -1,3 +1,5 @@
+import { suggest } from '../../state/taste';
+import { isDisliked } from '../../state/likes';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { Artist, Track } from '../../core/jellyfin/types';
 import { Avatar } from '../components/Actions';
@@ -80,7 +82,10 @@ function OnlineHome({ filter }: { filter: Filter }) {
   );
   const favTracks = useQuery('home:favTracks', () => client.tracks({ favorites: true, sort: 'Random', limit: 12 }));
   const released = useQuery('home:released', () => client.albums({ sort: 'released', limit: 16 }));
-  const deepCuts = useQuery('home:deepCuts', () => client.tracks({ sort: 'Random', limit: 12 }));
+  // Découvertes : tirées au hasard puis classées selon tes goûts (sans les titres « je n'aime pas »).
+  const deepCuts = useQuery('home:deepCuts', async () => ({
+    items: await suggest(client, (await client.tracks({ sort: 'Random', limit: 80 })).items, 12),
+  }));
   const favAlbums = useQuery('home:favAlbums', () => client.albums({ favorites: true, sort: 'random', limit: 16 }));
   const topArtists = useQuery('home:topArtists', () => client.topArtists(12));
   const playlists = useQuery('playlists', () => client.playlists());
@@ -97,7 +102,7 @@ function OnlineHome({ filter }: { filter: Filter }) {
     const seen = new Set<string>();
     const out: Track[] = [];
     for (const tr of [...top, ...(favTracks.data?.items ?? []), ...(deepCuts.data?.items ?? [])]) {
-      if (seen.has(tr.id)) continue;
+      if (seen.has(tr.id) || isDisliked(tr.id, tr.disliked)) continue;
       seen.add(tr.id);
       out.push(tr);
       if (out.length >= 15) break;
@@ -129,7 +134,7 @@ function OnlineHome({ filter }: { filter: Filter }) {
 
   const mix = async () => {
     try {
-      const tracks = await client.randomTracks(150);
+      const tracks = await suggest(client, await client.randomTracks(300), 150);
       await player.playTracks(tracks, 0, { source: { type: 'mix', name: t('home.randomMix') } });
     } catch {
       toast(t('home.mixError'));

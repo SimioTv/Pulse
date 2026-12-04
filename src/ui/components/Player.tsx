@@ -3,7 +3,9 @@ import { useElastic } from '../elastic';
 import { pushOverlay } from '../overlays';
 import { navigate } from '../router';
 import { useClient } from '../../state/auth';
-import { usePlayer, usePosition, useSleep } from '../../state/player';
+import { usePlayer, usePosition, useSleep, type QueueSource } from '../../state/player';
+import { setDisliked, setHidden, useDisliked, useHiddenIn, type Context } from '../../state/likes';
+import type { Track } from '../../core/jellyfin/types';
 import { getSettings, updateSettings, useSettings } from '../../state/settings';
 import { openSleepTimer } from './Actions';
 import { formatTime } from '../../core/format';
@@ -11,6 +13,7 @@ import { useDominantColor } from '../hooks/useDominantColor';
 import { vibrate } from '../haptics';
 import { Cover } from './Cover';
 import {
+  IconClose,
   IconChevronDown,
   IconMoon,
   IconMore,
@@ -244,7 +247,11 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
             <small>{sourceLabel.toUpperCase()}</small>
             <strong>{p.source?.name ?? cur.album}</strong>
           </div>
-          <button className="icon-btn" onClick={() => openTrackMenu(cur)} aria-label={t('common.moreOptions')}>
+          <button
+            className="icon-btn"
+            onClick={() => openTrackMenu(cur, undefined, contextOf(p.source))}
+            aria-label={t('common.moreOptions')}
+          >
             <IconMore />
           </button>
         </header>
@@ -266,6 +273,7 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
               {cur.artist}
             </button>
           </div>
+          <HideButton track={cur} />
           <FavoriteButton id={cur.id} initial={cur.isFavorite} size={28} />
         </div>
 
@@ -479,4 +487,44 @@ function useExit(open: boolean) {
     return () => clearTimeout(id);
   }, [open]);
   return { mounted: mounted || open, closing: mounted && !open };
+}
+
+/** Album ou playlist en cours de lecture (pour « Masquer ici »). */
+function contextOf(src: QueueSource | null): Context | undefined {
+  return src && (src.type === 'album' || src.type === 'playlist') && src.id
+    ? { type: src.type, id: src.id }
+    : undefined;
+}
+
+/**
+ * ✕ à côté du cœur (comme chez Spotify) : dans un album ou une playlist, « Masquer ici » ;
+ * dans un mix, une radio ou la lecture continue, « Je n'aime pas ». Dans les deux cas, on passe au suivant.
+ */
+function HideButton({ track }: { track: Track }) {
+  const p = usePlayer();
+  const client = useClient();
+  const ctx = contextOf(p.source);
+  const hidden = useHiddenIn(ctx);
+  const disliked = useDisliked(track);
+  const on = ctx ? hidden.has(track.id) : disliked;
+  const label = ctx
+    ? on
+      ? t(ctx.type === 'album' ? 'hide.showAlbum' : 'hide.showPlaylist')
+      : t(ctx.type === 'album' ? 'hide.album' : 'hide.playlist')
+    : on
+      ? t('dislike.remove')
+      : t('dislike.add');
+  return (
+    <button
+      className={`icon-btn ${on ? 'is-active' : ''}`}
+      aria-label={label}
+      onClick={() => {
+        if (ctx) setHidden(ctx, track.id, !on);
+        else void setDisliked(client, track, !on);
+        if (!on) void p.next();
+      }}
+    >
+      <IconClose size={28} />
+    </button>
+  );
 }

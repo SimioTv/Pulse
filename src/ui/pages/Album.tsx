@@ -1,3 +1,4 @@
+import { useHiddenIn } from '../../state/likes';
 import { Fragment, useEffect } from 'react';
 import { CollectionDownloadButton } from '../components/Actions';
 import { ActionRow, DetailHero, ErrorPage, LoadingPage } from '../components/Detail';
@@ -26,6 +27,7 @@ export function AlbumPage({ id }: { id: string }) {
     }
   });
   useEffect(() => markOpened(id), [id]);
+  const hidden = useHiddenIn({ type: 'album', id });
 
   if (error && !data) return <ErrorPage message={error} onRetry={reload} />;
   if (!data) return <LoadingPage />;
@@ -34,6 +36,7 @@ export function AlbumPage({ id }: { id: string }) {
   const total = tracks.reduce((s, tr) => s + tr.durationMs, 0);
   const multiDisc = new Set(tracks.map((tr) => tr.discNumber ?? 1)).size > 1;
   const source = { type: 'album' as const, id: album.id, name: album.name };
+  const context = { type: 'album' as const, id: album.id };
   const isCurrent = player.source?.type === 'album' && player.source.id === album.id;
 
   return (
@@ -88,6 +91,8 @@ export function AlbumPage({ id }: { id: string }) {
                 showCover={false}
                 number={tr.trackNumber ?? i + 1}
                 subtitle={tr.artist !== album.artist ? tr.artist : undefined}
+                context={context}
+                hidden={hidden.has(tr.id)}
                 onPlay={() => void player.playTracks(tracks, i, { source })}
               />
             </Fragment>

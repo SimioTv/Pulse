@@ -246,3 +246,17 @@ export const IconDragHandle = (p: P) => (
     <path d="M4 7h16v1.8H4V7Zm0 4.1h16v1.8H4v-1.8Zm0 4.1h16V17H4v-1.8Z" />
   </Svg>
 );
+
+/** « Je n'aime pas » : cercle barré d'un trait (même style plein que les autres). */
+export const IconDislike = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM7 11h10v2H7v-2Z" />
+  </Svg>
+);
+
+/** « Exclure de mes goûts » : cercle avec une croix. */
+export const IconExclude = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm-2.8 3.8 2.8 2.8 2.8-2.8 1.4 1.4-2.8 2.8 2.8 2.8-1.4 1.4-2.8-2.8-2.8 2.8-1.4-1.4 2.8-2.8-2.8-2.8 1.4-1.4Z" />
+  </Svg>
+);

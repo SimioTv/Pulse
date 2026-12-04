@@ -21,6 +21,9 @@ export interface Track {
   trackNumber?: number;
   discNumber?: number;
   isFavorite?: boolean;
+  /** « Je n'aime pas » enregistré sur le serveur (note Jellyfin `Likes = false`). */
+  disliked?: boolean;
+  genres?: string[];
   playCount?: number;
   year?: number;
   /** Gain de normalisation calculé par Jellyfin 10.9+ (dB). */

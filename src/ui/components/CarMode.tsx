@@ -5,6 +5,7 @@ import { useOfflineLibrary } from '../../state/downloads';
 import { setFavoriteOverride, useFavorite } from '../../state/favorites';
 import { usePlayer, usePosition, type QueueSource } from '../../state/player';
 import { toast } from '../../state/toast';
+import { suggest } from '../../state/taste';
 import type { Track } from '../../core/jellyfin/types';
 import { t } from '../../i18n';
 import { pushOverlay } from '../overlays';
@@ -254,7 +255,7 @@ function useMix() {
   const p = usePlayer();
   return async () => {
     try {
-      const tracks = await client.randomTracks(100);
+      const tracks = await suggest(client, await client.randomTracks(250), 100);
       if (tracks.length) await p.playTracks(tracks, 0, { source: { type: 'mix', name: t('home.randomMix') } });
     } catch {
       toast(t('home.mixError'));
@@ -318,7 +319,7 @@ function CarBrowse({
       onClick: play(
         async () => {
           const seed = p.current ?? (await client.randomTracks(1))[0];
-          return seed ? client.instantMix(seed.id, 60) : [];
+          return seed ? suggest(client, await client.instantMix(seed.id, 80), 60) : [];
         },
         { type: 'mix', name: t('car.radio') },
         false,

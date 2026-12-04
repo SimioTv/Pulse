@@ -14,6 +14,8 @@ import type { RepeatMode, Track } from '../core/jellyfin/types';
 import { NativePlayer, type NativeQueueItem, type NativeState } from '../platform/player';
 import { isCellular, isOnline } from '../platform/network';
 import { useClient } from './auth';
+import { hiddenIn, isDisliked } from './likes';
+import { suggest } from './taste';
 import { vaultGet, vaultRemove, vaultSet } from '../platform/vault';
 import { isDownloaded } from './downloads';
 import { getSettings, onSettingsChange } from './settings';
@@ -167,6 +169,18 @@ function shuffled<T>(arr: T[]): T[] {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+/** Garde les titres qui passent le filtre ; le point de départ suit le titre choisi (ou le suivant gardé). */
+function keep(tracks: Track[], start: number, ok: (tr: Track) => boolean) {
+  const kept: Track[] = [];
+  let next = -1;
+  tracks.forEach((tr, i) => {
+    if (!ok(tr)) return;
+    if (next < 0 && i >= start) next = kept.length;
+    kept.push(tr);
+  });
+  return { tracks: kept, start: next < 0 ? 0 : next };
 }
 
 function toNative(client: JellyfinClient, t: Track): NativeQueueItem {
@@ -405,6 +419,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           );
           tracks = playable;
         }
+        // Titres masqués dans cet album / cette playlist : sautés (comme chez Spotify).
+        const src = opts.source;
+        if (src && (src.type === 'album' || src.type === 'playlist') && src.id) {
+          const hid = hiddenIn({ type: src.type, id: src.id });
+          if (hid.size) ({ tracks, start } = keep(tracks, start, (tr) => !hid.has(tr.id)));
+        }
+        // Mix et radios : jamais de titre « je n'aime pas ».
+        if (src?.type === 'mix') ({ tracks, start } = keep(tracks, start, (tr) => !isDisliked(tr.id, tr.disliked)));
         if (!tracks.length) return;
         let queue = tracks;
         let index = Math.max(0, Math.min(start, tracks.length - 1));
@@ -503,7 +525,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     void (async () => {
       try {
         const known = new Set(stateRef.current.queue.map((tr) => tr.id));
-        const more = (await client.instantMix(cur.id, 40)).filter((tr) => !known.has(tr.id)).slice(0, 20);
+        // Classés selon les goûts, sans titre « je n'aime pas ».
+        const more = await suggest(
+          client,
+          (await client.instantMix(cur.id, 60)).filter((tr) => !known.has(tr.id)),
+          20,
+        );
         // La file a pu changer pendant la requête : on n'ajoute que si ce titre est toujours le dernier.
         const now = stateRef.current;
         if (!more.length || now.queue[now.queue.length - 1]?.id !== cur.id) return;

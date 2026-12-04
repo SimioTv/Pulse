@@ -1,3 +1,4 @@
+import { useHiddenIn } from '../../state/likes';
 import { useEffect } from 'react';
 import { CollectionDownloadButton } from '../components/Actions';
 import { ActionRow, DetailHero, ErrorPage, LoadingPage } from '../components/Detail';
@@ -23,6 +24,7 @@ export function PlaylistPage({ id }: { id: string }) {
     }
   });
   useEffect(() => markOpened(id), [id]);
+  const hidden = useHiddenIn({ type: 'playlist', id });
 
   if (error && !data) return <ErrorPage message={error} onRetry={reload} />;
   if (!data) return <LoadingPage />;
@@ -30,6 +32,7 @@ export function PlaylistPage({ id }: { id: string }) {
   const { playlist, tracks } = data;
   const total = tracks.reduce((s, tr) => s + tr.durationMs, 0);
   const source = { type: 'playlist' as const, id: playlist.id, name: playlist.name };
+  const context = { type: 'playlist' as const, id: playlist.id };
   const isCurrent = player.source?.type === 'playlist' && player.source.id === playlist.id;
   const image = playlist.imageTag ? client.imageUrl(playlist.id, playlist.imageTag, 700) : undefined;
 
@@ -66,7 +69,13 @@ export function PlaylistPage({ id }: { id: string }) {
       />
       <div className="track-list">
         {tracks.map((tr, i) => (
-          <TrackRow key={`${tr.id}-${i}`} track={tr} onPlay={() => void player.playTracks(tracks, i, { source })} />
+          <TrackRow
+            key={`${tr.id}-${i}`}
+            track={tr}
+            context={context}
+            hidden={hidden.has(tr.id)}
+            onPlay={() => void player.playTracks(tracks, i, { source })}
+          />
         ))}
         {tracks.length === 0 && <p className="empty">{t('playlist.empty')}</p>}
       </div>

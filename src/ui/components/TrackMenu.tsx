@@ -8,12 +8,27 @@ import { usePlayer } from '../../state/player';
 import { toast } from '../../state/toast';
 import { downloadTracks, removeTrack, useTrackDownload } from '../../state/downloads';
 import { openAddToPlaylist } from './Actions';
+import {
+  clearDislikeLocally,
+  isDisliked,
+  setDisliked,
+  setExcluded,
+  setHidden,
+  useDisliked,
+  useExcluded,
+  useHiddenIn,
+  type Context,
+} from '../../state/likes';
+import { suggest } from '../../state/taste';
+import type { JellyfinClient } from '../../core/jellyfin/client';
 import { Cover } from './Cover';
 import {
   IconAlbum,
   IconArtist,
   IconClose,
+  IconDislike,
   IconDownload,
+  IconExclude,
   IconDownloaded,
   IconHeart,
   IconPlayNext,
@@ -28,18 +43,27 @@ import { t } from '../../i18n';
 interface MenuState {
   track: Track;
   queueIndex?: number;
+  /** Album ou playlist d'où le menu est ouvert : permet « Masquer dans cet album / cette playlist ». */
+  context?: Context;
 }
 let menu: MenuState | null = null;
 const subs = new Set<() => void>();
 
-export function openTrackMenu(track: Track, queueIndex?: number) {
-  menu = { track, queueIndex };
+export function openTrackMenu(track: Track, queueIndex?: number, context?: Context) {
+  menu = { track, queueIndex, context };
   subs.forEach((s) => s());
 }
 
 function closeMenu() {
   menu = null;
   subs.forEach((s) => s());
+}
+
+/** Aimer un titre efface son « je n'aime pas ». */
+async function undislike(client: JellyfinClient, id: string) {
+  if (!isDisliked(id)) return;
+  clearDislikeLocally(id);
+  await client.setDislike(id, false).catch(() => undefined);
 }
 
 /* ------------------------------------------------------------ bouton favori */
@@ -59,6 +83,7 @@ export function FavoriteButton({ id, initial, size = 24 }: { id: string; initial
         setFavoriteOverride(id, !fav);
         try {
           await client.setFavorite(id, !fav);
+          if (!fav) await undislike(client, id);
           toast(!fav ? t('fav.added') : t('fav.removed'));
         } catch {
           setFavoriteOverride(id, fav);
@@ -87,6 +112,9 @@ export function TrackMenuHost() {
   const player = usePlayer();
   const fav = useFavorite(state?.track.id, state?.track.isFavorite);
   const dl = useTrackDownload(state?.track.id);
+  const disliked = useDisliked(state?.track);
+  const hidden = useHiddenIn(state?.context);
+  const excluded = useExcluded(state?.track.id);
 
   useEffect(() => {
     if (!state) return;
@@ -94,7 +122,7 @@ export function TrackMenuHost() {
   }, [state]);
 
   if (!state) return null;
-  const { track, queueIndex } = state;
+  const { track, queueIndex, context } = state;
 
   const act = (fn: () => void) => () => {
     closeMenu();
@@ -127,6 +155,7 @@ export function TrackMenuHost() {
             setFavoriteOverride(track.id, !fav);
             try {
               await client.setFavorite(track.id, !fav);
+              if (!fav) await undislike(client, track.id);
               toast(!fav ? t('fav.added') : t('fav.removed'));
             } catch {
               setFavoriteOverride(track.id, fav);
@@ -152,7 +181,11 @@ export function TrackMenuHost() {
           className="sheet__item"
           onClick={act(async () => {
             try {
-              const mix = (await client.instantMix(track.id, 50)).filter((m) => m.id !== track.id);
+              const mix = await suggest(
+                client,
+                (await client.instantMix(track.id, 80)).filter((m) => m.id !== track.id),
+                50,
+              );
               await player.playTracks([track, ...mix], 0, {
                 source: { type: 'mix', name: t('menu.radioName', { title: track.title }) },
               });
@@ -173,6 +206,20 @@ export function TrackMenuHost() {
             <IconArtist /> {t('menu.goToArtist')}
           </button>
         )}
+        {context && (
+          <button className="sheet__item" onClick={act(() => setHidden(context, track.id, !hidden.has(track.id)))}>
+            <IconClose />{' '}
+            {hidden.has(track.id)
+              ? t(context.type === 'album' ? 'hide.showAlbum' : 'hide.showPlaylist')
+              : t(context.type === 'album' ? 'hide.album' : 'hide.playlist')}
+          </button>
+        )}
+        <button className="sheet__item" onClick={act(() => void setDisliked(client, track, !disliked))}>
+          <IconDislike /> {disliked ? t('dislike.remove') : t('dislike.add')}
+        </button>
+        <button className="sheet__item" onClick={act(() => setExcluded(track.id, !excluded))}>
+          <IconExclude /> {excluded ? t('exclude.remove') : t('exclude.add')}
+        </button>
         {queueIndex !== undefined && queueIndex !== player.index && (
           <button className="sheet__item" onClick={act(() => void player.removeAt(queueIndex))}>
             <IconClose /> {t('menu.removeFromQueue')}

@@ -8,6 +8,7 @@ import { TrackDownloadBadge } from './Actions';
 import { Cover } from './Cover';
 import { IconHeart, IconMore } from './Icons';
 import { openTrackMenu } from './TrackMenu';
+import { useDisliked, type Context } from '../../state/likes';
 import { t } from '../../i18n';
 
 function Equalizer({ playing }: { playing: boolean }) {
@@ -26,27 +27,34 @@ export const TrackRow = memo(function TrackRow({
   showCover = true,
   number,
   subtitle,
+  context,
+  hidden,
 }: {
   track: Track;
   onPlay: () => void;
   showCover?: boolean;
   number?: number;
   subtitle?: string;
+  /** Album ou playlist affiché : le menu propose alors « Masquer ici ». */
+  context?: Context;
+  /** Titre masqué dans cet album / cette playlist : grisé et sauté à la lecture. */
+  hidden?: boolean;
 }) {
   const client = useClient();
   const { id: currentId, isPlaying } = useNowPlaying();
   const fav = useFavorite(track.id, track.isFavorite);
   const active = currentId === track.id;
+  const disliked = useDisliked(track);
 
   return (
     <div
-      className={`track ${active ? 'is-active' : ''}`}
+      className={`track ${active ? 'is-active' : ''} ${hidden ? 'is-hidden' : ''}`}
       role="button"
       tabIndex={0}
       onClick={onPlay}
       onContextMenu={(e) => {
         e.preventDefault();
-        openTrackMenu(track);
+        openTrackMenu(track, undefined, context);
       }}
     >
       {showCover ? (
@@ -66,7 +74,11 @@ export const TrackRow = memo(function TrackRow({
         <span className="track__sub">
           <TrackDownloadBadge id={track.id} />
           {fav && <IconHeart size={13} filled className="track__fav" />}
-          {subtitle ?? track.artist}
+          {hidden
+            ? t(context?.type === 'playlist' ? 'hide.hiddenPlaylist' : 'hide.hiddenAlbum')
+            : disliked
+              ? t('dislike.badge')
+              : (subtitle ?? track.artist)}
         </span>
       </div>
       <span className="track__time">{formatTime(track.durationMs)}</span>
@@ -75,7 +87,7 @@ export const TrackRow = memo(function TrackRow({
         aria-label={t('common.moreOptions')}
         onClick={(e) => {
           e.stopPropagation();
-          openTrackMenu(track);
+          openTrackMenu(track, undefined, context);
         }}
       >
         <IconMore size={20} />

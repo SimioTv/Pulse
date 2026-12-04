@@ -190,6 +190,10 @@ export function mapTrack(i: Raw): Track {
     trackNumber: i.IndexNumber,
     discNumber: i.ParentIndexNumber,
     isFavorite: !!i.UserData?.IsFavorite,
+    disliked: i.UserData?.Likes === false,
+    genres: Array.isArray(i.Genres)
+      ? (i.Genres as unknown[]).filter((g): g is string => typeof g === 'string')
+      : undefined,
     playCount: i.UserData?.PlayCount,
     year: i.ProductionYear,
     gainDb: typeof i.NormalizationGain === 'number' ? i.NormalizationGain : undefined,
@@ -536,6 +540,7 @@ export class JellyfinClient {
     start?: number;
     favorites?: boolean;
     played?: boolean;
+    disliked?: boolean;
   }) {
     const r = await this.items({
       IncludeItemTypes: 'Audio',
@@ -545,7 +550,9 @@ export class JellyfinClient {
       StartIndex: opts.start ?? 0,
       Fields: TRACK_FIELDS,
       Filters:
-        [opts.favorites ? 'IsFavorite' : '', opts.played ? 'IsPlayed' : ''].filter(Boolean).join(',') || undefined,
+        [opts.favorites ? 'IsFavorite' : '', opts.played ? 'IsPlayed' : '', opts.disliked ? 'Dislikes' : '']
+          .filter(Boolean)
+          .join(',') || undefined,
     });
     return { items: r.Items.map(mapTrack), total: r.TotalRecordCount };
   }
@@ -689,6 +696,26 @@ export class JellyfinClient {
       ids: trackIds.join(','),
       userId: this.session.userId,
     });
+  }
+
+  /**
+   * « Je n'aime pas » (true) ou retrait de la note (false), enregistré sur le serveur pour ce compte :
+   * identique sur tous les appareils. Jellyfin 10.9+ (`/UserItems`), repli sur l'ancienne adresse.
+   */
+  async setDislike(itemId: string, dislike: boolean) {
+    const path = p`/UserItems/${itemId}/Rating`;
+    const legacy = p`/Users/${this.session.userId}/Items/${itemId}/Rating`;
+    try {
+      if (dislike) await this.post(path, undefined, { userId: this.session.userId, likes: false });
+      else await this.del(path, { userId: this.session.userId });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) {
+        if (dislike) await this.post(legacy, undefined, { likes: false });
+        else await this.del(legacy);
+      } else {
+        throw e;
+      }
+    }
   }
 
   async setFavorite(itemId: string, favorite: boolean) {

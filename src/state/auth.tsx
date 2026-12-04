@@ -1,5 +1,6 @@
 import { flush as flushVault } from '../platform/vault';
 import { clearSavedSession } from './player';
+import { resetTaste } from './taste';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ApiError,
@@ -176,6 +177,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await configureNative(null);
     clearCache();
     clearSavedSession();
+    resetTaste();
     await flushVault();
     setClient(null);
     setStatus('signedOut');
