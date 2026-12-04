@@ -12,6 +12,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 ### Corrigé
 
 - Lecteur : le nom de l'album n'est plus répété en bas quand il est déjà affiché en haut (lecture d'un album) ; il reste affiché pour une playlist ou un mix.
+- Lecteur : rangée du bas réorganisée, minuterie à gauche, paroles et file d'attente regroupées à droite.
 
 ### Sécurité
 

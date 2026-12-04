@@ -340,7 +340,17 @@ h3 {
   color: rgb(var(--ink) / 0.7);
   font-size: calc(12px * var(--fs));
 }
+/* Lune à gauche ; paroles et file regroupées à droite. */
+.full__footer-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .full__quality {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 0 8px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

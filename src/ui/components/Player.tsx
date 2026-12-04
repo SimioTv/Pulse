@@ -309,18 +309,20 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
           <SleepButton />
           {/* L'album n'est rappelé ici que s'il n'est pas déjà affiché en haut (lecture d'une playlist, d'un mix…). */}
           <span className="full__quality">{(p.source?.name ?? cur.album) === cur.album ? '' : cur.album}</span>
-          <button
-            className={`icon-btn lyrics-btn ${lyricsState.status === 'ready' ? 'has-lyrics' : ''} ${
-              lyricsState.status === 'none' ? 'is-dim' : ''
-            }`}
-            onClick={() => setShowLyrics(true)}
-            aria-label={t('lyrics.title')}
-          >
-            <IconLyrics />
-          </button>
-          <button className="icon-btn" onClick={() => setShowQueue(true)} aria-label={t('player.queue')}>
-            <IconQueue />
-          </button>
+          <div className="full__footer-end">
+            <button
+              className={`icon-btn lyrics-btn ${lyricsState.status === 'ready' ? 'has-lyrics' : ''} ${
+                lyricsState.status === 'none' ? 'is-dim' : ''
+              }`}
+              onClick={() => setShowLyrics(true)}
+              aria-label={t('lyrics.title')}
+            >
+              <IconLyrics />
+            </button>
+            <button className="icon-btn" onClick={() => setShowQueue(true)} aria-label={t('player.queue')}>
+              <IconQueue />
+            </button>
+          </div>
         </div>
       </div>
 
