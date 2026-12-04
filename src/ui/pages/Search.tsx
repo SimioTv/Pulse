@@ -10,6 +10,7 @@ import { useClient } from '../../state/auth';
 import { useQuery } from '../../state/cache';
 import { usePlayer } from '../../state/player';
 import { t } from '../../i18n';
+import { RequestSection } from '../components/Requests';
 
 let lastTerm = '';
 
@@ -116,6 +117,7 @@ export function SearchPage() {
           ))}
         </Shelf>
       )}
+      {(data || error) && <RequestSection term={debounced} />}
     </div>
   );
 }

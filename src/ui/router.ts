@@ -12,6 +12,7 @@ export type Route =
   | { name: 'appearance' }
   | { name: 'licenses' }
   | { name: 'liked' }
+  | { name: 'requests' }
   | { name: 'browseArtists' }
   | { name: 'genre'; id: string; title: string };
 
@@ -34,6 +35,8 @@ export function parse(hash: string): Route {
       return { name: 'settings' };
     case 'liked':
       return { name: 'liked' };
+    case 'requests':
+      return { name: 'requests' };
     case 'browse':
       return { name: 'browseArtists' };
     case 'genre':

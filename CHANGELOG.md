@@ -2,6 +2,16 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.8.0] — 2026-12-04
+
+### Ajouté
+
+- **Demandes d'albums** via le plugin serveur Portal (facultatif). Pulse interroge `GET /Portal/Capabilities` au démarrage et au retour au premier plan ; sans Portal, sans service relié et joignable, ou sans droit, rien n'apparaît.
+  - Rechercher : section « Pas dans ta bibliothèque ? » ; la recherche dans le catalogue (Lidarr) ne part qu'au toucher, pour ne pas solliciter le service à chaque lettre. Chaque résultat indique _Demander_, _Demandé_ ou _Disponible_ ; quota restant affiché.
+  - Page **Mes demandes** (`#/requests`, Réglages › Demandes) : état de chaque demande, annulation tant qu'elle attend, ouverture de l'album une fois ajouté.
+  - Pop-up à l'ouverture pour les demandes ajoutées, refusées (avec le motif) ou retardées ; marquées lues ensuite.
+- Visuels du catalogue servis par Jellyfin (`Portal/Image/<clé>`) : la politique de sécurité verrouillée sur le serveur reste inchangée.
+
 ## [0.7.2] — 2026-12-03
 
 ### Ajouté
