@@ -22,6 +22,8 @@ export interface Settings {
   autoplay: boolean;
   /** Fondu entre les titres, en secondes (0 = désactivé, par défaut). */
   crossfade: number;
+  /** Proposer le récap du mois (et de l'année en janvier) à la première ouverture. */
+  recapPopup: boolean;
   /** Place maximale des téléchargements, en Go (0 = illimité). */
   downloadQuotaGb: number;
   normalize: boolean;
@@ -53,6 +55,7 @@ const DEFAULTS: Settings = {
   sleepFinishTrack: true,
   autoplay: true,
   crossfade: 0,
+  recapPopup: true,
   downloadQuotaGb: 0,
   normalize: true,
   resumeOnStart: true,

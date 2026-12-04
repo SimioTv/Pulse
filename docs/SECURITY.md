@@ -176,6 +176,10 @@ Vérifié sans problème : rien n'est envoyé au serveur ni ailleurs (calcul sur
 
 Vérifié sans problème : durée reçue de l'interface bornée de 0 à 12 s côté natif et côté réglages ; aucune permission, aucune requête réseau ; minuterie de volume active seulement pendant la lecture avec l'option, arrêtée à la destruction du service.
 
+## Audit de la 0.8.0 — compléments (récap proposé, poignée des feuilles, licences)
+
+Vérifié sans problème : la période déjà proposée est rangée dans le coffre chiffré ; le récap est calculé sur le téléphone, rien n'est envoyé ; la poignée ne fait que fermer la feuille (aucune action irréversible) ; la page des licences ne charge aucune ressource extérieure (adresses affichées en texte, non cliquables).
+
 ## Risques acceptés
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.

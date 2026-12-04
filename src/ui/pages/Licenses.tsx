@@ -24,18 +24,35 @@ const COMPONENTS: { name: string; license: string; holder: string; url: string }
     url: 'https://github.com/ionic-team/capacitor',
   },
   {
-    name: 'AndroidX Media3 (ExoPlayer, Session, HLS)',
+    name: 'AndroidX Media3 (ExoPlayer, HLS, Session, DataSource, Database, Extractor)',
     license: 'Apache 2.0',
     holder: 'The Android Open Source Project',
     url: 'https://github.com/androidx/media',
   },
   {
-    name: 'AndroidX (AppCompat, Core, SplashScreen)',
+    name: 'AndroidX (AppCompat, Core, Activity, Fragment, CoordinatorLayout, WebKit, SplashScreen, Annotation, Collection)',
     license: 'Apache 2.0',
     holder: 'The Android Open Source Project',
     url: 'https://developer.android.com/jetpack/androidx',
   },
-  { name: 'Guava', license: 'Apache 2.0', holder: 'Google LLC', url: 'https://github.com/google/guava' },
+  {
+    name: 'Guava (failureaccess, ListenableFuture)',
+    license: 'Apache 2.0',
+    holder: 'Google LLC',
+    url: 'https://github.com/google/guava',
+  },
+  {
+    name: 'JSpecify, Error Prone, J2ObjC (annotations)',
+    license: 'Apache 2.0',
+    holder: 'The JSpecify Authors, Google LLC',
+    url: 'https://github.com/jspecify/jspecify',
+  },
+  {
+    name: 'Checker Framework (annotations)',
+    license: 'MIT',
+    holder: 'Checker Framework developers',
+    url: 'https://github.com/typetools/checker-framework',
+  },
 ];
 
 export function LicensesPage() {

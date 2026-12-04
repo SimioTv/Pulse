@@ -1242,12 +1242,27 @@ h3 {
   }
 }
 .sheet__grip {
+  display: block;
   width: 38px;
   height: 4px;
   border-radius: calc(2px * var(--radius-k));
   background: rgb(var(--ink) / 0.25);
-  margin: 2px auto 10px;
 }
+/* Zone tactile de la poignée : toute la largeur, sans décaler le contenu de la feuille. */
+.sheet__grip-zone {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 30px;
+  margin: -10px 0 2px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: grab;
+  touch-action: none;
+}
+
 .sheet__head {
   display: flex;
   align-items: center;
@@ -3303,4 +3318,48 @@ html[data-keyboard] .content {
 }
 .recap .chips--inline {
   padding: 0 16px;
+}
+
+/* Récap proposé à l'ouverture */
+.recap-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 12px 8px;
+}
+.recap-pop h2 {
+  margin: 0;
+  font-size: calc(22px * var(--fs));
+  font-weight: 800;
+}
+.recap-pop__minutes {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.recap-pop__minutes strong {
+  font-size: calc(40px * var(--fs));
+  font-weight: 800;
+  color: var(--accent-text);
+}
+.recap-pop__minutes span,
+.recap-pop__row small,
+.recap-pop__row span {
+  color: var(--muted);
+}
+.recap-pop__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.recap-pop__row div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.recap-pop__row strong,
+.recap-pop__row span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

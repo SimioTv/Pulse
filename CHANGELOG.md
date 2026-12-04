@@ -8,6 +8,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 
 - **Quatre nouvelles langues** : espagnol (Espagne), allemand, portugais (Portugal) et italien, en plus du français et de l'anglais. Tutoiement comme en français, termes courants des applications de musique. Un fichier complet par langue (`src/i18n/locales/`) : un texte manquant est une erreur de typage ; les tests vérifient les variables `{…}` et les pluriels. Langue du téléphone détectée automatiquement ; textes natifs (widgets, notifications de téléchargement, Android Auto) traduits aussi. Notes de version : anglais à défaut de traduction.
 - **Fondu entre les titres** (Réglages › Lecture, désactivé par défaut ; 3, 5, 8 ou 12 s) : le volume baisse sur la fin d'un titre et remonte au début du suivant (`Fader`, côté natif, aussi écran éteint et depuis Android Auto). Pas de chevauchement (un seul lecteur) ; jamais entre deux titres consécutifs d'un même album, en répétition d'un titre ni en fin de file ; combiné avec la normalisation du volume.
+- **Récap proposé chaque mois** : à la première ouverture d'un nouveau mois, « Ton récap de novembre est prêt » (minutes, titre et artiste du mois) ; en janvier, l'année écoulée à la place de décembre. Une seule fois par période, seulement à partir de 10 écoutes, jamais par-dessus une autre fenêtre. Désactivable (Réglages › Stockage › Afficher le récap chaque mois).
 - **Récap du mois et de l'année** (Accueil › Ton récap, ou `#/recap/AAAA-MM` / `#/recap/AAAA`) : minutes écoutées, titres et artistes différents, jour préféré, titres, artistes, albums les plus écoutés et genres ; « Écouter mes titres du mois / de l'année ». D'après un **journal d'écoute** tenu par Pulse (`state/journal.ts`) : une écoute compte à partir de 30 secondes réellement écoutées ; un enregistrement chiffré par mois et par compte dans IndexedDB, sous un nom opaque ; titres exclus de mes goûts ignorés ; écrit au passage en arrière-plan ; « Effacer l'historique d'écoute » dans Réglages › Stockage. Calcul testé (`core/recap.ts`). Les écoutes lancées depuis Android Auto alors que l'écran de Pulse n'a jamais été ouvert ne sont pas comptées.
 - **J'aime / Je n'aime pas / Masquer / Exclure** (inspiré de Spotify) :
   - « Je n'aime pas ce titre » : note Jellyfin `Likes = false` (`/UserItems/{id}/Rating`, repli sur l'ancienne adresse), donc la même sur tous les appareils ; le titre n'est plus jamais proposé (mix, radios, lecture continue, accueil) et son cœur est retiré ; aimer un titre efface son « je n'aime pas ».
@@ -21,6 +22,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 ### Corrigé
 
 - Lecteur : le nom de l'album n'est plus répété en bas quand il est déjà affiché en haut (lecture d'un album) ; il reste affiché pour une playlist ou un mix.
+- Feuilles (Nouveautés, menus…) : la poignée grise ferme la feuille d'un toucher, ou en la tirant vers le bas.
+- Licences : liste complétée (modules Media3 et AndroidX utilisés, dépendances de Guava : JSpecify, Error Prone, J2ObjC, Checker Framework).
 - Lecteur : rangée du bas réorganisée, minuterie à gauche, paroles et file d'attente regroupées à droite.
 
 ### Sécurité

@@ -84,6 +84,7 @@ function Toggle({
   setting: keyof Pick<
     Settings,
     | 'normalize'
+    | 'recapPopup'
     | 'resumeOnStart'
     | 'downloadWifiOnly'
     | 'downloadExtras'
@@ -413,6 +414,7 @@ export function SettingsPage() {
             toast(t('settings.cacheCleared'));
           }}
         />
+        <Toggle title={t('recap.popup')} hint={t('recap.popupHint')} setting="recapPopup" />
         <Row
           title={t('recap.clear')}
           hint={t('recap.clearHint')}

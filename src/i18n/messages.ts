@@ -375,6 +375,17 @@ export const MESSAGES = {
     { one: '{n} seconde', other: '{n} secondes' },
     { one: '{n} second', other: '{n} seconds' },
   ],
+  'recap.popup': ['Afficher le récap chaque mois', 'Show the recap every month'],
+  'recap.popupHint': [
+    "À la première ouverture d'un nouveau mois (en janvier : l'année écoulée)",
+    'The first time you open Pulse in a new month (in January: the past year)',
+  ],
+  'recap.readyMonth': ['Ton récap de {month} est prêt', 'Your {month} recap is ready'],
+  'recap.readyYear': ['Ton année {year} en musique', 'Your {year} in music'],
+  'recap.topTrack': ['Ton titre', 'Your top track'],
+  'recap.topArtist': ['Ton artiste', 'Your top artist'],
+  'recap.later': ['Plus tard', 'Later'],
+  'recap.see': ['Voir mon récap', 'See my recap'],
   'settings.sleepFinish': ['Laisser finir le titre', 'Let the track finish'],
   'settings.sleepFinishHint': [
     'Quand le délai est écoulé, la musique s’arrête à la fin du morceau en cours',

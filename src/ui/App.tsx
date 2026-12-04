@@ -1,3 +1,4 @@
+import { RecapOnLaunch } from './components/RecapOnLaunch';
 import { RecapPage } from './pages/Recap';
 import { CarMode } from './components/CarMode';
 import { initCarMode, refreshConnected, useCarMode } from '../state/car';
@@ -161,6 +162,7 @@ function Shell() {
       <SheetHost />
       <Toast />
       <WhatsNewOnUpdate />
+      <RecapOnLaunch />
     </div>
   );
 }

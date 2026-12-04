@@ -97,3 +97,17 @@ export function computeRecap(
     busiestDay: maxDay > 0 ? days.indexOf(maxDay) : null,
   };
 }
+
+/** Nombre d'écoutes minimum pour proposer un récap automatiquement. */
+export const MIN_PLAYS_FOR_POPUP = 10;
+
+/**
+ * Récap à proposer à l'ouverture : celui du mois précédent, sauf en janvier où c'est celui de l'année écoulée
+ * (il remplace celui de décembre). Null s'il a déjà été proposé.
+ */
+export function recapToOffer(now: Date, lastOffered: string | undefined): string | null {
+  const y = now.getFullYear();
+  const m = now.getMonth(); // 0 = janvier
+  const period = m === 0 ? String(y - 1) : `${y}-${String(m).padStart(2, '0')}`;
+  return period === lastOffered ? null : period;
+}

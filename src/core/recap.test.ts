@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeRecap, type Listen, type ListenTrack } from './recap';
+import { computeRecap, recapToOffer, type Listen, type ListenTrack } from './recap';
 
 const tracks: Record<string, ListenTrack> = {
   a: { title: 'A', artist: 'Kikesa', album: 'Rubi', albumId: 'r', genres: ['Rap'] },
@@ -39,5 +39,12 @@ describe('récap', () => {
     const r = computeRecap([], tracks);
     expect(r.plays).toBe(0);
     expect(r.busiestDay === null ? 'null' : 'x').toBe('null');
+  });
+
+  it('propose le mois précédent, ou l’année écoulée en janvier, une seule fois', () => {
+    expect(recapToOffer(new Date(2026, 11, 4), undefined)).toBe('2026-11');
+    expect(recapToOffer(new Date(2027, 0, 2), '2026-11')).toBe('2026');
+    expect(recapToOffer(new Date(2027, 0, 20), '2026') ?? 'déjà vu').toBe('déjà vu');
+    expect(recapToOffer(new Date(2027, 1, 1), '2026')).toBe('2027-01');
   });
 });

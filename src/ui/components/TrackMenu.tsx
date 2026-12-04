@@ -22,6 +22,7 @@ import {
 import { suggest } from '../../state/taste';
 import type { JellyfinClient } from '../../core/jellyfin/client';
 import { Cover } from './Cover';
+import { SheetGrip } from './Sheet';
 import {
   IconAlbum,
   IconArtist,
@@ -132,7 +133,7 @@ export function TrackMenuHost() {
   return (
     <div className="sheet-backdrop" onClick={closeMenu}>
       <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t('common.actions')}>
-        <div className="sheet__grip" />
+        <SheetGrip onClose={closeMenu} />
         <div className="sheet__head">
           <Cover src={client.imageUrl(track.imageId, track.imageTag, 120)} className="cover--sm" />
           <div className="sheet__titles">
