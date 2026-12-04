@@ -13,6 +13,7 @@ export type Route =
   | { name: 'licenses' }
   | { name: 'liked' }
   | { name: 'browseArtists' }
+  | { name: 'recap'; period?: string }
   | { name: 'genre'; id: string; title: string };
 
 export function parse(hash: string): Route {
@@ -34,6 +35,8 @@ export function parse(hash: string): Route {
       return { name: 'settings' };
     case 'liked':
       return { name: 'liked' };
+    case 'recap':
+      return { name: 'recap', period: parts[1] };
     case 'browse':
       return { name: 'browseArtists' };
     case 'genre':
@@ -47,7 +50,7 @@ export type Tab = 'home' | 'search' | 'library' | 'settings';
 
 /** Section à laquelle appartient une page ; null pour les pages de détail (album, artiste, playlist). */
 export function sectionOf(name: Route['name']): Tab | null {
-  if (name === 'home') return 'home';
+  if (name === 'home' || name === 'recap') return 'home';
   if (name === 'search' || name === 'genre') return 'search';
   if (name === 'library' || name === 'liked' || name === 'browseArtists') return 'library';
   if (name === 'settings' || name === 'appearance' || name === 'licenses') return 'settings';

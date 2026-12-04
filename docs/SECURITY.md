@@ -162,6 +162,16 @@ Vérifié sans problème : récepteur des connexions enregistré à l'exécution
 
 Vérifié sans problème : profil de goûts calculé en mémoire seulement (jamais écrit), effacé à la déconnexion ; aucune donnée envoyée ailleurs qu'au serveur Jellyfin ; valeurs lues du coffre vérifiées (types) avant usage.
 
+## Audit de la 0.8.0 — étape 6 : journal d'écoute et récap
+
+| #   | Constat                                                   | Gravité | Correction                                                                                                                                             |
+| --- | --------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Historique d'écoute : donnée la plus personnelle de l'app | Moyenne | Chiffré dès sa création (AES-GCM, clé du coffre), un enregistrement par mois sous un nom opaque (HMAC du compte et du mois) ; jamais écrit sans coffre |
+| 2   | Droit à l'oubli                                           | Faible  | « Effacer l'historique d'écoute » dans les réglages (tous les comptes)                                                                                 |
+| 3   | Mélange entre comptes du même téléphone                   | Faible  | Journal séparé par compte ; changé à la connexion, vidé de la mémoire à la déconnexion                                                                 |
+
+Vérifié sans problème : rien n'est envoyé au serveur ni ailleurs (calcul sur le téléphone) ; contenu relu vérifié (forme des écoutes) ; base IndexedDB exclue des sauvegardes comme le reste du stockage de l'app ; seules les métadonnées utiles au récap sont gardées (titre, artiste, album, pochette, genres), aucun chemin ni adresse.
+
 ## Risques acceptés
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.

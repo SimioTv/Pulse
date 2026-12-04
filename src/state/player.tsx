@@ -16,6 +16,7 @@ import { isCellular, isOnline } from '../platform/network';
 import { useClient } from './auth';
 import { hiddenIn, isDisliked } from './likes';
 import { suggest } from './taste';
+import { logListen, MIN_LISTEN_MS, updateListen } from './journal';
 import { vaultGet, vaultRemove, vaultSet } from '../platform/vault';
 import { isDownloaded } from './downloads';
 import { getSettings, onSettingsChange } from './settings';
@@ -350,12 +351,40 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [resync],
   );
 
+  // Journal d'écoute (récap) : temps réellement écouté par titre ; une écoute compte à partir de 30 s.
+  const listen = useRef<{
+    id: string | null;
+    startedAt: number;
+    playedMs: number;
+    lastPos: number;
+    ref: Promise<{ ym: string; index: number } | null> | null;
+  }>({ id: null, startedAt: 0, playedMs: 0, lastPos: 0, ref: null });
+  const track = useCallback((s: NativeState) => {
+    const l = listen.current;
+    if (s.mediaId !== l.id) {
+      if (l.ref) void l.ref.then((r) => r && updateListen(r, l.playedMs));
+      listen.current = { id: s.mediaId ?? null, startedAt: Date.now(), playedMs: 0, lastPos: s.positionMs, ref: null };
+      return;
+    }
+    const delta = s.positionMs - l.lastPos;
+    l.lastPos = s.positionMs;
+    // Avance normale seulement (pas de saut dans le titre, pas de retour en arrière).
+    if (s.isPlaying && delta > 0 && delta < 5000) l.playedMs += delta;
+    if (!l.ref && l.playedMs >= MIN_LISTEN_MS && l.id) {
+      const cur = stateRef.current.queue[s.index];
+      if (cur && cur.id === l.id) l.ref = logListen(cur, l.startedAt, l.playedMs);
+    } else if (l.ref && !s.isPlaying) {
+      void l.ref.then((r) => r && updateListen(r, l.playedMs));
+    }
+  }, []);
+
   // Écoute du service natif + restauration de la file au démarrage.
   useEffect(() => {
     let handle: { remove: () => Promise<void> } | undefined;
     let disposed = false;
     const onState = (s: NativeState) => {
       lastEvent.current = s;
+      track(s);
       // Durée inconnue du lecteur (début de flux) : on prend celle annoncée par Jellyfin.
       const known = stateRef.current.queue[s.index]?.durationMs ?? 0;
       setPosition({

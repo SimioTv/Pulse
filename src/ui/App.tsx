@@ -1,5 +1,8 @@
+import { RecapPage } from './pages/Recap';
 import { CarMode } from './components/CarMode';
 import { initCarMode, refreshConnected, useCarMode } from '../state/car';
+import { flushJournal } from '../state/journal';
+import { flush as flushVault } from '../platform/vault';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -53,6 +56,8 @@ function Page({ route }: { route: Route }) {
       return <LikedPage />;
     case 'browseArtists':
       return <BrowseArtistsPage />;
+    case 'recap':
+      return <RecapPage period={route.period} />;
     case 'genre':
       return <GenrePage id={route.id} name={route.title} />;
     default:
@@ -197,6 +202,11 @@ export default function App() {
       void refreshSystemInfo();
       void refreshConnected();
     });
+    // Passage en arrière-plan : le journal d'écoute et le coffre sont écrits tout de suite.
+    const pause = CapApp.addListener('pause', () => {
+      void flushJournal();
+      void flushVault();
+    });
 
     // Bouton Retour Android : ferme ce qui est ouvert, sinon revient en arrière,
     // sinon met l'app en arrière-plan (la musique continue).
@@ -212,6 +222,7 @@ export default function App() {
     return () => {
       void sub.then((s) => s.remove());
       void resume.then((s) => s.remove());
+      void pause.then((s) => s.remove());
     };
   }, []);
 

@@ -1,6 +1,7 @@
 import { flush as flushVault } from '../platform/vault';
 import { clearSavedSession } from './player';
 import { resetTaste } from './taste';
+import { flushJournal, setJournalAccount } from './journal';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ApiError,
@@ -81,6 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         lockToServer(session.serverUrl);
         await configureNative(c);
         setDownloadsAccount(accountKey(session.serverUrl, session.userId));
+        setJournalAccount(accountKey(session.serverUrl, session.userId));
         setClient(c);
         setStatus('signedIn');
         void recoverOrphans(c);
@@ -127,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       lockToServer(session.serverUrl);
       await configureNative(c);
       setDownloadsAccount(accountKey(session.serverUrl, session.userId));
+      setJournalAccount(accountKey(session.serverUrl, session.userId));
       setClient(c);
       setStatus('signedIn');
       void recoverOrphans(c);
@@ -178,6 +181,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearCache();
     clearSavedSession();
     resetTaste();
+    await flushJournal();
+    setJournalAccount(undefined);
     await flushVault();
     setClient(null);
     setStatus('signedOut');

@@ -5,7 +5,7 @@ import type { Artist, Track } from '../../core/jellyfin/types';
 import { Avatar } from '../components/Actions';
 import { AlbumCard, ArtistCard, HScroll, PlaylistCard, Shelf, SkeletonRow } from '../components/Cards';
 import { Cover } from '../components/Cover';
-import { IconHeart, IconMore, IconOffline, IconShuffle } from '../components/Icons';
+import { IconHeart, IconMore, IconOffline, IconChart, IconShuffle } from '../components/Icons';
 import { useRefreshHandler } from '../elastic';
 import { openTrackMenu } from '../components/TrackMenu';
 import { useNetwork } from '../../platform/network';
@@ -256,6 +256,16 @@ function OnlineHome({ filter }: { filter: Filter }) {
             <AlbumCard key={a.id} album={a} />
           ))}
         </Shelf>
+      )}
+
+      {filter === 'all' && (
+        <button className="mix-banner mix-banner--recap" onClick={() => navigate('/recap')}>
+          <IconChart size={28} />
+          <div>
+            <strong>{t('recap.title')}</strong>
+            <span>{t('recap.homeHint')}</span>
+          </div>
+        </button>
       )}
 
       {filter === 'all' && (

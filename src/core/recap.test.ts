@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { computeRecap, type Listen, type ListenTrack } from './recap';
+
+const tracks: Record<string, ListenTrack> = {
+  a: { title: 'A', artist: 'Kikesa', album: 'Rubi', albumId: 'r', genres: ['Rap'] },
+  b: { title: 'B', artist: 'Kikesa, Ami', album: 'Rubi', albumId: 'r', genres: ['Rap', 'Pop'] },
+  c: { title: 'C', artist: 'Autre', album: 'X', albumId: 'x', genres: ['Jazz'] },
+};
+const day = (d: number) => new Date(2026, 11, d, 12).getTime();
+const listens: Listen[] = [
+  [day(1), 'a', 180000],
+  [day(1), 'a', 180000],
+  [day(2), 'b', 120000],
+  [day(3), 'c', 60000],
+];
+
+describe('récap', () => {
+  it('compte minutes, écoutes et classements', () => {
+    const r = computeRecap(listens, tracks);
+    expect(r.minutes).toBe(9);
+    expect(r.plays).toBe(4);
+    expect(r.distinctTracks).toBe(3);
+    expect(r.topTracks[0].item.id).toBe('a');
+    expect(r.topTracks[0].plays).toBe(2);
+    expect(r.topArtists[0].item.name).toBe('Kikesa');
+    expect(r.topArtists[0].plays).toBe(3);
+    expect(r.topAlbums[0].item.name).toBe('Rubi');
+    expect(r.topGenres[0].item.name).toBe('Rap');
+    expect(r.busiestDay).toBe(new Date(day(1)).getDay());
+  });
+
+  it('ignore les titres exclus de mes goûts', () => {
+    const r = computeRecap(listens, tracks, new Set(['a']));
+    expect(r.plays).toBe(2);
+    expect(r.topTracks[0].item.id === 'a' ? 'a présent' : 'ok').toBe('ok');
+  });
+
+  it('période vide', () => {
+    const r = computeRecap([], tracks);
+    expect(r.plays).toBe(0);
+    expect(r.busiestDay === null ? 'null' : 'x').toBe('null');
+  });
+});

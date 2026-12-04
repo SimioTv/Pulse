@@ -3196,3 +3196,111 @@ html[data-keyboard] .content {
 .track.is-hidden .track__time {
   color: var(--faint);
 }
+
+/* --------------------------------------------------------------- récap */
+.recap__period {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 8px;
+}
+.recap__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.recap__nav strong {
+  font-size: calc(20px * var(--fs));
+  font-weight: 800;
+}
+.recap__next svg {
+  transform: scaleX(-1);
+}
+.recap__next:disabled {
+  opacity: 0.3;
+}
+.recap__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 8px 16px;
+}
+.recap__stats div {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.recap__stats strong {
+  font-size: calc(24px * var(--fs));
+  font-weight: 800;
+  color: var(--accent-text);
+}
+.recap__stats span {
+  font-size: var(--text-caption);
+  color: var(--muted);
+}
+.recap__note {
+  padding: 4px 16px;
+  color: var(--muted);
+  font-size: var(--text-body-sm);
+}
+.recap__play {
+  margin: 8px 16px 0;
+  width: calc(100% - 32px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.recap__h {
+  font-size: calc(20px * var(--fs));
+  font-weight: 800;
+  margin: 24px 16px 8px;
+}
+.recap__list {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.recap__list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+}
+.recap__list li.is-link {
+  cursor: pointer;
+}
+.recap__rank {
+  width: 22px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--muted);
+}
+.recap__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.recap__text strong,
+.recap__text span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recap__text span,
+.recap__plays {
+  color: var(--muted);
+  font-size: var(--text-body-sm);
+}
+.recap .chips--inline {
+  padding: 0 16px;
+}

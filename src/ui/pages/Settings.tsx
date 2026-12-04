@@ -23,6 +23,7 @@ import { toast } from '../../state/toast';
 import { leaveSettings, navigate } from '../router';
 import { formatTime } from '../../core/format';
 import { PulseCar, toggleCarDevice, useCarDevices } from '../../state/car';
+import { clearJournal } from '../../state/journal';
 import type { CarDevice } from '../../platform/car';
 import { Sheet } from '../components/Sheet';
 import { LANGS, t, type LangSetting } from '../../i18n';
@@ -391,6 +392,23 @@ export function SettingsPage() {
             clearCache();
             toast(t('settings.cacheCleared'));
           }}
+        />
+        <Row
+          title={t('recap.clear')}
+          hint={t('recap.clearHint')}
+          danger
+          onClick={() =>
+            openSheet((close) => (
+              <ConfirmSheet
+                title={t('recap.clearTitle')}
+                message={t('recap.clearMessage')}
+                confirm={t('common.delete')}
+                danger
+                onConfirm={() => void clearJournal().then(() => toast(t('recap.cleared')))}
+                onClose={close}
+              />
+            ))
+          }
         />
       </Group>
 
