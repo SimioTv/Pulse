@@ -1,3 +1,5 @@
+import { flush as flushVault } from '../platform/vault';
+import { clearSavedSession } from './player';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ApiError,
@@ -171,11 +173,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await SecureStore.remove({ key: SESSION_KEY });
     await configureNative(null);
     clearCache();
-    try {
-      localStorage.removeItem('pulse.lastSession');
-    } catch {
-      /* ignore */
-    }
+    clearSavedSession();
+    await flushVault();
     setClient(null);
     setStatus('signedOut');
     // Repart d'une page neuve (politique de sécurité, mémoire, état de l'interface).

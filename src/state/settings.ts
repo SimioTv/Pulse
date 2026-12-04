@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { Quality } from '../core/jellyfin/client';
 import type { LangSetting } from '../i18n';
 import { LANGS, t } from '../i18n';
+import { vaultGet, vaultSet } from '../platform/vault';
 
 export type LibraryView = 'list' | 'grid';
 
@@ -154,60 +155,42 @@ export const quotaLabel = (gb: number) => (gb > 0 ? t('units.gb', { v: gb }) : t
 
 /* ------------------------------------------------------------------ « Récents » de la bibliothèque */
 
-const OPENED_KEY = 'pulse.opened';
-let opened: Record<string, number> = (() => {
-  try {
-    return JSON.parse(localStorage.getItem(OPENED_KEY) ?? '{}');
-  } catch {
-    return {};
-  }
-})();
+// Pages ouvertes et épingles en disent long sur les goûts : rangées dans le coffre chiffré.
+function readOpened(): Record<string, number> {
+  const v = vaultGet<Record<string, number>>('opened');
+  return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+}
 
 export function markOpened(id: string) {
-  opened = { ...opened, [id]: Date.now() };
-  const entries = Object.entries(opened)
+  const entries = Object.entries({ ...readOpened(), [id]: Date.now() })
     .sort((a, b) => b[1] - a[1])
     .slice(0, 300);
-  opened = Object.fromEntries(entries);
-  try {
-    localStorage.setItem(OPENED_KEY, JSON.stringify(opened));
-  } catch {
-    /* ignore */
-  }
+  vaultSet('opened', Object.fromEntries(entries));
 }
 
 export function openedAt(id: string) {
-  return opened[id] ?? 0;
+  const at = readOpened()[id];
+  return typeof at === 'number' ? at : 0;
 }
 
 /* ------------------------------------------------------------------ épingles */
 
-const PIN_KEY = 'pulse.pins';
-let pins: string[] = (() => {
-  try {
-    return JSON.parse(localStorage.getItem(PIN_KEY) ?? '["liked"]');
-  } catch {
-    return ['liked'];
-  }
-})();
+const DEFAULT_PINS: string[] = ['liked'];
+function readPins(): string[] {
+  const v = vaultGet<string[]>('pins');
+  return Array.isArray(v) && v.every((x) => typeof x === 'string') ? v : DEFAULT_PINS;
+}
 const pinSubs = new Set<() => void>();
 
 export function togglePin(id: string) {
-  pins = pins.includes(id) ? pins.filter((p) => p !== id) : [...pins, id];
-  try {
-    localStorage.setItem(PIN_KEY, JSON.stringify(pins));
-  } catch {
-    /* ignore */
-  }
+  const pins = readPins();
+  vaultSet('pins', pins.includes(id) ? pins.filter((p) => p !== id) : [...pins, id]);
   pinSubs.forEach((s) => s());
 }
 
 export function usePins() {
-  return useSyncExternalStore(
-    (cb) => {
-      pinSubs.add(cb);
-      return () => pinSubs.delete(cb);
-    },
-    () => pins,
-  );
+  return useSyncExternalStore((cb) => {
+    pinSubs.add(cb);
+    return () => pinSubs.delete(cb);
+  }, readPins);
 }

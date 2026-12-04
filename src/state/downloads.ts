@@ -5,6 +5,7 @@ import type { Album, Playlist, Track } from '../core/jellyfin/types';
 import { Downloads, type NativeDownload } from '../platform/downloads';
 import { getSettings, onSettingsChange, quotaLabel } from './settings';
 import { toast } from './toast';
+import { onVaultWriteError, vaultGet, vaultNames, vaultRemove, vaultSet } from '../platform/vault';
 import { estimateTrackBytes, fitInQuota, GB } from '../core/quota';
 import { locale, t } from '../i18n';
 
@@ -35,8 +36,9 @@ interface OfflineDb {
   singles: string[];
 }
 
-const LEGACY_KEY = 'pulse.offline';
-const PREFIX = 'pulse.offline:';
+/** Noms dans le coffre chiffré (bibliothèque hors ligne d'un compte, et celle des versions ≤ 0.6). */
+const OFFLINE = 'offline:';
+const OFFLINE_LEGACY = 'offline-legacy';
 const empty = (): OfflineDb => ({ tracks: {}, collections: {}, singles: [] });
 /** Compte connecté (« utilisateur@serveur ») ; aucun tant que la session n'est pas chargée. */
 let account: string | undefined;
@@ -57,39 +59,28 @@ async function refreshExtras() {
 const subs = new Set<() => void>();
 let pollTimer: ReturnType<typeof setInterval> | undefined;
 
-function parse(raw: string | null): OfflineDb | undefined {
-  if (!raw) return undefined;
-  try {
-    return { ...empty(), ...JSON.parse(raw) };
-  } catch {
-    return undefined;
-  }
+function parse(stored: unknown): OfflineDb | undefined {
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return undefined;
+  const db = { ...empty(), ...(stored as Partial<OfflineDb>) };
+  return db.tracks && typeof db.tracks === 'object' ? db : undefined;
 }
 
 function load(key: string): OfflineDb {
-  try {
-    let raw = localStorage.getItem(PREFIX + key);
-    if (!raw) {
-      // Versions ≤ 0.6 : une seule bibliothèque, rattachée au premier compte qui se connecte.
-      raw = localStorage.getItem(LEGACY_KEY);
-      if (raw) {
-        localStorage.setItem(PREFIX + key, raw);
-        localStorage.removeItem(LEGACY_KEY);
-      }
+  let stored = vaultGet<OfflineDb>(OFFLINE + key);
+  if (!stored) {
+    // Versions ≤ 0.6 : une seule bibliothèque, rattachée au premier compte qui se connecte.
+    stored = vaultGet<OfflineDb>(OFFLINE_LEGACY);
+    if (stored) {
+      vaultSet(OFFLINE + key, stored);
+      vaultRemove(OFFLINE_LEGACY);
     }
-    return parse(raw) ?? empty();
-  } catch {
-    return empty();
   }
+  return parse(stored) ?? empty();
 }
 
 function save() {
   if (!account) return;
-  try {
-    localStorage.setItem(PREFIX + account, JSON.stringify(db));
-  } catch {
-    toast(t('downloads.storageFull'));
-  }
+  vaultSet(OFFLINE + account, db);
 }
 
 /** Identifiant de compte : utilisateur Jellyfin + hôte du serveur. */
@@ -114,15 +105,10 @@ export function setDownloadsAccount(key: string | undefined) {
 /** Titres téléchargés par les autres comptes de ce téléphone (leurs fichiers ne doivent pas être supprimés). */
 function usedByOtherAccounts(): Set<string> {
   const ids = new Set<string>();
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (!k || !k.startsWith(PREFIX) || k === PREFIX + account) continue;
-      const other = parse(localStorage.getItem(k));
-      if (other) for (const id of Object.keys(other.tracks)) ids.add(id);
-    }
-  } catch {
-    /* ignore */
+  for (const name of vaultNames(OFFLINE)) {
+    if (name === OFFLINE + account) continue;
+    const other = parse(vaultGet(name));
+    if (other) for (const id of Object.keys(other.tracks)) ids.add(id);
   }
   return ids;
 }
@@ -171,6 +157,9 @@ let initialized = false;
 export async function initDownloads() {
   if (initialized) return;
   initialized = true;
+  onVaultWriteError((name) => {
+    if (name.startsWith(OFFLINE)) toast(t('downloads.storageFull'));
+  });
   void refreshExtras();
   try {
     await Downloads.setWifiOnly({ value: getSettings().downloadWifiOnly });
@@ -239,7 +228,8 @@ async function enqueue(client: JellyfinClient, tracks: Track[]) {
     committedBytes(),
     quotaBytes(),
   );
-  const items = accepted.map((tr) => ({ id: tr.id, url: client.downloadUrl(tr, quality), data: JSON.stringify(tr) }));
+  // Rien d'autre que l'identifiant et l'adresse : l'index natif des téléchargements n'est pas chiffré.
+  const items = accepted.map((tr) => ({ id: tr.id, url: client.downloadUrl(tr, quality) }));
   for (const it of items) states.set(it.id, { id: it.id, state: 'queued', percent: 0, bytes: 0 });
   notify();
   ensurePolling();

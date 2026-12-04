@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './ui/App';
+import { openVault } from './platform/vault';
+import { migrateExtras } from './state/offlineExtras';
 import { getSettings, onSettingsChange } from './state/settings';
 import { applyAppearance } from './ui/theme/appearance';
 import { applySystemBars, getSystemInfo, initSystemUi, onSystemChange } from './platform/systemUi';
@@ -23,8 +25,21 @@ onSettingsChange((s, prev) => {
 });
 if (!location.hash) history.replaceState(null, '', '#/home');
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// Les données personnelles (chiffrées) sont déchiffrées avant d'afficher l'app.
+void openVault({
+  exact: {
+    server: 'pulse.lastServer',
+    session: 'pulse.lastSession',
+    opened: 'pulse.opened',
+    pins: 'pulse.pins',
+    'offline-legacy': 'pulse.offline',
+  },
+  prefixes: { 'offline:': 'pulse.offline:' },
+}).finally(() => {
+  void migrateExtras();
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});

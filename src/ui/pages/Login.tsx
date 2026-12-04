@@ -1,14 +1,13 @@
+import { vaultGet, vaultSet } from '../../platform/vault';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BrandWordmark } from '../components/Brand';
 import { useAuth } from '../../state/auth';
 import { SCHEME_PREFIX, tidyServerInput } from '../../core/jellyfin/client';
 import { t } from '../../i18n';
 
-const LAST_SERVER = 'pulse.lastServer';
-
 export function LoginPage() {
   const { login, probe, quickConnect } = useAuth();
-  const [server, setServer] = useState(() => localStorage.getItem(LAST_SERVER) || SCHEME_PREFIX);
+  const [server, setServer] = useState(() => vaultGet<string>('server') || SCHEME_PREFIX);
   const [serverInfo, setServerInfo] = useState<{
     url: string;
     name: string;
@@ -54,7 +53,7 @@ export function LoginPage() {
     try {
       const info = await probe(server);
       setServerInfo(info);
-      localStorage.setItem(LAST_SERVER, info.url);
+      vaultSet('server', info.url);
     } catch (err) {
       setError((err as Error).message);
     } finally {

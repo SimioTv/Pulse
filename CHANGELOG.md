@@ -2,6 +2,16 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.8.0] — en cours
+
+### Sécurité
+
+- **Données personnelles chiffrées** (`src/platform/vault.ts`) : adresse du serveur, file de lecture, bibliothèque hors ligne de chaque compte, pages ouvertes et épingles. Clé aléatoire de 64 octets (AES-256-GCM + HMAC-SHA-256) rangée dans le coffre natif (Android Keystore). Noms de stockage dérivés par HMAC : ni l'hôte ni le compte n'apparaissent. Lecture synchrone depuis une copie en mémoire déchiffrée au démarrage ; écriture chiffrée juste après.
+- **Pochettes et paroles hors ligne chiffrées** de la même façon, avec des clés de rangement opaques.
+- Migration automatique au premier lancement : les valeurs en clair des versions 0.7.x sont chiffrées puis effacées.
+- Les détails des titres (titre, artiste…) ne sont plus copiés dans l'index natif des téléchargements, qui n'est pas chiffré.
+- Réglages purs (thème, qualité, langue…) volontairement non chiffrés : ils ne disent rien de l'utilisateur et sont lus instantanément.
+
 ## [0.7.4] — 2026-12-04
 
 ### Ajouté

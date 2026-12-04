@@ -14,6 +14,7 @@ import type { RepeatMode, Track } from '../core/jellyfin/types';
 import { NativePlayer, type NativeQueueItem, type NativeState } from '../platform/player';
 import { isCellular, isOnline } from '../platform/network';
 import { useClient } from './auth';
+import { vaultGet, vaultRemove, vaultSet } from '../platform/vault';
 import { isDownloaded } from './downloads';
 import { getSettings, onSettingsChange } from './settings';
 import { toast } from './toast';
@@ -102,8 +103,6 @@ export async function setSleepTimer(opts: { minutes?: number; endOfTrack?: boole
 
 /* ------------------------------------------------------------------ session sauvegardée */
 
-const SESSION_KEY = 'pulse.lastSession';
-
 interface SavedSession {
   queue: Track[];
   index: number;
@@ -115,20 +114,12 @@ interface SavedSession {
 }
 
 function readSession(): SavedSession | null {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as SavedSession) : null;
-  } catch {
-    return null;
-  }
+  const saved = vaultGet<SavedSession>('session');
+  return saved && typeof saved === 'object' && Array.isArray(saved.queue) ? saved : null;
 }
 
 export function clearSavedSession() {
-  try {
-    localStorage.removeItem(SESSION_KEY);
-  } catch {
-    /* ignore */
-  }
+  vaultRemove('session');
 }
 
 /* ------------------------------------------------------------------ état */
@@ -262,11 +253,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       original: st.original ? st.original.slice(0, 1000) : null,
       source: st.source,
     };
-    try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(data));
-    } catch {
-      /* ignore */
-    }
+    vaultSet('session', data);
   }, []);
 
   // Sauvegarde dès que la file change (le reste est fait au fil des évènements de lecture).
