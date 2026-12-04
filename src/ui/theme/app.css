@@ -2778,3 +2778,11 @@ h3 {
 [data-scheme='light'] .genre__cover {
   box-shadow: 0 4px 12px rgba(20, 26, 36, 0.22);
 }
+
+/* Clavier ouvert : mini-lecteur et onglets masqués */
+html[data-keyboard] .dock {
+  display: none;
+}
+html[data-keyboard] .content {
+  padding-bottom: 16px;
+}

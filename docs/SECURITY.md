@@ -97,6 +97,19 @@ Périmètre : thèmes (clair, automatique, fond d'écran), nouveau module natif 
 
 Vérifié sans problème : `PulseSystemPlugin` ne fait que lire la configuration du téléphone (aucune permission, aucun composant exporté, contrôle automatique du manifeste toujours vert) ; logos SVG statiques sans script, affichés comme images (jamais insérés dans la page) ; aucune nouvelle requête réseau ; clé de la bibliothèque hors ligne = identifiant d'utilisateur Jellyfin et hôte du serveur (aucun secret).
 
+## Audit de la 0.7.3
+
+Périmètre : pochettes et paroles hors ligne, suppression des téléchargements sans réseau, genres regroupés, masquage du dock au clavier ; revue de l'existant (stockage local, rendu, composants exportés, sauvegardes).
+
+| #   | Constat                                                                                                   | Gravité | Correction                                                                                                  |
+| --- | --------------------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
+| 1   | Une suppression demandée hors ligne laissait les fichiers sur le téléphone jusqu'au retour du Wi-Fi       | Moyenne | Suppression immédiate ; les téléchargements restent bloqués pendant ce temps (pas de données mobiles)       |
+| 2   | Un motif d'arrêt interne pourrait bloquer les téléchargements si l'app est fermée pendant une suppression | Faible  | Motifs remis à zéro au démarrage du gestionnaire                                                            |
+| 3   | Pochettes hors ligne : contenu venant du serveur stocké localement                                        | Faible  | HTTPS vers le serveur verrouillé, sans cookie ni redirection ; images seulement (SVG refusé) ; 2 Mo maximum |
+| 4   | Identifiants de genres regroupés passés dans une adresse                                                  | Faible  | Ils viennent uniquement du serveur ; segments encodés comme les autres identifiants                         |
+
+Vérifié sans problème : pochettes et paroles rangées dans le stockage privé de l'app, exclu des sauvegardes et transferts (`allowBackup=false`, règles d'extraction excluant tout) ; clés de stockage = hôte du serveur + identifiant d'élément, sans secret ; paroles toujours rendues en texte ; aucune page n'insère de HTML venant du serveur (seul `innerHTML` : un élément vide de l'indicateur d'actualisation) ; `localStorage` ne contient ni jeton ni mot de passe (réglages, dernier serveur, file de lecture, bibliothèque hors ligne) ; seuls composants exportés : l'écran principal et le service de lecture (protégé par `CallerValidator`).
+
 ## Risques acceptés
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.

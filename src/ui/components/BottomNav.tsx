@@ -3,21 +3,26 @@ import { openCreateMenu } from './Actions';
 import { IconHome, IconLibrary, IconPlus, IconSearch } from './Icons';
 import { t } from '../../i18n';
 
+type Tab = 'home' | 'search' | 'library';
+
+/** Onglet propre à une page ; null pour les pages de détail (album, artiste, playlist…). */
+function rootTab(name: string): Tab | null {
+  if (name === 'home') return 'home';
+  if (name === 'search' || name === 'genre') return 'search';
+  if (['library', 'settings', 'appearance', 'licenses', 'liked', 'browseArtists'].includes(name)) return 'library';
+  return null;
+}
+
+// Une page de détail garde l'onglet d'où on l'a ouverte (un album ouvert depuis Bibliothèque reste sous Bibliothèque).
+let lastTab: Tab = 'home';
+
 export function BottomNav() {
   const route = parse(useHash());
-  const tab =
-    route.name === 'search' || route.name === 'genre'
-      ? 'search'
-      : route.name === 'library' ||
-          route.name === 'settings' ||
-          route.name === 'appearance' ||
-          route.name === 'licenses' ||
-          route.name === 'liked' ||
-          route.name === 'browseArtists'
-        ? 'library'
-        : 'home';
+  const own = rootTab(route.name);
+  if (own) lastTab = own;
+  const tab = own ?? lastTab;
   const go = (path: string, name: string) => {
-    if (tab === name) {
+    if (own === name) {
       // Deuxième appui : remonte en haut de la page.
       document.querySelector('.content')?.scrollTo({ top: 0, behavior: 'smooth' });
       if (name === 'search') document.querySelector<HTMLInputElement>('.search-input')?.focus();

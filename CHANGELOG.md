@@ -2,6 +2,21 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.7.3] — 2026-12-04
+
+### Ajouté
+
+- **Pochettes et paroles hors ligne** : à chaque téléchargement, la pochette (une par album, 600 px) et les paroles sont gardées dans la base locale de l'app (IndexedDB) ; `Cover` et les paroles s'en servent quand le réseau manque. Option _Pochettes et paroles_ (activée par défaut) dans Réglages › Téléchargements ; leur place est comptée dans l'espace utilisé ; elles sont supprimées avec les titres.
+
+### Corrigé
+
+- **Suppression des téléchargements sans réseau** : Media3 appliquait les conditions réseau aussi aux suppressions (fichiers gardés jusqu'au retour du Wi-Fi, second « Supprimer » nécessaire). Les téléchargements en cours sont mis en pause (motif d'arrêt), les conditions levées le temps des suppressions, puis tout est rétabli ; un motif laissé par une app fermée en cours de route est effacé au démarrage.
+- « En attente du Wi-Fi » n'apparaît plus que s'il reste des téléchargements à faire.
+- Recherche : la croix ✕ efface sans fermer le clavier ; le champ garde le focus.
+- Clavier ouvert : mini-lecteur et barre d'onglets masqués (`html[data-keyboard]`).
+- Genres : étiquettes sans lettre (« 0 », « - ») retirées ; variantes de casse, d'accents ou de ponctuation regroupées en une tuile (identifiants réunis dans `GenreIds`).
+- Barre d'onglets : une page d'album, d'artiste ou de playlist garde l'onglet d'où elle a été ouverte.
+
 ## [0.7.2] — 2026-12-03
 
 ### Ajouté

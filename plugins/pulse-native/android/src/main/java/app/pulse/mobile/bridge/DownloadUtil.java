@@ -13,6 +13,7 @@ import androidx.media3.datasource.cache.Cache;
 import androidx.media3.datasource.cache.NoOpCacheEvictor;
 import androidx.media3.datasource.cache.SimpleCache;
 import androidx.media3.exoplayer.offline.DefaultDownloadIndex;
+import androidx.media3.exoplayer.offline.Download;
 import androidx.media3.exoplayer.offline.DownloadIndex;
 import androidx.media3.exoplayer.offline.DownloadManager;
 import androidx.media3.exoplayer.offline.DownloadNotificationHelper;
@@ -89,6 +90,9 @@ public final class DownloadUtil {
             downloadManager = new DownloadManager(
                     app, database(app), cache(app), httpFactory(), Executors.newFixedThreadPool(2));
             downloadManager.setMaxParallelDownloads(2);
+            // Une suppression interrompue (app fermée) peut avoir laissé des téléchargements en pause :
+            // Pulse n'utilise pas d'autre motif d'arrêt, on les relance tous au démarrage.
+            downloadManager.setStopReason(null, Download.STOP_REASON_NONE);
             applyRequirements();
         }
         return downloadManager;
@@ -100,9 +104,53 @@ public final class DownloadUtil {
     }
 
     private static void applyRequirements() {
-        if (downloadManager == null) return;
+        if (downloadManager == null || removing) return;
         downloadManager.setRequirements(new Requirements(
                 wifiOnly ? Requirements.NETWORK_UNMETERED : Requirements.NETWORK));
+    }
+
+    // ------------------------------------------------------------ suppression sans réseau
+    // Media3 applique les conditions réseau aussi aux suppressions : hors ligne (ou en données mobiles avec
+    // « Wi-Fi uniquement »), une suppression attendait le retour du Wi-Fi. Pour supprimer tout de suite,
+    // on met en pause les téléchargements (motif d'arrêt), on lève les conditions le temps des suppressions,
+    // puis on rétablit tout dès qu'il n'en reste plus.
+    private static final int STOP_REASON_REMOVING = 0x5055;
+    private static boolean removing = false;
+    private static DownloadManager.Listener removalWatcher;
+
+    /** À appeler sur le thread principal, avant de demander les suppressions au gestionnaire. */
+    public static synchronized void prepareRemoval(Context context) {
+        DownloadManager m = manager(context);
+        if (removing || m.getNotMetRequirements() == 0) return;
+        removing = true;
+        m.setStopReason(null, STOP_REASON_REMOVING);
+        m.setRequirements(new Requirements(0));
+        removalWatcher = new DownloadManager.Listener() {
+            @Override
+            public void onDownloadRemoved(DownloadManager manager, Download download) {
+                finishRemovalIfDone(manager);
+            }
+
+            @Override
+            public void onIdle(DownloadManager manager) {
+                finishRemovalIfDone(manager);
+            }
+        };
+        m.addListener(removalWatcher);
+    }
+
+    private static synchronized void finishRemovalIfDone(DownloadManager m) {
+        if (!removing) return;
+        for (Download d : m.getCurrentDownloads()) {
+            if (d.state == Download.STATE_REMOVING) return;
+        }
+        removing = false;
+        if (removalWatcher != null) {
+            m.removeListener(removalWatcher);
+            removalWatcher = null;
+        }
+        m.setStopReason(null, Download.STOP_REASON_NONE);
+        applyRequirements();
     }
 
     public static synchronized DownloadNotificationHelper notificationHelper(Context context) {

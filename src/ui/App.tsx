@@ -82,6 +82,36 @@ function Shell() {
     void initDownloads();
   }, []);
 
+  // Clavier ouvert : le mini-lecteur et les onglets s'effacent pour laisser la place aux résultats.
+  useEffect(() => {
+    let full = window.innerHeight;
+    const editing = () => {
+      const el = document.activeElement;
+      return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
+    };
+    const update = () => {
+      const h = window.visualViewport?.height ?? window.innerHeight;
+      if (!editing()) full = Math.max(full, window.innerHeight);
+      const open = editing() && h < full * 0.8;
+      document.documentElement.toggleAttribute('data-keyboard', open);
+    };
+    const onRotate = () => {
+      full = window.innerHeight;
+      update();
+    };
+    window.visualViewport?.addEventListener('resize', update);
+    window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', onRotate);
+    document.addEventListener('focusin', update);
+    document.addEventListener('focusout', () => setTimeout(update, 50));
+    return () => {
+      window.visualViewport?.removeEventListener('resize', update);
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', onRotate);
+      document.removeEventListener('focusin', update);
+    };
+  }, []);
+
   useElastic(contentRef, { refresh: true });
 
   // Mémorise / restaure la position de défilement de chaque page.

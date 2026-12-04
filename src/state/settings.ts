@@ -13,6 +13,8 @@ export interface Settings {
   /** Qualité des téléchargements. */
   downloadQuality: Quality;
   downloadWifiOnly: boolean;
+  /** Garder aussi pochettes et paroles des titres téléchargés (quelques centaines de Ko par album). */
+  downloadExtras: boolean;
   /** Place maximale des téléchargements, en Go (0 = illimité). */
   downloadQuotaGb: number;
   normalize: boolean;
@@ -40,6 +42,7 @@ const DEFAULTS: Settings = {
   qualityMobile: '320',
   downloadQuality: 'original',
   downloadWifiOnly: true,
+  downloadExtras: true,
   downloadQuotaGb: 0,
   normalize: true,
   resumeOnStart: true,

@@ -1,5 +1,5 @@
 import type { Track } from '../../core/jellyfin/types';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../components/Actions';
 import { AlbumCard, ArtistCard, Shelf } from '../components/Cards';
 import { Cover } from '../components/Cover';
@@ -18,6 +18,7 @@ export function SearchPage() {
   const player = usePlayer();
   const [term, setTerm] = useState(lastTerm);
   const [debounced, setDebounced] = useState(lastTerm.trim());
+  const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     lastTerm = term;
@@ -41,6 +42,7 @@ export function SearchPage() {
       <div className="search-box">
         <IconSearch size={22} />
         <input
+          ref={input}
           className="search-input"
           type="search"
           inputMode="search"
@@ -54,7 +56,16 @@ export function SearchPage() {
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
         {term && (
-          <button className="icon-btn small" onClick={() => setTerm('')} aria-label={t('common.clear')}>
+          <button
+            className="icon-btn small"
+            // Le champ garde le focus (et le clavier reste ouvert) : on efface pour retaper aussitôt.
+            onPointerDown={(e) => e.preventDefault()}
+            onClick={() => {
+              setTerm('');
+              input.current?.focus();
+            }}
+            aria-label={t('common.clear')}
+          >
             <IconClose size={20} />
           </button>
         )}

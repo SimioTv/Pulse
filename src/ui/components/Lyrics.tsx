@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { offlineLyrics } from '../../state/offlineExtras';
 import { activeLineIndex, type Lyrics } from '../../core/lyrics';
 import { t } from '../../i18n';
 import { useClient } from '../../state/auth';
@@ -26,13 +27,27 @@ export function useLyrics(trackId: string | undefined, enabled = true): LyricsSt
     }
     let alive = true;
     setState({ status: 'loading' });
+    const host = new URL(client.session.serverUrl).origin;
+    const fromOffline = () =>
+      offlineLyrics(host, trackId).then((l) => {
+        if (!alive) return;
+        if (l === undefined) setState({ status: 'error' });
+        else setState(l ? { status: 'ready', lyrics: l } : { status: 'none' });
+      });
+    if (!navigator.onLine) {
+      void fromOffline();
+      return () => {
+        alive = false;
+      };
+    }
     client
       .lyrics(trackId)
       .then((l) => {
         cache.set(trackId, l);
         if (alive) setState(l ? { status: 'ready', lyrics: l } : { status: 'none' });
       })
-      .catch(() => alive && setState({ status: 'error' }));
+      // Hors ligne ou serveur injoignable : les paroles gardées avec les téléchargements.
+      .catch(() => void fromOffline());
     return () => {
       alive = false;
     };

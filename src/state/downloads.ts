@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { clearExtras, extrasBytes, removeExtras, saveExtras } from './offlineExtras';
 import type { JellyfinClient } from '../core/jellyfin/client';
 import type { Album, Playlist, Track } from '../core/jellyfin/types';
 import { Downloads, type NativeDownload } from '../platform/downloads';
@@ -46,6 +47,13 @@ let usedBytes = 0;
 let freeBytes = 0;
 let totalBytes = 0;
 let waitingForWifi = false;
+let extraBytes = 0;
+
+/** Recalcule la place des pochettes et paroles conservées. */
+async function refreshExtras() {
+  extraBytes = await extrasBytes();
+  notify();
+}
 const subs = new Set<() => void>();
 let pollTimer: ReturnType<typeof setInterval> | undefined;
 
@@ -163,6 +171,7 @@ let initialized = false;
 export async function initDownloads() {
   if (initialized) return;
   initialized = true;
+  void refreshExtras();
   try {
     await Downloads.setWifiOnly({ value: getSettings().downloadWifiOnly });
     await Downloads.addListener('download', (d) => {
@@ -248,6 +257,10 @@ function quotaToast(added: number, skipped: Track[], okMessage: string) {
   );
 }
 
+function keepExtras(client: JellyfinClient, tracks: Track[]) {
+  if (getSettings().downloadExtras) void saveExtras(client, tracks);
+}
+
 export async function downloadCollection(
   client: JellyfinClient,
   coll: Omit<OfflineCollection, 'trackIds' | 'addedAt'>,
@@ -256,6 +269,7 @@ export async function downloadCollection(
   for (const tr of tracks) db.tracks[tr.id] = tr;
   db.collections[coll.id] = { ...coll, trackIds: tracks.map((tr) => tr.id), addedAt: Date.now() };
   save();
+  keepExtras(client, tracks);
   try {
     const { added, skipped } = await enqueue(client, tracks);
     quotaToast(
@@ -276,6 +290,7 @@ export async function downloadTracks(client: JellyfinClient, tracks: Track[]) {
     if (!db.singles.includes(tr.id)) db.singles.push(tr.id);
   }
   save();
+  keepExtras(client, tracks);
   try {
     const { added, skipped } = await enqueue(client, tracks);
     if (skipped.length) {
@@ -305,6 +320,7 @@ async function purge(trackIds: string[]) {
   for (const id of orphans) delete db.tracks[id];
   save();
   notify();
+  void removeExtras(orphans).then(refreshExtras);
   const others = usedByOtherAccounts();
   const files = orphans.filter((id) => !others.has(id));
   if (files.length) {
@@ -350,6 +366,9 @@ export async function removeAllDownloads() {
   } catch {
     /* ignore */
   }
+  if (others.size === 0) await clearExtras();
+  else await removeExtras(mine.filter((id) => !others.has(id)));
+  void refreshExtras();
   await refresh();
   toast(t('downloads.allRemoved'));
 }
@@ -409,11 +428,12 @@ export function useOfflineLibrary() {
     collections: Object.values(db.collections).sort((a, b) => b.addedAt - a.addedAt),
     singles: db.singles.map((id) => db.tracks[id]).filter((t): t is Track => !!t),
     tracks: db.tracks,
-    usedBytes,
+    usedBytes: usedBytes + extraBytes,
     quotaBytes: quotaBytes(),
     freeBytes,
     totalBytes,
-    waitingForWifi,
+    // « En attente du Wi-Fi » seulement s'il reste vraiment quelque chose à télécharger.
+    waitingForWifi: waitingForWifi && anyActive(),
     count: Object.keys(db.tracks).filter((id) => states.get(id)?.state === 'done').length,
   };
 }

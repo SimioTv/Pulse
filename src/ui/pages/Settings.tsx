@@ -76,7 +76,10 @@ function Toggle({
 }: {
   title: string;
   hint?: ReactNode;
-  setting: keyof Pick<Settings, 'normalize' | 'resumeOnStart' | 'downloadWifiOnly' | 'dynamicColors'>;
+  setting: keyof Pick<
+    Settings,
+    'normalize' | 'resumeOnStart' | 'downloadWifiOnly' | 'downloadExtras' | 'dynamicColors'
+  >;
 }) {
   const settings = useSettings();
   const on = settings[setting];
@@ -284,6 +287,7 @@ export function SettingsPage() {
         <div className="settings-card">
           <Row title={t('settings.manageDownloads')} onClick={() => navigate('/library/downloads')} />
           <Toggle title={t('settings.wifiOnly')} hint={t('settings.wifiOnlyHint')} setting="downloadWifiOnly" />
+          <Toggle title={t('settings.extras')} hint={t('settings.extrasHint')} setting="downloadExtras" />
           <Row
             title={t('settings.downloadQuality')}
             value={QUALITY_LABELS[settings.downloadQuality].label}

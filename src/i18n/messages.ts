@@ -296,6 +296,11 @@ export const MESSAGES = {
   'settings.statTracks': ['titres', 'tracks'],
   'settings.statAlbums': ['albums', 'albums'],
   'settings.statPlaylists': ['playlists', 'playlists'],
+  'settings.extras': ['Pochettes et paroles', 'Artwork and lyrics'],
+  'settings.extrasHint': [
+    'Gardées avec les titres pour un affichage complet hors ligne (quelques centaines de Ko par album)',
+    'Kept with your tracks so everything shows offline (a few hundred KB per album)',
+  ],
   'settings.waitingWifi': ['En attente d’une connexion Wi-Fi…', 'Waiting for Wi-Fi…'],
   'settings.quotaExceeded': [
     'Quota dépassé : les téléchargements existants sont gardés, mais aucun nouveau ne sera lancé.',

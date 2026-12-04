@@ -12,6 +12,24 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.7.3',
+    date: '2026-12-04',
+    fr: [
+      'Hors ligne, les pochettes et les paroles des titres téléchargés s’affichent aussi (option dans Réglages › Téléchargements).',
+      'Supprimer des téléchargements fonctionne tout de suite, même sans Wi-Fi.',
+      'Recherche : effacer le texte garde le clavier ouvert, et le mini-lecteur s’efface pendant la saisie.',
+      'Genres plus propres : plus d’étiquettes parasites ni de doublons.',
+      'Un album ouvert depuis la Bibliothèque reste sous l’onglet Bibliothèque.',
+    ],
+    en: [
+      'Offline, downloaded tracks now show their artwork and lyrics too (option in Settings › Downloads).',
+      'Removing downloads works right away, even without Wi-Fi.',
+      'Search: clearing the text keeps the keyboard open, and the mini player hides while typing.',
+      'Cleaner genres: no more stray tags or duplicates.',
+      'An album opened from Library stays under the Library tab.',
+    ],
+  },
+  {
     version: '0.7.2',
     date: '2026-12-03',
     fr: [

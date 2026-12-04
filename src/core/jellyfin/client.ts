@@ -648,9 +648,9 @@ export class JellyfinClient {
     const r = await this.get<{ Items: Raw[] }>('/MusicGenres', {
       userId: this.session.userId,
       SortBy: 'SortName',
-      Limit: limit,
+      Limit: 300,
     });
-    return r.Items.map((g) => ({ id: g.Id, name: g.Name }));
+    return cleanGenres(r.Items.map((g) => ({ id: g.Id, name: g.Name ?? '' }))).slice(0, limit);
   }
 
   async albumsByGenre(genreId: string, opts: { limit?: number; random?: boolean } = {}) {
@@ -699,4 +699,38 @@ export class JellyfinClient {
       }
     }
   }
+}
+
+/** Clé de regroupement : « Hip-Hop », « hip hop » et « HIP HOP » sont le même genre. */
+export function genreKey(name: string) {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[-_/.]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Genres présentables : sans étiquettes parasites (« 0 », « - », vides) et sans doublons de casse ou de ponctuation.
+ * Les variantes regroupées partagent une seule tuile ; leurs identifiants sont réunis (GenreIds accepte une liste).
+ */
+export function cleanGenres(list: { id: string; name: string }[]): { id: string; name: string }[] {
+  const groups = new Map<string, { ids: string[]; names: string[] }>();
+  for (const g of list) {
+    const name = g.name.trim();
+    const key = genreKey(name);
+    if (key.length < 2 || !/[a-z\u00C0-\uFFFF]/i.test(key)) continue;
+    const grp = groups.get(key) ?? { ids: [], names: [] };
+    if (!grp.ids.includes(g.id)) grp.ids.push(g.id);
+    grp.names.push(name);
+    groups.set(key, grp);
+  }
+  return [...groups.values()].map((grp) => ({
+    id: grp.ids.join(','),
+    // Le nom le mieux écrit : avec majuscule de préférence.
+    name: grp.names.find((n) => /^[A-Z\u00C0-\u00DE]/.test(n)) ?? grp.names[0],
+  }));
 }

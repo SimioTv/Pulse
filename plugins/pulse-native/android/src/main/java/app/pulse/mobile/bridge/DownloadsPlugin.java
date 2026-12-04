@@ -99,9 +99,11 @@ public class DownloadsPlugin extends Plugin {
         main.post(() -> {
             try {
                 if (ids != null) {
+                    // Suppression immédiate, même sans réseau (voir DownloadUtil.prepareRemoval).
+                    DownloadUtil.prepareRemoval(getContext());
+                    DownloadManager manager = DownloadUtil.manager(getContext());
                     for (int i = 0; i < ids.length(); i++) {
-                        DownloadService.sendRemoveDownload(
-                                getContext(), PulseDownloadService.class, ids.getString(i), false);
+                        manager.removeDownload(ids.getString(i));
                     }
                 }
                 call.resolve();
@@ -114,7 +116,8 @@ public class DownloadsPlugin extends Plugin {
     @PluginMethod
     public void removeAll(PluginCall call) {
         main.post(() -> {
-            DownloadService.sendRemoveAllDownloads(getContext(), PulseDownloadService.class, false);
+            DownloadUtil.prepareRemoval(getContext());
+            DownloadUtil.manager(getContext()).removeAllDownloads();
             call.resolve();
         });
     }
