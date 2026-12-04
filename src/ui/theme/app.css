@@ -2807,3 +2807,382 @@ html[data-keyboard] .dock {
 html[data-keyboard] .content {
   padding-bottom: 16px;
 }
+
+/* --------------------------------------------------------------- mode voiture */
+/* Toujours sombre (pas d'éblouissement la nuit), gros boutons, textes ≥ 15 px, quel que soit le thème. */
+.car {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: #141a24;
+  color: #f7f4f5;
+  font-family: var(--font-sans);
+  padding: calc(var(--sat) + 16px) 20px calc(var(--sab) + 20px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.car button {
+  font-family: inherit;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+}
+.car__full,
+.car__half,
+.car__small,
+.car__browse {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.car__half {
+  gap: 16px;
+}
+.car__small {
+  gap: 12px;
+  justify-content: center;
+}
+.car__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.car__browse .car__head {
+  justify-content: flex-start;
+}
+.car__head h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+}
+.car__label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #a7acba;
+}
+.car__round,
+.car__tile-sm {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #212a3a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.car__tile-sm {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+}
+.car .is-on {
+  color: var(--accent-text);
+}
+.car__art {
+  width: min(300px, 78vw);
+  aspect-ratio: 1;
+  height: auto;
+  align-self: center;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  flex-shrink: 1;
+  min-height: 0;
+}
+.car__title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+.car__title h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.car__title span {
+  font-size: 20px;
+  color: #a7acba;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.car__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.car__bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #2c3648;
+  overflow: hidden;
+}
+.car__progress.is-thin .car__bar {
+  height: 6px;
+}
+.car__bar > div {
+  height: 100%;
+  background: var(--accent);
+}
+.car__times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 500;
+  color: #a7acba;
+  font-variant-numeric: tabular-nums;
+}
+.car__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+.car__btn {
+  width: 80px;
+  height: 80px;
+  border-radius: 999px;
+  background: #212a3a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.car__btn--main {
+  width: 108px;
+  height: 108px;
+  background: var(--accent);
+  color: var(--on-accent) !important;
+}
+.car__btn--sm {
+  width: 64px;
+  height: 64px;
+}
+.car__btn:active,
+.car__tile:active,
+.car__big:active,
+.car__item:active {
+  transform: scale(0.96);
+}
+.car__shortcuts {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.car__tile {
+  height: 76px;
+  border-radius: 16px;
+  background: #212a3a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.car__tile.is-on {
+  color: #f7f4f5;
+}
+.car__tile.is-on svg {
+  color: var(--accent-text);
+}
+/* moitié d'écran */
+.car__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.car__row .car__title {
+  flex: 1;
+  text-align: left;
+}
+.car__half .car__title h1 {
+  font-size: 22px;
+  line-height: 28px;
+}
+.car__half .car__title span {
+  font-size: 18px;
+}
+.car__thumb {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+.car__half .car__btn--main {
+  width: 100px;
+  height: 100px;
+}
+.car__pill {
+  margin-top: auto;
+  height: 56px;
+  border-radius: 999px;
+  background: #212a3a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+/* petite fenêtre */
+.car__small .car__title h1 {
+  font-size: 22px;
+  line-height: 28px;
+}
+.car__small .car__title span {
+  font-size: 17px;
+}
+.car__small .car__btn {
+  width: 72px;
+  height: 72px;
+}
+.car__small .car__btn--main {
+  width: 92px;
+  height: 92px;
+}
+/* paysage */
+.car--landscape {
+  padding-left: calc(env(safe-area-inset-left) + 28px);
+  padding-right: calc(env(safe-area-inset-right) + 28px);
+}
+.car__landscape {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.car__landscape .car__art {
+  width: auto;
+  height: min(300px, 100%);
+  max-height: 100%;
+  flex-shrink: 0;
+}
+.car__side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.car__row--top {
+  align-items: flex-start;
+}
+.car__side .car__controls {
+  gap: 14px;
+}
+.car__side .car__btn {
+  width: 76px;
+  height: 76px;
+}
+.car__side .car__btn--main {
+  width: 96px;
+  height: 96px;
+}
+.car__spacer {
+  flex: 1;
+}
+/* parcourir */
+.car__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.car--landscape .car__grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.car__big {
+  height: 150px;
+  border-radius: 16px;
+  background: #212a3a;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 18px;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: left;
+}
+.car--half .car__big,
+.car--small .car__big,
+.car--landscape .car__big {
+  height: 104px;
+  font-size: 17px;
+}
+.car__big-icon {
+  color: var(--accent-text);
+  display: flex;
+}
+.car__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.car__item {
+  min-height: 72px;
+  border-radius: 16px;
+  background: #212a3a;
+  padding: 0 20px;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: left;
+}
+.car__note {
+  font-size: 17px;
+  color: #a7acba;
+}
+.car__mini {
+  margin-top: auto;
+  flex-shrink: 0;
+  height: 88px;
+  border-radius: 22px;
+  background: #1d2433;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px;
+}
+.car__mini-art {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+.car__mini-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.car__mini-text strong {
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.car__mini-text span {
+  font-size: 15px;
+  color: #a7acba;
+}

@@ -143,6 +143,16 @@ Vérifié sans problème : coffre indisponible → rien de personnel n'est écri
 
 Vérifié sans problème : traductions = texte fixe, rendu comme du texte (jamais du HTML) ; langue enregistrée validée au démarrage (`isLang`, `sanitizeSettings`) ; ressources natives sans format ni balise. Lecture continue : une seule requête par fin de file, vers le serveur configuré uniquement (client verrouillé, HTTPS) ; titres ajoutés lus avec les mêmes règles que les autres (qualité selon le réseau, téléchargés lus depuis le cache) ; aucune donnée nouvelle stockée (la file reste dans le coffre chiffré).
 
+## Audit de la 0.8.0 — étape 4 : mode voiture
+
+| #   | Constat                                                                                                | Gravité | Correction                                                                                                                          |
+| --- | ------------------------------------------------------------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Nouvelle autorisation sensible : `BLUETOOTH_CONNECT` (« Appareils à proximité »)                       | Moyenne | Demandée seulement depuis le réglage « Appareils de la voiture », jamais au démarrage ; seuls les appareils déjà appairés sont lus  |
+| 2   | Risque qu'une bibliothèque ou une évolution ajoute un jour la recherche d'appareils ou la localisation | Faible  | Contrôle du manifeste : la compilation échoue si `BLUETOOTH_SCAN`, la localisation, le micro, la caméra, les contacts… apparaissent |
+| 3   | Adresses Bluetooth des appareils choisis (donnée personnelle)                                          | Faible  | Rangées dans le coffre chiffré                                                                                                      |
+
+Vérifié sans problème : récepteur des connexions enregistré à l'exécution et non exporté (`RECEIVER_NOT_EXPORTED`, diffusions du système uniquement), désinscrit à la fermeture ; `BLUETOOTH` limité à Android ≤ 11 (`maxSdkVersion="30"`) ; autorisation retirée → liste vide, aucun plantage ; aucune nouvelle requête réseau (Parcourir réutilise les appels existants vers le serveur) ; simulation de connexion présente seulement dans la version navigateur de développement.
+
 ## Risques acceptés
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.

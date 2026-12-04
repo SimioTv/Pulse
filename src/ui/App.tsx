@@ -1,3 +1,5 @@
+import { CarMode } from './components/CarMode';
+import { initCarMode, refreshConnected, useCarMode } from '../state/car';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -134,6 +136,8 @@ function Shell() {
     return () => el.removeEventListener('scroll', onScroll);
   }, []);
 
+  const carMode = useCarMode();
+  useEffect(() => void initCarMode(), []);
   const closeFull = useCallback(() => setFullOpen(false), []);
   const openFull = useCallback(() => setFullOpen(true), []);
 
@@ -147,6 +151,7 @@ function Shell() {
         <BottomNav />
       </div>
       <FullPlayer open={fullOpen} onClose={closeFull} />
+      {carMode && <CarMode />}
       <TrackMenuHost />
       <SheetHost />
       <Toast />
@@ -188,7 +193,10 @@ export default function App() {
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     // Fond d'écran ou mode sombre changés pendant que Pulse était en arrière-plan.
-    const resume = CapApp.addListener('resume', () => void refreshSystemInfo());
+    const resume = CapApp.addListener('resume', () => {
+      void refreshSystemInfo();
+      void refreshConnected();
+    });
 
     // Bouton Retour Android : ferme ce qui est ouvert, sinon revient en arrière,
     // sinon met l'app en arrière-plan (la musique continue).

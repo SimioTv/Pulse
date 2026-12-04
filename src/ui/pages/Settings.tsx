@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { APP_VERSION, type Quality } from '../../core/jellyfin/client';
 import { Avatar, openSleepTimer } from '../components/Actions';
 import { TopBar } from '../components/Detail';
@@ -22,6 +22,9 @@ import { THEMES } from '../theme/appearance';
 import { toast } from '../../state/toast';
 import { leaveSettings, navigate } from '../router';
 import { formatTime } from '../../core/format';
+import { PulseCar, toggleCarDevice, useCarDevices } from '../../state/car';
+import type { CarDevice } from '../../platform/car';
+import { Sheet } from '../components/Sheet';
 import { LANGS, t, type LangSetting } from '../../i18n';
 import { openWhatsNew } from '../components/WhatsNew';
 
@@ -343,6 +346,10 @@ export function SettingsPage() {
         </div>
       </section>
 
+      <Group title={t('car.title')}>
+        <CarDevicesRow />
+      </Group>
+
       <Group title={t('settings.language')}>
         <Row
           title={t('settings.languageRow')}
@@ -420,5 +427,79 @@ export function SettingsPage() {
 
       <p className="footnote">{t('settings.batteryTip')}</p>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------ mode voiture */
+
+function CarDevicesRow() {
+  const chosen = useCarDevices();
+  return (
+    <Row
+      title={t('settings.carDevices')}
+      hint={t('settings.carDevicesHint')}
+      value={chosen.length ? t('settings.carCount', { n: chosen.length }) : t('settings.carNone')}
+      onClick={() => openSheet((close) => <CarDevicesSheet onClose={close} />)}
+    />
+  );
+}
+
+function CarDevicesSheet({ onClose }: { onClose: () => void }) {
+  const chosen = useCarDevices();
+  const [granted, setGranted] = useState<boolean | null>(null);
+  const [denied, setDenied] = useState(false);
+  const [devices, setDevices] = useState<CarDevice[] | null>(null);
+
+  useEffect(() => {
+    void PulseCar.access().then((r) => setGranted(r.granted));
+  }, []);
+  useEffect(() => {
+    if (!granted) return;
+    void PulseCar.devices().then((r) =>
+      // Les appareils qui se présentent comme audio de voiture d'abord.
+      setDevices([...r.devices].sort((a, b) => Number(b.car) - Number(a.car) || a.name.localeCompare(b.name))),
+    );
+  }, [granted]);
+
+  const allow = async () => {
+    const r = await PulseCar.requestAccess();
+    setGranted(r.granted);
+    setDenied(!r.granted);
+  };
+
+  return (
+    <Sheet title={t('settings.carDevices')} onClose={onClose}>
+      {granted === false && (
+        <>
+          <p className="sheet__message">{denied ? t('settings.carDenied') : t('settings.carAccessText')}</p>
+          <div className="sheet__actions">
+            <button className="pill pill--primary" onClick={() => void allow()}>
+              {t('settings.carAllow')}
+            </button>
+          </div>
+        </>
+      )}
+      {granted && devices === null && <span className="spinner" />}
+      {granted && devices?.length === 0 && <p className="sheet__message">{t('settings.carNoDevices')}</p>}
+      {granted &&
+        devices?.map((d) => {
+          const on = chosen.some((c) => c.id === d.id);
+          return (
+            <button
+              key={d.id}
+              className="srow srow--btn"
+              role="switch"
+              aria-checked={on}
+              onClick={() => toggleCarDevice(d)}
+            >
+              <div className="srow__text">
+                <span>{d.name}</span>
+                {d.car && <small>{t('settings.carTag')}</small>}
+              </div>
+              <span className={`switch ${on ? 'is-on' : ''}`} />
+            </button>
+          );
+        })}
+    </Sheet>
   );
 }

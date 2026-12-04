@@ -48,6 +48,26 @@ while ((m = tag.exec(xml))) {
   console.log(`${ok ? 'ok   ' : 'ALERTE'} ${m[1]} ${name}${permission ? ` (permission ${permission})` : ''}`);
   if (!ok) problems.push(name);
 }
+// Autorisations que Pulse ne doit jamais demander (ni elle, ni une bibliothèque) : localisation, recherche
+// d'appareils, micro, caméra, contacts, SMS, fichiers du téléphone. Le mode voiture n'utilise que BLUETOOTH_CONNECT.
+const FORBIDDEN_PERMISSIONS = [
+  'ACCESS_FINE_LOCATION',
+  'ACCESS_COARSE_LOCATION',
+  'ACCESS_BACKGROUND_LOCATION',
+  'BLUETOOTH_SCAN',
+  'BLUETOOTH_ADVERTISE',
+  'RECORD_AUDIO',
+  'CAMERA',
+  'READ_CONTACTS',
+  'READ_SMS',
+  'READ_PHONE_STATE',
+  'READ_EXTERNAL_STORAGE',
+  'MANAGE_EXTERNAL_STORAGE',
+];
+const perm = /<uses-permission(?:-sdk-23)?\b[^>]*android:name="android\.permission\.([A-Z_]+)"/g;
+while ((m = perm.exec(xml))) {
+  if (FORBIDDEN_PERMISSIONS.includes(m[1])) problems.push(`permission ${m[1]}`);
+}
 if (/android:allowBackup="true"/.test(xml)) problems.push('allowBackup="true"');
 if (/android:usesCleartextTraffic="true"/.test(xml)) problems.push('usesCleartextTraffic="true"');
 if (/android:debuggable="true"/.test(xml) && process.env.PULSE_RELEASE) problems.push('debuggable en version finale');
