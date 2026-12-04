@@ -11,7 +11,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 ### Corrigé
 
 - **Bouton Retour** : depuis Recherche, Bibliothèque ou Réglages, retour direct à l'Accueil ; passer d'un onglet à l'autre remplace la page au lieu de l'empiler ; une page de détail revient à la page précédente (ou à l'Accueil si l'app a été ouverte dessus) ; lecteur, file et paroles se ferment dans l'ordre ; sur l'Accueil, l'app passe en arrière-plan (la musique continue).
-- **Réglages** : section à part, aucun onglet de la barre n'est surligné (Apparence et Licences en font partie).
+- **Réglages** : section à part, aucun onglet de la barre n'est surligné (Apparence et Licences en font partie). La flèche en haut à gauche ramène au dernier onglet visité (Accueil, Recherche ou Bibliothèque) ; le bouton Retour d'Android ramène à l'Accueil.
+- **Paroles et file d'attente** : animation de fermeture (0,28 s, même courbe que le lecteur plein écran) au lieu d'une disparition immédiate.
 
 ### Sécurité
 

@@ -20,7 +20,7 @@ import {
 } from '../../state/settings';
 import { THEMES } from '../theme/appearance';
 import { toast } from '../../state/toast';
-import { navigate } from '../router';
+import { leaveSettings, navigate } from '../router';
 import { formatTime } from '../../core/format';
 import { LANGS, t, type LangSetting } from '../../i18n';
 import { openWhatsNew } from '../components/WhatsNew';
@@ -136,7 +136,7 @@ export function SettingsPage() {
 
   return (
     <div className="page page--settings">
-      <TopBar title={t('settings.title')} color="var(--bg-elev)" />
+      <TopBar title={t('settings.title')} color="var(--bg-elev)" onBack={leaveSettings} />
       <header className="page-head page-head--spaced">
         <h1>{t('settings.title')}</h1>
       </header>

@@ -177,6 +177,10 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
     return pushOverlay(() => setShowLyrics(false));
   }, [showLyrics]);
 
+  // File et paroles restent affichées le temps de leur animation de fermeture.
+  const queue = useExit(showQueue);
+  const lyrics = useExit(showLyrics);
+
   // Paroles préchargées dès que le lecteur est ouvert : le bouton indique s'il y en a.
   const lyricsState = useLyrics(cur?.id, open);
 
@@ -319,8 +323,8 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
         </div>
       </div>
 
-      {showQueue && <QueueSheet onClose={() => setShowQueue(false)} />}
-      {showLyrics && <LyricsSheet onClose={() => setShowLyrics(false)} />}
+      {queue.mounted && <QueueSheet closing={queue.closing} onClose={() => setShowQueue(false)} />}
+      {lyrics.mounted && <LyricsSheet closing={lyrics.closing} onClose={() => setShowLyrics(false)} />}
     </div>
   );
 }
@@ -377,7 +381,7 @@ function ArtSwipe({ art, onNext, onPrev }: { art?: string; onNext: () => void; o
 
 /* ------------------------------------------------------------ file d'attente */
 
-function QueueSheet({ onClose }: { onClose: () => void }) {
+function QueueSheet({ closing, onClose }: { closing: boolean; onClose: () => void }) {
   const p = usePlayer();
   const listRef = useRef<HTMLDivElement>(null);
   useElastic(listRef);
@@ -400,7 +404,7 @@ function QueueSheet({ onClose }: { onClose: () => void }) {
   }, []);
 
   return (
-    <div className="queue" role="dialog" aria-label={t('player.queue')}>
+    <div className={`queue ${closing ? 'is-closing' : ''}`} role="dialog" aria-label={t('player.queue')}>
       <header className="queue__head">
         <button className="icon-btn" onClick={onClose} aria-label={t('common.close')}>
           <IconChevronDown size={30} />
@@ -454,4 +458,22 @@ function QueueSheet({ onClose }: { onClose: () => void }) {
       </div>
     </div>
   );
+}
+
+/** Durée de fermeture commune aux panneaux du lecteur (comme le lecteur plein écran). */
+const EXIT_MS = 280;
+
+/** Garde un panneau monté pendant son animation de fermeture. */
+function useExit(open: boolean) {
+  const [mounted, setMounted] = useState(open);
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      return;
+    }
+    const reduced = document.documentElement.dataset.motion === 'reduced';
+    const id = setTimeout(() => setMounted(false), reduced ? 0 : EXIT_MS);
+    return () => clearTimeout(id);
+  }, [open]);
+  return { mounted: mounted || open, closing: mounted && !open };
 }

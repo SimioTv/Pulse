@@ -85,8 +85,21 @@ export function goBack(): boolean {
   return true;
 }
 
+// Dernier onglet principal visité (Accueil, Recherche ou Bibliothèque), pour quitter les Réglages.
+let lastTabHash = '#/home';
+function remember() {
+  const route = parse(location.hash);
+  if (route.name === 'home' || (isTabRoot(route) && route.name !== 'settings')) lastTabHash = location.hash || '#/home';
+}
+
+/** Flèche des Réglages : retour au dernier onglet visité. */
+export function leaveSettings() {
+  navigate(lastTabHash.slice(1), true);
+}
+
 const subs = new Set<() => void>();
 function notify() {
+  remember();
   subs.forEach((s) => s());
 }
 window.addEventListener('popstate', notify);

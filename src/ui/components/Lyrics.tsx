@@ -87,7 +87,7 @@ function useActiveLine(lyrics: Lyrics | null, playing: boolean) {
 
 /* ------------------------------------------------------------ vue plein écran */
 
-export function LyricsSheet({ onClose }: { onClose: () => void }) {
+export function LyricsSheet({ closing, onClose }: { closing?: boolean; onClose: () => void }) {
   const player = usePlayer();
   const cur = player.current;
   const state = useLyrics(cur?.id);
@@ -113,7 +113,7 @@ export function LyricsSheet({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="queue lyrics" role="dialog" aria-label={t('lyrics.title')}>
+    <div className={`queue lyrics ${closing ? 'is-closing' : ''}`} role="dialog" aria-label={t('lyrics.title')}>
       <div className="queue__head">
         <button className="icon-btn" onClick={onClose} aria-label={t('common.close')}>
           <IconClose />

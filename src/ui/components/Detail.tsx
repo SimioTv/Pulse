@@ -11,7 +11,7 @@ import { t } from '../../i18n';
  * Barre du haut qui devient opaque en défilant.
  * Mise à jour directe du style (au plus une fois par image), sans re-rendu React pendant le défilement.
  */
-export function TopBar({ title, color }: { title: string; color: string }) {
+export function TopBar({ title, color, onBack }: { title: string; color: string; onBack?: () => void }) {
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = document.querySelector('.content');
@@ -38,7 +38,7 @@ export function TopBar({ title, color }: { title: string; color: string }) {
   }, []);
   return (
     <div className="topbar" ref={bar} style={{ ['--topbar-bg' as string]: color }}>
-      <button className="icon-btn topbar__back" onClick={goBack} aria-label={t('common.back')}>
+      <button className="icon-btn topbar__back" onClick={() => (onBack ?? goBack)()} aria-label={t('common.back')}>
         <IconBack />
       </button>
       <span className="topbar__title">{title}</span>

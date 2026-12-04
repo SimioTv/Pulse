@@ -422,6 +422,17 @@ h3 {
     opacity: 0;
   }
 }
+/* Fermeture : même durée et même courbe que le lecteur plein écran. */
+.queue.is-closing {
+  animation: queue-out 0.28s ease-in forwards;
+  pointer-events: none;
+}
+@keyframes queue-out {
+  to {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+}
 .queue__head {
   display: grid;
   grid-template-columns: 48px 1fr 48px;
