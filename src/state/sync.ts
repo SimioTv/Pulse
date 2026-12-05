@@ -24,6 +24,7 @@ import {
   type Request,
 } from '../core/sync/protocol';
 import { deviceInfo } from '../platform/deviceInfo';
+import { canNotify, configureWatch, requestNotify } from '../platform/syncWatch';
 import { vaultGet, vaultReady, vaultRemove, vaultSet } from '../platform/vault';
 import { exportJournal, onJournalChange, setRemoteJournal } from './journal';
 import { allHidden, excludedIds, setExcluded, setHidden } from './likes';
@@ -105,8 +106,10 @@ export interface SyncState {
 let state: SyncState = { status: 'off', requests: [], hasRecovery: false, bannerClosed: false };
 const subs = new Set<() => void>();
 function set(patch: Partial<SyncState>) {
+  const before = state.status;
   state = { ...state, ...patch };
   subs.forEach((s) => s());
+  if (state.status !== before) void updateWatch();
 }
 
 export function useSync() {
@@ -133,6 +136,7 @@ const V = {
   pending: 'sync.pending',
   nonces: 'sync.nonces',
   seeded: 'sync.seeded',
+  notify: 'sync.notify',
 } as const;
 
 interface Link {
@@ -143,6 +147,33 @@ interface Link {
 interface PendingMem {
   nonce: string;
   pin?: Pin;
+}
+
+/* ------------------------------------------------------------------ Android : notification en arrière-plan */
+
+/** Option « Prévenir quand un appareil demande à rejoindre » (activée par défaut, si Android l'autorise). */
+export function syncNotifyEnabled() {
+  return vaultReady() && vaultGet<boolean>(V.notify) !== false;
+}
+
+async function updateWatch() {
+  if (state.status === 'linked' && me && syncNotifyEnabled() && (await canNotify())) {
+    await configureWatch(true, await docOf(me.deviceId));
+  } else if (state.status !== 'starting' && state.status !== 'error') {
+    await configureWatch(false);
+  }
+}
+
+/** Renvoie l'état effectif : activée et autorisée par Android. */
+export async function setSyncNotify(on: boolean): Promise<boolean> {
+  await vaultSet(V.notify, on);
+  const granted = on ? await requestNotify() : false;
+  await updateWatch();
+  return on && granted;
+}
+
+export async function syncNotifyActive() {
+  return syncNotifyEnabled() && (await canNotify());
 }
 
 export function syncEnabled() {

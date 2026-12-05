@@ -24,4 +24,8 @@
 
     <string name="pulse_untitled">Sans titre</string>
     <string name="pulse_unknown_artist">Artiste inconnu</string>
+
+    <string name="pulse_sync_channel">Synchronisation du profil</string>
+    <string name="pulse_sync_title">Nouvel appareil</string>
+    <string name="pulse_sync_text">Un appareil demande à rejoindre ton profil Pulse. Ouvre Pulse pour vérifier le code.</string>
 </resources>

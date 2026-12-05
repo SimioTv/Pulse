@@ -25,4 +25,8 @@
 
     <string name="pulse_untitled">Untitled</string>
     <string name="pulse_unknown_artist">Unknown artist</string>
+
+    <string name="pulse_sync_channel">Profile sync</string>
+    <string name="pulse_sync_title">New device</string>
+    <string name="pulse_sync_text">A device is asking to join your Pulse profile. Open Pulse to check the code.</string>
 </resources>

@@ -15,6 +15,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
   - Premier appareil : profil créé automatiquement, sans écran.
   - Nouvel appareil : il fonctionne tout de suite avec ses données ; un bandeau fermable sur l'Accueil affiche un code à 6 chiffres. Sur un appareil déjà connecté, une fenêtre présente l'appareil (nom, système, version de Pulse), indique s'il est connu des sessions Jellyfin du compte et affiche le même code ; « Autoriser » ou « Refuser » (refuser est mis en avant si l'appareil est inconnu).
   - Code de secours facultatif (24 caractères) pour récupérer le profil sans autre appareil ; liste des appareils avec « Retirer » ; « Recréer le profil » (nouvelle clé) dans les réglages seulement.
+  - Android : notification quand un appareil demande à rejoindre le profil, même Pulse fermé (Réglages › Synchronisation › « Prévenir des nouveaux appareils », activée par défaut). Vérification locale toutes les 30 minutes environ, seulement avec du réseau, sans service Google ; l'autorisation de notifier n'est demandée qu'en activant l'option.
   - Fusion par élément, le plus récent l'emporte ; changements visibles sur les autres appareils en une minute environ.
 
 ### Sécurité

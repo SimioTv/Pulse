@@ -21,4 +21,8 @@
     <string name="pulse_auto_sign_in">Abre Pulse en tu teléfono para iniciar sesión</string>
     <string name="pulse_untitled">Sin título</string>
     <string name="pulse_unknown_artist">Artista desconocido</string>
+
+    <string name="pulse_sync_channel">Sincronización del perfil</string>
+    <string name="pulse_sync_title">Nuevo dispositivo</string>
+    <string name="pulse_sync_text">Un dispositivo pide unirse a tu perfil de Pulse. Abre Pulse para comprobar el código.</string>
 </resources>

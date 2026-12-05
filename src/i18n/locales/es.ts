@@ -333,6 +333,10 @@ export const ES: Translation = {
   'sync.checking': 'Comprobando…',
   'sync.joinFailed': 'Código incorrecto o no hay código de recuperación en esta cuenta.',
   'sync.joined': 'Perfil recuperado',
+  'sync.notify': 'Avisarme de nuevos dispositivos',
+  'sync.notifyHint':
+    'Notificación cuando un dispositivo pide unirse a tu perfil, incluso con Pulse cerrado (comprobación cada 30 min aprox., con conexión)',
+  'sync.notifyDenied': 'Notificaciones desactivadas en los ajustes de Android',
   'settings.sleepFinish': 'Dejar terminar la canción',
   'settings.sleepFinishHint': 'Cuando se acaba el tiempo, la música se detiene al final de la canción actual',
   'settings.sleepHint': 'Pausa la música después de un tiempo',

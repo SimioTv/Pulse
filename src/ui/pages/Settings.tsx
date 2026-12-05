@@ -31,6 +31,7 @@ import { Sheet } from '../components/Sheet';
 import { LANGS, t, type LangSetting } from '../../i18n';
 import { openWhatsNew } from '../components/WhatsNew';
 import { RecoveryCodeSheet } from '../components/Sync';
+import { backgroundWatchAvailable } from '../../platform/syncWatch';
 import {
   createRecoveryCode,
   deleteRecoveryCode,
@@ -38,7 +39,9 @@ import {
   recreateProfile,
   removeOtherDevice,
   setSyncEnabled,
+  setSyncNotify,
   syncEnabled,
+  syncNotifyActive,
   useSync,
 } from '../../state/sync';
 import { formatRelative } from '../../core/format';
@@ -592,6 +595,10 @@ function SyncSettings() {
   const [enabled, setEnabled] = useState(syncEnabled);
   const [list, setList] = useState<DeviceRow[] | null>(null);
   const [round, setRound] = useState(0);
+  const [notify, setNotify] = useState(false);
+  useEffect(() => {
+    if (backgroundWatchAvailable()) void syncNotifyActive().then(setNotify);
+  }, [sync.status]);
 
   useEffect(() => {
     if (sync.status !== 'linked') return;
@@ -674,6 +681,26 @@ function SyncSettings() {
           <span className={`switch ${enabled ? 'is-on' : ''}`} />
         </button>
         {enabled && <Row title={t('sync.status')} hint={status} />}
+        {enabled && sync.status === 'linked' && backgroundWatchAvailable() && (
+          <button
+            className="srow srow--btn"
+            role="switch"
+            aria-checked={notify}
+            onClick={async () => {
+              const next = !notify;
+              setNotify(next);
+              const active = await setSyncNotify(next);
+              setNotify(active);
+              if (next && !active) toast(t('sync.notifyDenied'));
+            }}
+          >
+            <div className="srow__text">
+              <span>{t('sync.notify')}</span>
+              <small>{t('sync.notifyHint')}</small>
+            </div>
+            <span className={`switch ${notify ? 'is-on' : ''}`} />
+          </button>
+        )}
       </Group>
       {enabled && sync.status === 'linked' && (
         <Group title={t('sync.devices')}>

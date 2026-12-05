@@ -331,6 +331,10 @@ export const DE: Translation = {
   'sync.checking': 'Wird geprüft…',
   'sync.joinFailed': 'Falscher Code oder kein Wiederherstellungscode für dieses Konto.',
   'sync.joined': 'Profil wiederhergestellt',
+  'sync.notify': 'Bei neuen Geräten benachrichtigen',
+  'sync.notifyHint':
+    'Benachrichtigung, wenn ein Gerät deinem Profil beitreten möchte, auch bei geschlossenem Pulse (Prüfung etwa alle 30 Min., mit Netz)',
+  'sync.notifyDenied': 'Benachrichtigungen sind in den Android-Einstellungen deaktiviert',
   'settings.sleepFinish': 'Titel zu Ende spielen',
   'settings.sleepFinishHint': 'Wenn die Zeit abgelaufen ist, stoppt die Musik am Ende des aktuellen Titels',
   'settings.sleepHint': 'Pausiert die Musik nach einer bestimmten Zeit',

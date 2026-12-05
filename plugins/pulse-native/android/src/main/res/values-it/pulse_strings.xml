@@ -21,4 +21,8 @@
     <string name="pulse_auto_sign_in">Apri Pulse sul telefono per accedere</string>
     <string name="pulse_untitled">Senza titolo</string>
     <string name="pulse_unknown_artist">Artista sconosciuto</string>
+
+    <string name="pulse_sync_channel">Sincronizzazione del profilo</string>
+    <string name="pulse_sync_title">Nuovo dispositivo</string>
+    <string name="pulse_sync_text">Un dispositivo chiede di unirsi al tuo profilo Pulse. Apri Pulse per verificare il codice.</string>
 </resources>

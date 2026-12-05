@@ -497,6 +497,15 @@ export const MESSAGES = {
     'Wrong code, or no recovery code on this account.',
   ],
   'sync.joined': ['Profil récupéré', 'Profile recovered'],
+  'sync.notify': ['Prévenir des nouveaux appareils', 'Notify me about new devices'],
+  'sync.notifyHint': [
+    'Notification quand un appareil demande à rejoindre ton profil, même Pulse fermé (vérification toutes les 30 min environ, avec du réseau)',
+    'A notification when a device asks to join your profile, even with Pulse closed (checked about every 30 min, when online)',
+  ],
+  'sync.notifyDenied': [
+    'Notifications refusées dans les réglages d’Android',
+    'Notifications are turned off in Android settings',
+  ],
   'settings.sleepFinish': ['Laisser finir le titre', 'Let the track finish'],
   'settings.sleepFinishHint': [
     'Quand le délai est écoulé, la musique s’arrête à la fin du morceau en cours',
