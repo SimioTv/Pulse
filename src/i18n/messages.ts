@@ -392,6 +392,11 @@ export const MESSAGES = {
     "Ton récap de l'année est prêt : titres, artistes, albums et genres",
     'Your year in review is ready: tracks, artists, albums and genres',
   ],
+  'licenses.fullTexts': ['Textes complets des licences', 'Full license texts'],
+  'licenses.fullTextsHint': [
+    'MIT et Apache 2.0, avec les mentions de copyright de chaque composant',
+    'MIT and Apache 2.0, with each component’s copyright notice',
+  ],
   'settings.sleepFinish': ['Laisser finir le titre', 'Let the track finish'],
   'settings.sleepFinishHint': [
     'Quand le délai est écoulé, la musique s’arrête à la fin du morceau en cours',

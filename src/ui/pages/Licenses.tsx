@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { openSheet, Sheet } from '../components/Sheet';
 import { TopBar } from '../components/Detail';
 import { Duck } from '../easter/Duck';
 import { t } from '../../i18n';
@@ -91,6 +92,14 @@ export function LicensesPage() {
           </div>
         ))}
       </div>
+      <div className="settings-card">
+        <button className="srow srow--btn" onClick={() => openSheet((close) => <FullTextsSheet onClose={close} />)}>
+          <div className="srow__text">
+            <span>{t('licenses.fullTexts')}</span>
+            <small>{t('licenses.fullTextsHint')}</small>
+          </div>
+        </button>
+      </div>
       <p className="footnote">
         {t('licenses.footBefore')}{' '}
         <span className="egg" onClick={onSecretTap}>
@@ -100,5 +109,25 @@ export function LicensesPage() {
       </p>
       {duck > 0 && <Duck key={duck} onDone={() => setDuck(0)} />}
     </div>
+  );
+}
+
+/** Textes complets des licences (MIT, Apache 2.0) et lignes de copyright, livrés avec l'app (aucun accès réseau). */
+function FullTextsSheet({ onClose }: { onClose: () => void }) {
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch('./licenses/THIRD-PARTY-NOTICES.txt')
+      .then((r) => (r.ok ? r.text() : Promise.reject()))
+      .then((s) => live && setText(s))
+      .catch(() => live && setText(''));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return (
+    <Sheet title={t('licenses.fullTexts')} onClose={onClose}>
+      {text === null ? <span className="spinner" /> : <pre className="license-text">{text}</pre>}
+    </Sheet>
   );
 }

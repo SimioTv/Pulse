@@ -3256,6 +3256,8 @@ html[data-keyboard] .content {
 .recap__stats span {
   font-size: var(--text-caption);
   color: var(--muted);
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .recap__note {
   padding: 4px 16px;
@@ -3371,4 +3373,16 @@ html[data-keyboard] .content {
 }
 .mix-banner--recap.is-event span {
   color: rgb(255 255 255 / 0.85);
+}
+
+.license-text {
+  margin: 0;
+  padding: 0 12px 12px;
+  max-height: 65vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
 }

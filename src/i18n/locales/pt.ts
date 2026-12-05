@@ -261,6 +261,8 @@ export const PT: Translation = {
   'recap.popupYear': 'Todos os anos',
   'recap.popupMonth': 'Todos os meses',
   'recap.yearHint': 'O teu resumo do ano está pronto: faixas, artistas, álbuns e géneros',
+  'licenses.fullTexts': 'Textos completos das licenças',
+  'licenses.fullTextsHint': 'MIT e Apache 2.0, com o aviso de copyright de cada componente',
   'settings.sleepFinish': 'Deixar terminar a faixa',
   'settings.sleepFinishHint': 'Quando o tempo acaba, a música para no fim da faixa atual',
   'settings.sleepHint': 'Coloca a música em pausa após um tempo definido',

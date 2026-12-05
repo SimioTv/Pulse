@@ -2,10 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
-## [0.8.0] — 2026-12-04
+## [0.8.0] — 2026-12-05
 
 ### Ajouté
 
+- **Licences complètes** : Réglages › Licences donne accès aux textes intégraux MIT et Apache 2.0 et aux mentions de copyright de chaque composant (`public/licenses/THIRD-PARTY-NOTICES.txt`, livré dans l'app, lu sans réseau).
 - **Quatre nouvelles langues** : espagnol (Espagne), allemand, portugais (Portugal) et italien, en plus du français et de l'anglais. Tutoiement comme en français, termes courants des applications de musique. Un fichier complet par langue (`src/i18n/locales/`) : un texte manquant est une erreur de typage ; les tests vérifient les variables `{…}` et les pluriels. Langue du téléphone détectée automatiquement ; textes natifs (widgets, notifications de téléchargement, Android Auto) traduits aussi. Notes de version : anglais à défaut de traduction.
 - **Fondu entre les titres** (Réglages › Lecture, désactivé par défaut ; 3, 5, 8 ou 12 s) : le volume baisse sur la fin d'un titre et remonte au début du suivant (`Fader`, côté natif, aussi écran éteint et depuis Android Auto). Pas de chevauchement (un seul lecteur) ; jamais entre deux titres consécutifs d'un même album, en répétition d'un titre ni en fin de file ; combiné avec la normalisation du volume.
 - **Récap proposé à l'ouverture** : réglage « Afficher le récap » (Réglages › Stockage) : **Chaque année** (par défaut) — à la première ouverture entre le 31 décembre et le 7 janvier, avec un bandeau aux couleurs de Pulse sur l'Accueil pendant cette semaine ; **Chaque mois** — le mois précédent à la première ouverture du mois (l'année en janvier) ; ou **Désactivé**. Une seule fois par période, seulement à partir de 10 écoutes, jamais par-dessus une autre fenêtre. Les récaps passés restent consultables dans la page Récap.
