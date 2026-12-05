@@ -189,7 +189,20 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Fonctions du téléphone masquées** sur Windows (téléchargements, mode voiture, égaliseur, données mobiles) : pas de faux téléchargements simulés.
 - **Installateur** : NSIS par utilisateur (pas de droits administrateur), non signé (avertissement SmartScreen à la première installation). Construit sur le PC (`build-windows.cmd`) ou par la CI (installateur de test, droits en lecture seule).
 
+## Audit de la 0.9.0 — étape 3 : synchronisation du profil
+
+- **Ce qui part sur le serveur** : uniquement les préférences Jellyfin du compte (`/DisplayPreferences/pulse-sync*?client=pulse`), avec le jeton habituel et vers le serveur configuré. En clair : l'identifiant du profil, la liste des appareils (identifiant haché, état, date), et pour chaque appareil sa fiche (nom, système, version de Pulse, clé publique). Tout le reste (réglages, goûts, épingles, historique) est compressé puis chiffré en AES-256-GCM avec la clé du profil ; données authentifiées liées au profil et à l'appareil (`data|profil|appareil`), donc impossibles à déplacer d'un appareil à l'autre.
+- **Clés** : chaque appareil a sa paire ECDH P-256 dans le coffre. La clé du profil (256 bits aléatoires) est transmise enveloppée pour un appareil précis (ECDH statique → HKDF-SHA-256 → AES-GCM, données authentifiées `wrap|profil|appareil`).
+- **Approbation** : le nouvel appareil publie d'abord un engagement `H(clé publique‖nonce)`, l'appareil connecté répond avec son propre nonce, puis le nouvel appareil révèle le sien. Le code à 6 chiffres dépend des deux clés et des deux nonces : un serveur malveillant qui substituerait une clé ne peut ni choisir le code ni en essayer plusieurs (réponse de l'approbateur figée dès réception, test à l'appui). Fenêtre d'approbation seulement quand le code est calculé ; si l'appareil n'apparaît pas dans les sessions Pulse du compte (7 derniers jours), avertissement et « Refuser » mis en avant.
+- **Code de secours** : 24 caractères (≈ 118 bits), clé dérivée par PBKDF2-SHA-256, 600 000 itérations imposées à la lecture (un serveur ne peut pas abaisser le coût).
+- **Contenu reçu** : fiches tronquées (nom 64 caractères…), clés publiques vérifiées, 400 morceaux de 4 000 caractères au plus, 16 Mo au plus une fois décompressé, journal filtré (`sanitizeMonth`), registre limité à 20 000 entrées aux préfixes connus, réglages partagés validés un par un (`validSharedSetting`), dates futures ramenées à maintenant. Affichage par React (pas de HTML injecté).
+- **Écritures** : lecture-modification-écriture de l'index vérifiée par relecture (4 essais) ; la désactivation retire l'appareil et efface sa fiche.
+- **Pas de rotation de clé** : « Retirer » arrête l'envoi des nouvelles données à un appareil mais il garde ce qu'il a déjà lu ; « Recréer le profil » crée une nouvelle clé et oblige à réapprouver chaque appareil (révocation complète).
+- **Tests** : `src/core/sync/sync.test.ts` (10 cas : liaison des enveloppes et des données, code identique des deux côtés, réponse modifiée ignorée, refus, code de secours et itérations abaissées refusées, fusion, filtrage) et un essai à trois appareils dans un navigateur (téléphone, PC, tablette avec code de secours ; mauvais code refusé ; aucun réglage lisible sur le serveur).
+
 ## Risques acceptés
+
+- **Synchronisation** : le serveur voit le nombre d'appareils, leurs noms et la date des échanges ; un administrateur du serveur peut effacer les données synchronisées (pas les lire). Un appareil retiré garde les données déjà reçues tant que le profil n'est pas recréé.
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.
 - **Contrôle de la lecture par d'autres apps** : comme tout lecteur Android, une app du téléphone peut envoyer lecture / pause / suivant à la session média. Elle ne peut pas injecter de contenu.

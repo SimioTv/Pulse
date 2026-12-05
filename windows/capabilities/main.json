@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "Fenêtre principale : uniquement le coffre de Pulse. Aucun accès aux fichiers, au shell ni aux autres API de Tauri.",
+  "description": "Fenêtre principale : uniquement le coffre de Pulse et le nom de l'ordinateur. Aucun accès aux fichiers, au shell ni aux autres API de Tauri.",
   "windows": ["main"],
-  "permissions": ["allow-secure-get", "allow-secure-set", "allow-secure-remove"]
+  "permissions": ["allow-secure-get", "allow-secure-set", "allow-secure-remove", "allow-device-name"]
 }

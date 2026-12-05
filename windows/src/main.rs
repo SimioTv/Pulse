@@ -51,9 +51,20 @@ fn secure_remove(key: String) -> Result<(), String> {
     }
 }
 
+/// Nom de l'ordinateur (« PC-ARTHUR »), montré aux autres appareils lors d'une demande de synchronisation.
+#[tauri::command]
+fn device_name() -> String {
+    std::env::var("COMPUTERNAME")
+        .unwrap_or_default()
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | ' '))
+        .take(64)
+        .collect()
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![secure_get, secure_set, secure_remove])
+        .invoke_handler(tauri::generate_handler![secure_get, secure_set, secure_remove, device_name])
         .run(tauri::generate_context!())
         .expect("Pulse n'a pas pu démarrer");
 }

@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { JellyfinClient } from '../core/jellyfin/client';
 import type { Track } from '../core/jellyfin/types';
 import { vaultGet, vaultSet } from '../platform/vault';
+import { recordChange } from './syncLedger';
 import { t } from '../i18n';
 import { isFavorite, setFavoriteOverride } from './favorites';
 import { toast } from './toast';
@@ -96,7 +97,7 @@ export function useHiddenIn(c: Context | null | undefined) {
   return hiddenIn(c);
 }
 
-export function setHidden(c: Context, trackId: string, on: boolean) {
+export function setHidden(c: Context, trackId: string, on: boolean, quiet = false) {
   const map = { ...hiddenMap() };
   const key = contextKey(c);
   const set = new Set(map[key] ?? []);
@@ -105,8 +106,9 @@ export function setHidden(c: Context, trackId: string, on: boolean) {
   if (set.size) map[key] = [...set];
   else delete map[key];
   vaultSet(HIDDEN, map);
+  recordChange(`h:${key}:${trackId}`, on ? true : null);
   notify();
-  toast(on ? t(c.type === 'album' ? 'hide.doneAlbum' : 'hide.donePlaylist') : t('hide.undone'));
+  if (!quiet) toast(on ? t(c.type === 'album' ? 'hide.doneAlbum' : 'hide.donePlaylist') : t('hide.undone'));
 }
 
 /* ------------------------------------------------------------ exclu de mes goûts */
@@ -121,13 +123,19 @@ export function useExcluded(id: string | undefined) {
   return id ? excludedIds().has(id) : false;
 }
 
-export function setExcluded(id: string, on: boolean) {
+export function setExcluded(id: string, on: boolean, quiet = false) {
   const set = excludedIds();
   if (on) set.add(id);
   else set.delete(id);
   vaultSet(EXCLUDED, [...set]);
+  recordChange(`x:${id}`, on ? true : null);
   notify();
-  toast(on ? t('exclude.done') : t('exclude.undone'));
+  if (!quiet) toast(on ? t('exclude.done') : t('exclude.undone'));
+}
+
+/** Tous les titres masqués, par contexte « album:<id> » ou « playlist:<id> » (synchronisation). */
+export function allHidden(): Record<string, string[]> {
+  return hiddenMap();
 }
 
 /** Pour d'autres modules (profil de goûts) : prévenu à chaque changement. */

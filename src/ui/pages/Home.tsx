@@ -1,4 +1,5 @@
 import { yearRecapWeek } from '../../core/recap';
+import { SyncBanner } from '../components/Sync';
 import { suggest } from '../../state/taste';
 import { isDisliked } from '../../state/likes';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -61,6 +62,7 @@ export function HomePage() {
           ))}
         </div>
       </header>
+      <SyncBanner />
       {net.connected ? <OnlineHome key={round} filter={filter} /> : <OfflineHome />}
     </div>
   );

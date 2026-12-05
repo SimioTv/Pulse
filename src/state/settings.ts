@@ -4,6 +4,7 @@ import type { Quality } from '../core/jellyfin/client';
 import type { LangSetting } from '../i18n';
 import { LANGS, t } from '../i18n';
 import { vaultGet, vaultSet } from '../platform/vault';
+import { recordChange, SHARED_SETTINGS } from './syncLedger';
 
 export type LibraryView = 'list' | 'grid';
 
@@ -130,6 +131,10 @@ export function getSettings() {
 export function updateSettings(patch: Partial<Settings>) {
   const prev = current;
   current = { ...current, ...patch };
+  // Réglages communs : notés pour les autres appareils (synchronisation).
+  for (const k of SHARED_SETTINGS) {
+    if (k in patch && patch[k] !== prev[k]) recordChange(`s:${k}`, current[k]);
+  }
   try {
     localStorage.setItem(KEY, JSON.stringify(current));
   } catch {
@@ -197,9 +202,29 @@ function readPins(): string[] {
 const pinSubs = new Set<() => void>();
 
 export function togglePin(id: string) {
+  setPin(id, !readPins().includes(id));
+}
+
+export function setPin(id: string, on: boolean) {
   const pins = readPins();
-  vaultSet('pins', pins.includes(id) ? pins.filter((p) => p !== id) : [...pins, id]);
+  if (pins.includes(id) === on) return;
+  vaultSet('pins', on ? [...pins, id] : pins.filter((p) => p !== id));
+  recordChange(`p:${id}`, on ? true : null);
   pinSubs.forEach((s) => s());
+}
+
+export function currentPins() {
+  return readPins();
+}
+
+/** Valeur valide pour un réglage commun reçu d'un autre appareil (sinon undefined). */
+export function validSharedSetting<K extends keyof Settings>(key: K, value: unknown): Settings[K] | undefined {
+  const probe = sanitizeSettings({ [key]: value });
+  return probe[key] === value ? probe[key] : undefined;
+}
+
+export function defaultSettings(): Settings {
+  return DEFAULTS;
 }
 
 export function usePins() {

@@ -6,7 +6,8 @@ import { parseLyrics, type Lyrics } from '../lyrics';
 export const APP_NAME = 'Pulse';
 /** Injectée à la compilation depuis package.json (voir vite.config.ts). */
 export const APP_VERSION = __APP_VERSION__;
-const DEVICE_NAME = 'Android';
+// Type d'appareil vu par Jellyfin (tableau de bord, sessions).
+const DEVICE_NAME = typeof window !== 'undefined' && '__TAURI__' in window ? 'Windows' : 'Android';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Raw = Record<string, any>;

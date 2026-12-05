@@ -30,6 +30,18 @@ import type { CarDevice } from '../../platform/car';
 import { Sheet } from '../components/Sheet';
 import { LANGS, t, type LangSetting } from '../../i18n';
 import { openWhatsNew } from '../components/WhatsNew';
+import { RecoveryCodeSheet } from '../components/Sync';
+import {
+  createRecoveryCode,
+  deleteRecoveryCode,
+  devices as syncDevices,
+  recreateProfile,
+  removeOtherDevice,
+  setSyncEnabled,
+  syncEnabled,
+  useSync,
+} from '../../state/sync';
+import { formatRelative } from '../../core/format';
 
 const QUALITY_OPTIONS = (Object.keys(QUALITY_LABELS) as Quality[]).map((q) => ({
   value: q,
@@ -374,6 +386,8 @@ export function SettingsPage() {
         </section>
       )}
 
+      <SyncSettings />
+
       {FEATURES.car && (
         <Group title={t('car.title')}>
           <CarDevicesRow />
@@ -566,5 +580,166 @@ function CarDevicesSheet({ onClose }: { onClose: () => void }) {
           );
         })}
     </Sheet>
+  );
+}
+
+/* ------------------------------------------------------------ synchronisation */
+
+type DeviceRow = Awaited<ReturnType<typeof syncDevices>>[number];
+
+function SyncSettings() {
+  const sync = useSync();
+  const [enabled, setEnabled] = useState(syncEnabled);
+  const [list, setList] = useState<DeviceRow[] | null>(null);
+  const [round, setRound] = useState(0);
+
+  useEffect(() => {
+    if (sync.status !== 'linked') return;
+    let live = true;
+    syncDevices()
+      .then((d) => live && setList(d))
+      .catch(() => live && setList(null));
+    return () => {
+      live = false;
+    };
+  }, [sync.status, round, sync.requests.length]);
+
+  const status =
+    sync.status === 'linked'
+      ? t('sync.statusLinked', { when: sync.lastSync ? formatRelative(sync.lastSync) : '…' })
+      : sync.status === 'pending'
+        ? t('sync.statusPending')
+        : sync.status === 'denied'
+          ? t('sync.deniedTitle')
+          : sync.status === 'error'
+            ? t('sync.statusError')
+            : sync.status === 'starting'
+              ? t('sync.statusStarting')
+              : t('common.off');
+
+  const recovery = () => {
+    const create = async () => {
+      try {
+        const code = await createRecoveryCode();
+        openSheet((close) => <RecoveryCodeSheet code={code} onClose={close} />);
+      } catch {
+        toast(t('sync.actionFailed'));
+      }
+    };
+    if (!sync.hasRecovery) return void create();
+    openSheet((close) => (
+      <Sheet title={t('sync.recoveryTitle')} onClose={close}>
+        <p className="sheet__message">{t('sync.recoveryExists')}</p>
+        <div className="sheet__actions">
+          <button
+            className="pill pill--danger"
+            onClick={() => {
+              close();
+              void deleteRecoveryCode().then(() => toast(t('sync.recoveryDeleted')));
+            }}
+          >
+            {t('common.delete')}
+          </button>
+          <button
+            className="pill pill--primary"
+            onClick={() => {
+              close();
+              void create();
+            }}
+          >
+            {t('sync.recoveryReplace')}
+          </button>
+        </div>
+      </Sheet>
+    ));
+  };
+
+  return (
+    <>
+      <Group title={t('sync.title')} note={t('sync.note')}>
+        <button
+          className="srow srow--btn"
+          role="switch"
+          aria-checked={enabled}
+          onClick={() => {
+            const next = !enabled;
+            setEnabled(next);
+            void setSyncEnabled(next);
+          }}
+        >
+          <div className="srow__text">
+            <span>{t('sync.enable')}</span>
+            <small>{t('sync.enableHint')}</small>
+          </div>
+          <span className={`switch ${enabled ? 'is-on' : ''}`} />
+        </button>
+        {enabled && <Row title={t('sync.status')} hint={status} />}
+      </Group>
+      {enabled && sync.status === 'linked' && (
+        <Group title={t('sync.devices')}>
+          {(list ?? []).map((d) => (
+            <Row
+              key={d.doc}
+              title={d.card?.name ?? t('sync.unknownDevice')}
+              hint={
+                d.me
+                  ? t('sync.thisDevice')
+                  : `${d.card?.os ?? ''}${d.s === 'pending' ? ` · ${t('sync.waitingApproval')}` : ''}`
+              }
+              value={d.me ? undefined : t('sync.remove')}
+              onClick={
+                d.me
+                  ? undefined
+                  : () =>
+                      openSheet((close) => (
+                        <ConfirmSheet
+                          title={t('sync.removeTitle', { name: d.card?.name ?? '' })}
+                          message={t('sync.removeText')}
+                          confirm={t('sync.remove')}
+                          danger
+                          onConfirm={() =>
+                            void removeOtherDevice(d.doc)
+                              .then(() => setRound((r) => r + 1))
+                              .catch(() => toast(t('sync.actionFailed')))
+                          }
+                          onClose={close}
+                        />
+                      ))
+              }
+            />
+          ))}
+          <Row
+            title={t('sync.recoveryTitle')}
+            hint={t('sync.recoveryHint')}
+            value={sync.hasRecovery ? t('sync.recoveryOn') : t('sync.recoveryCreate')}
+            onClick={recovery}
+          />
+          <Row
+            title={t('sync.recreate')}
+            hint={t('sync.recreateHint')}
+            danger
+            onClick={() =>
+              openSheet((close) => (
+                <ConfirmSheet
+                  title={t('sync.recreate')}
+                  message={t('sync.recreateText')}
+                  confirm={t('sync.recreateConfirm')}
+                  danger
+                  onConfirm={() =>
+                    void recreateProfile()
+                      .then(() => {
+                        toast(t('sync.recreated'));
+                        setRound((r) => r + 1);
+                      })
+                      .catch(() => toast(t('sync.actionFailed')))
+                  }
+                  onClose={close}
+                />
+              ))
+            }
+          />
+        </Group>
+      )}
+    </>
   );
 }

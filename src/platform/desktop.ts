@@ -16,7 +16,10 @@ export function isDesktop(): boolean {
   return typeof window !== 'undefined' && !!tauri()?.core?.invoke;
 }
 
-export function invoke<T>(cmd: 'secure_get' | 'secure_set' | 'secure_remove', args: Record<string, unknown>) {
+export function invoke<T>(
+  cmd: 'secure_get' | 'secure_set' | 'secure_remove' | 'device_name',
+  args: Record<string, unknown>,
+) {
   const t = tauri();
   if (!t) return Promise.reject(new Error('Tauri indisponible'));
   return t.core.invoke<T>(cmd, args);

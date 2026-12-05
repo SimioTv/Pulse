@@ -1,4 +1,5 @@
 import { RecapOnLaunch } from './components/RecapOnLaunch';
+import { SyncRequestHost } from './components/Sync';
 import { RecapPage } from './pages/Recap';
 import { CarMode } from './components/CarMode';
 import { initCarMode, refreshConnected, useCarMode } from '../state/car';
@@ -193,6 +194,7 @@ function Shell() {
       <Toast />
       <WhatsNewOnUpdate />
       <RecapOnLaunch />
+      <SyncRequestHost />
     </div>
   );
 }

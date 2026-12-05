@@ -11,9 +11,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 - **Microsoft Store** : la CI produit aussi un paquet MSIX ; le Store le signe gratuitement, ce qui permet d'installer Pulse avec Smart App Control activé, avec mises à jour automatiques.
 - **Windows** : touches multimédia et panneau de lecture de Windows, raccourcis (Espace, Ctrl+K, Échap, Alt+←), lecture signalée à Jellyfin (titres « en cours », nombre d'écoutes), secrets dans le Gestionnaire d'identification Windows.
 
+- **Synchronisation du profil, chiffrée de bout en bout** (Réglages › Synchronisation, activée par défaut) : réglages de lecture (lecture continue, normalisation, fondu, fin du titre avant la mise en veille, récap proposé), titres masqués et exclus, épingles de la bibliothèque et historique d'écoute (le récap compte les écoutes de tous les appareils). Le thème, la langue, la qualité et le volume restent propres à chaque appareil. Stockage dans les préférences Jellyfin du compte (`/DisplayPreferences`), **sans extension serveur** ; le serveur ne voit que des données chiffrées (AES-256-GCM) et compressées.
+  - Premier appareil : profil créé automatiquement, sans écran.
+  - Nouvel appareil : il fonctionne tout de suite avec ses données ; un bandeau fermable sur l'Accueil affiche un code à 6 chiffres. Sur un appareil déjà connecté, une fenêtre présente l'appareil (nom, système, version de Pulse), indique s'il est connu des sessions Jellyfin du compte et affiche le même code ; « Autoriser » ou « Refuser » (refuser est mis en avant si l'appareil est inconnu).
+  - Code de secours facultatif (24 caractères) pour récupérer le profil sans autre appareil ; liste des appareils avec « Retirer » ; « Recréer le profil » (nouvelle clé) dans les réglages seulement.
+  - Fusion par élément, le plus récent l'emporte ; changements visibles sur les autres appareils en une minute environ.
+
 ### Sécurité
 
-- Coquille Windows réduite à trois commandes (le coffre), sans accès aux fichiers ni au shell ; adresses de lecture sans redirection. Audit dans `docs/SECURITY.md`.
+- Synchronisation : clé de profil par appareil (ECDH P-256 → HKDF → AES-GCM), code de vérification avec engagement préalable (le serveur ne peut ni le choisir ni le chercher), code de secours protégé par PBKDF2 (600 000 itérations, valeur imposée), données liées au profil et à l'appareil, contenu reçu filtré et limité en taille. Audit dans `docs/SECURITY.md`.
+- Coquille Windows réduite à quatre commandes (le coffre et le nom de l'ordinateur), sans accès aux fichiers ni au shell ; adresses de lecture sans redirection. Audit dans `docs/SECURITY.md`.
 
 ## [0.8.0] — 2026-12-05
 

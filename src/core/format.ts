@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { locale, t } from '../i18n';
 /** Formatage (indépendant de la plateforme et de l'interface). */
 
 export function formatTime(ms: number) {
@@ -18,4 +18,16 @@ export function formatLongDuration(ms: number) {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return m ? t('time.hoursMinutes', { h, m }) : t('time.hours', { h });
+}
+
+/** « il y a 2 minutes », « à l’instant »… dans la langue de l’interface. */
+export function formatRelative(ts: number, now = Date.now()) {
+  const sec = Math.round((ts - now) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' });
+  if (Math.abs(sec) < 45) return rtf.format(0, 'second');
+  const min = Math.round(sec / 60);
+  if (Math.abs(min) < 60) return rtf.format(min, 'minute');
+  const h = Math.round(min / 60);
+  if (Math.abs(h) < 24) return rtf.format(h, 'hour');
+  return rtf.format(Math.round(h / 24), 'day');
 }
