@@ -2,6 +2,18 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.9.0] — en cours (pré-version)
+
+### Ajouté
+
+- **Pulse pour Windows** (Tauri 2) : même interface et mêmes thèmes qu'Android, installateur `.exe` par utilisateur (~1,3 Mo, sans droits administrateur), construit par `build-windows.cmd` dans le dossier `Pulse Win`.
+- **Disposition bureau** (fenêtre de 900 px et plus) : bibliothèque dans une colonne à gauche, barre de lecture en bas avec volume, file d'attente ou paroles dans un panneau à droite, lecteur agrandi avec les paroles à côté de la pochette, menus en fenêtres centrées. Fenêtre plus étroite : disposition du téléphone.
+- **Windows** : touches multimédia et panneau de lecture de Windows, raccourcis (Espace, Ctrl+K, Échap, Alt+←), lecture signalée à Jellyfin (titres « en cours », nombre d'écoutes), secrets dans le Gestionnaire d'identification Windows.
+
+### Sécurité
+
+- Coquille Windows réduite à trois commandes (le coffre), sans accès aux fichiers ni au shell ; adresses de lecture sans redirection. Audit dans `docs/SECURITY.md`.
+
 ## [0.8.0] — 2026-12-05
 
 ### Ajouté

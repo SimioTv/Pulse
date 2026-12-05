@@ -163,7 +163,7 @@
 }
 
 /* Îles sombres du thème clair : lecteur, file d'attente, paroles */
-[data-theme='clair'] :is(.mini, .full) {
+[data-theme='clair'] :is(.mini, .full, .pbar, .side-panel) {
   --bg: #141a24;
   --bg-elev: #1a2130;
   --surface: #212a3a;

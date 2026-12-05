@@ -26,6 +26,15 @@ updates:
       media3:
         patterns: ['androidx.media3:*']
 
+  - package-ecosystem: cargo
+    directory: /windows
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      tauri:
+        patterns: ['tauri*']
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

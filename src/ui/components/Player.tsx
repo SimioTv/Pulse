@@ -34,7 +34,7 @@ import { LyricsSheet, useLyrics } from './Lyrics';
 
 /* ------------------------------------------------------------ barre de progression */
 
-function SeekBar() {
+export function SeekBar() {
   const { seek } = usePlayer();
   const { positionMs, durationMs, bufferedMs } = usePosition();
   const settings = useSettings();
@@ -152,7 +152,7 @@ export function MiniPlayer({ onOpen }: { onOpen: () => void }) {
 
 /* ------------------------------------------------------------ lecteur plein écran */
 
-export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function FullPlayer({ open, onClose, wide }: { open: boolean; onClose: () => void; wide?: boolean }) {
   const client = useClient();
   const p = usePlayer();
   const [showQueue, setShowQueue] = useState(false);
@@ -335,12 +335,18 @@ export function FullPlayer({ open, onClose }: { open: boolean; onClose: () => vo
       </div>
 
       {queue.mounted && <QueueSheet closing={queue.closing} onClose={() => setShowQueue(false)} />}
-      {lyrics.mounted && <LyricsSheet closing={lyrics.closing} onClose={() => setShowLyrics(false)} />}
+      {/* Windows, fenêtre large : paroles toujours affichées à droite de la pochette. */}
+      {wide && open && (
+        <div className="full__lyrics-pane">
+          <LyricsSheet onClose={onClose} />
+        </div>
+      )}
+      {!wide && lyrics.mounted && <LyricsSheet closing={lyrics.closing} onClose={() => setShowLyrics(false)} />}
     </div>
   );
 }
 
-function SleepButton() {
+export function SleepButton() {
   const sleep = useSleep();
   const active = sleep.remainingMs > 0 || sleep.endOfTrack;
   return (
@@ -392,7 +398,7 @@ function ArtSwipe({ art, onNext, onPrev }: { art?: string; onNext: () => void; o
 
 /* ------------------------------------------------------------ file d'attente */
 
-function QueueSheet({ closing, onClose }: { closing: boolean; onClose: () => void }) {
+export function QueueSheet({ closing, onClose }: { closing: boolean; onClose: () => void }) {
   const p = usePlayer();
   const listRef = useRef<HTMLDivElement>(null);
   useElastic(listRef);
@@ -490,7 +496,7 @@ function useExit(open: boolean) {
 }
 
 /** Album ou playlist en cours de lecture (pour « Masquer ici »). */
-function contextOf(src: QueueSource | null): Context | undefined {
+export function contextOf(src: QueueSource | null): Context | undefined {
   return src && (src.type === 'album' || src.type === 'playlist') && src.id
     ? { type: src.type, id: src.id }
     : undefined;
@@ -500,7 +506,7 @@ function contextOf(src: QueueSource | null): Context | undefined {
  * ✕ à côté du cœur (comme chez Spotify) : dans un album ou une playlist, « Masquer ici » ;
  * dans un mix, une radio ou la lecture continue, « Je n'aime pas ». Dans les deux cas, on passe au suivant.
  */
-function HideButton({ track }: { track: Track }) {
+export function HideButton({ track }: { track: Track }) {
   const p = usePlayer();
   const client = useClient();
   const ctx = contextOf(p.source);

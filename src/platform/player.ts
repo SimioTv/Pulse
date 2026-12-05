@@ -74,6 +74,8 @@ export interface NativePlayerPlugin {
   }): Promise<void>;
   setSleepTimer(opts: { minutes?: number; endOfTrack?: boolean; finishTrack?: boolean }): Promise<void>;
   openEqualizer(): Promise<void>;
+  /** Volume de Pulse (0 à 1), Windows seulement : sur le téléphone, ce sont les touches de volume. */
+  setVolume?(opts: { value: number }): Promise<void>;
   addListener(event: 'state', cb: (s: NativeState) => void): Promise<PluginListenerHandle>;
 }
 
@@ -90,6 +92,7 @@ class NativePlayerWeb implements NativePlayerPlugin {
   private listeners = new Set<(s: NativeState) => void>();
   private reporter = new WebReporter();
   private normalize = true;
+  private userVolume = 1;
 
   constructor() {
     this.audio.preload = 'auto';
@@ -170,7 +173,8 @@ class NativePlayerWeb implements NativePlayerPlugin {
   /** Normalisation du volume : on n'applique que les gains négatifs (pas de saturation). */
   private applyGain() {
     const g = this.items[this.index]?.gainDb;
-    this.audio.volume = this.normalize && g !== undefined && g < 0 ? Math.max(0.05, Math.pow(10, g / 20)) : 1;
+    const gain = this.normalize && g !== undefined && g < 0 ? Math.max(0.05, Math.pow(10, g / 20)) : 1;
+    this.audio.volume = Math.min(1, Math.max(0, this.userVolume * gain));
   }
 
   private load(i: number, play: boolean, pos = 0) {
@@ -346,6 +350,10 @@ class NativePlayerWeb implements NativePlayerPlugin {
       }, minutes * 60000);
     }
     this.emit();
+  }
+  async setVolume({ value }: { value: number }) {
+    this.userVolume = Math.min(1, Math.max(0, value));
+    this.applyGain();
   }
   async openEqualizer() {
     throw new Error(t('player.eqPhoneOnly'));

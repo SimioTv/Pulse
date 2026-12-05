@@ -180,6 +180,15 @@ Vérifié sans problème : durée reçue de l'interface bornée de 0 à 12 s cô
 
 Vérifié sans problème : la période déjà proposée est rangée dans le coffre chiffré ; le récap est calculé sur le téléphone, rien n'est envoyé ; la poignée ne fait que fermer la feuille (aucune action irréversible) ; la page des licences ne charge aucune ressource extérieure (adresses affichées en texte, non cliquables).
 
+## Audit de la 0.9.0 — étape 2 : Pulse pour Windows
+
+- **Coquille Tauri minimale** : trois commandes seulement (`secure_get`, `secure_set`, `secure_remove`), déclarées dans `build.rs` et autorisées une à une dans `windows/capabilities/main.json`. Aucune extension Tauri : pas d'accès aux fichiers, au shell, aux URL externes ni aux autres API. L'interface est servie depuis la copie locale de `dist/`, jamais depuis un site distant.
+- **Coffre** : Gestionnaire d'identification Windows (chiffré par DPAPI, lisible seulement par la session Windows de l'utilisateur). Noms de clés filtrés (lettres, chiffres, `. _ -`, 64 caractères au plus) et taille limitée ; il ne contient que la clé du coffre chiffré, la session et l'identifiant d'appareil, comme le Keystore sur Android. Le reste (file, journal, réglages personnels) est chiffré dans le stockage du WebView2 avec cette clé.
+- **CSP** : inchangée, plus le canal local de Tauri (`ipc:` / `http://ipc.localhost`) ; toujours verrouillée sur le serveur Jellyfin une fois connecté. `freezePrototype` activé.
+- **Lecture** : la balise audio a besoin du jeton dans l'adresse (comme Jellyfin Web) ; adresse vers le seul serveur configuré, en HTTPS, **sans redirection** (`EnableRedirection=false`). Le signalement de la lecture (`/Sessions/Playing…`) part avec l'en-tête d'authentification, uniquement vers ce serveur, `redirect: 'error'`.
+- **Fonctions du téléphone masquées** sur Windows (téléchargements, mode voiture, égaliseur, données mobiles) : pas de faux téléchargements simulés.
+- **Installateur** : NSIS par utilisateur (pas de droits administrateur), non signé (avertissement SmartScreen à la première installation). Construit sur le PC (`build-windows.cmd`) ou par la CI (installateur de test, droits en lecture seule).
+
 ## Risques acceptés
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.
@@ -187,6 +196,8 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Jeton à portée complète** : Jellyfin n'offre pas de jeton limité à la lecture. Le jeton est révocable depuis le tableau de bord Jellyfin (Appareils).
 - **Liste d'apps autorisées figée** : si Google change la clé de signature d'Android Auto, la navigation dans la bibliothèque s'arrêtera jusqu'à une mise à jour de Pulse (la lecture et les commandes continuent de fonctionner).
 - **Fichiers audio téléchargés non chiffrés** (décision 0.8.0) : rangés dans l'espace privé de l'app, jamais sauvegardés ni transférés ; ils ne révèlent rien de plus que la liste des téléchargements, elle chiffrée. Les chiffrer imposerait de tout retélécharger et coûterait de la batterie à chaque écoute.
+- **Installateur Windows non signé** : un certificat de signature de code est payant ; Windows affiche SmartScreen à la première installation. Les installateurs viennent uniquement du PC ou de la CI du dépôt privé.
+- **Jeton dans l'adresse de lecture (Windows)** : imposé par la balise audio du navigateur ; il peut apparaître dans les journaux du serveur Jellyfin (comme avec Jellyfin Web), jamais ailleurs.
 - **Pas d'épinglage de certificat** : il casserait le renouvellement automatique Let's Encrypt. La validation par les autorités système est conservée.
 
 ## Bonnes pratiques côté serveur (recommandées)

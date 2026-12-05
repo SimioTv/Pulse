@@ -8,7 +8,12 @@ import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
-import { FullPlayer, MiniPlayer } from './components/Player';
+import { FullPlayer, MiniPlayer, QueueSheet } from './components/Player';
+import { LyricsSheet } from './components/Lyrics';
+import { Sidebar } from './desktop/Sidebar';
+import { PlayerBar, type Panel } from './desktop/PlayerBar';
+import { useWideLayout } from './desktop/layout';
+import { useDesktopShortcuts } from './desktop/shortcuts';
 import { TrackMenuHost } from './components/TrackMenu';
 import { closeTopOverlay } from './overlays';
 import { SheetHost } from './components/Sheet';
@@ -34,6 +39,7 @@ import { PlayerProvider, usePlayer } from '../state/player';
 import { useToast } from '../state/toast';
 import { BrandMark } from './components/Brand';
 import { WhatsNewOnUpdate } from './components/WhatsNew';
+import { t } from '../i18n';
 
 function Page({ route }: { route: Route }) {
   switch (route.name) {
@@ -146,17 +152,41 @@ function Shell() {
   useEffect(() => void initCarMode(), []);
   const closeFull = useCallback(() => setFullOpen(false), []);
   const openFull = useCallback(() => setFullOpen(true), []);
+  // Windows, fenêtre large : colonne de gauche, barre de lecture, panneau facultatif à droite.
+  // La zone de contenu reste le premier enfant dans les deux dispositions (pas de remontage).
+  const wide = useWideLayout();
+  const [panel, setPanel] = useState<Panel>(null);
+  const closePanel = useCallback(() => setPanel(null), []);
+  useDesktopShortcuts();
 
   return (
-    <div className={`app ${current ? 'has-player' : ''}`}>
+    <div
+      className={`app ${current ? 'has-player' : ''} ${wide ? 'app--wide' : ''} ${wide && panel && current ? 'has-panel' : ''}`}
+    >
       <main className="content" ref={contentRef}>
         <Page key={hash} route={route} />
       </main>
-      <div className="dock">
-        <MiniPlayer onOpen={openFull} />
-        <BottomNav />
-      </div>
-      <FullPlayer open={fullOpen} onClose={closeFull} />
+      {wide ? (
+        <>
+          <Sidebar />
+          {panel && current && (
+            <aside className="side-panel" aria-label={panel === 'queue' ? t('player.queue') : t('lyrics.title')}>
+              {panel === 'queue' ? (
+                <QueueSheet closing={false} onClose={closePanel} />
+              ) : (
+                <LyricsSheet onClose={closePanel} />
+              )}
+            </aside>
+          )}
+          <PlayerBar panel={panel} onPanel={setPanel} onExpand={openFull} />
+        </>
+      ) : (
+        <div className="dock">
+          <MiniPlayer onOpen={openFull} />
+          <BottomNav />
+        </div>
+      )}
+      <FullPlayer open={fullOpen} onClose={closeFull} wide={wide} />
       {carMode && <CarMode />}
       <TrackMenuHost />
       <SheetHost />

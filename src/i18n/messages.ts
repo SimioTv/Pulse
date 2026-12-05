@@ -397,6 +397,9 @@ export const MESSAGES = {
     'MIT et Apache 2.0, avec les mentions de copyright de chaque composant',
     'MIT and Apache 2.0, with each component’s copyright notice',
   ],
+  'desktop.navigation': ['Navigation', 'Navigation'],
+  'desktop.expand': ['Agrandir le lecteur', 'Expand player'],
+  'desktop.volume': ['Volume', 'Volume'],
   'settings.sleepFinish': ['Laisser finir le titre', 'Let the track finish'],
   'settings.sleepFinishHint': [
     'Quand le délai est écoulé, la musique s’arrête à la fin du morceau en cours',
