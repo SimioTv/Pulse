@@ -120,6 +120,12 @@ export async function decodeCommand(
   if (typeof env.n !== 'string' || env.n.length > 64) return null;
   if (!validCommand(env.c)) return null;
   if (!guard.accept(env.n, env.ts, now)) return null;
-  const name = typeof env.name === 'string' ? env.name.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 64) : '';
+  const name =
+    typeof env.name === 'string'
+      ? [...env.name]
+          .filter((ch) => ch.charCodeAt(0) >= 0x20 && ch.charCodeAt(0) !== 0x7f)
+          .join('')
+          .slice(0, 64)
+      : '';
   return { ...env, name };
 }
