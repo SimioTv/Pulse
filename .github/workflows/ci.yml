@@ -92,6 +92,8 @@ jobs:
       - name: Compilation et installateur
         working-directory: windows
         run: npx --yes @tauri-apps/cli@2 build
+      - name: Paquet MSIX (Microsoft Store)
+        run: ./scripts/make-msix.ps1 -Exe windows/target/release/pulse.exe -OutDir out
       - name: Nom de l'installateur
         id: exe
         shell: bash
@@ -101,6 +103,7 @@ jobs:
           name: ${{ steps.exe.outputs.name }}
           path: |
             windows/target/release/bundle/nsis/*.exe
+            out/*.msix
             windows/Cargo.lock
           retention-days: 14
           if-no-files-found: error
