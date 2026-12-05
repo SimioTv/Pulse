@@ -1,5 +1,7 @@
 import { RecapOnLaunch } from './components/RecapOnLaunch';
 import { SyncRequestHost } from './components/Sync';
+import { RemoteFull, RemoteHostBridge, RemoteMini } from './components/Remote';
+import { useRemote } from '../state/remote';
 import { RecapPage } from './pages/Recap';
 import { CarMode } from './components/CarMode';
 import { initCarMode, refreshConnected, useCarMode } from '../state/car';
@@ -156,6 +158,7 @@ function Shell() {
   // Windows, fenêtre large : colonne de gauche, barre de lecture, panneau facultatif à droite.
   // La zone de contenu reste le premier enfant dans les deux dispositions (pas de remontage).
   const wide = useWideLayout();
+  const remote = useRemote();
   const [panel, setPanel] = useState<Panel>(null);
   const closePanel = useCallback(() => setPanel(null), []);
   useDesktopShortcuts();
@@ -183,11 +186,15 @@ function Shell() {
         </>
       ) : (
         <div className="dock">
-          <MiniPlayer onOpen={openFull} />
+          {remote.target ? <RemoteMini onOpen={openFull} /> : <MiniPlayer onOpen={openFull} />}
           <BottomNav />
         </div>
       )}
-      <FullPlayer open={fullOpen} onClose={closeFull} wide={wide} />
+      {remote.target && !wide ? (
+        <RemoteFull open={fullOpen} onClose={closeFull} />
+      ) : (
+        <FullPlayer open={fullOpen} onClose={closeFull} wide={wide} />
+      )}
       {carMode && <CarMode />}
       <TrackMenuHost />
       <SheetHost />
@@ -195,6 +202,7 @@ function Shell() {
       <WhatsNewOnUpdate />
       <RecapOnLaunch />
       <SyncRequestHost />
+      <RemoteHostBridge />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useElastic } from '../elastic';
 import { pushOverlay } from '../overlays';
+import { DevicesButton } from './Remote';
 import { navigate } from '../router';
 import { useClient } from '../../state/auth';
 import { usePlayer, usePosition, useSleep, type QueueSource } from '../../state/player';
@@ -330,6 +331,7 @@ export function FullPlayer({ open, onClose, wide }: { open: boolean; onClose: ()
             <button className="icon-btn" onClick={() => setShowQueue(true)} aria-label={t('player.queue')}>
               <IconQueue />
             </button>
+            <DevicesButton />
           </div>
         </div>
       </div>

@@ -201,7 +201,19 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Pas de rotation de clé** : « Retirer » arrête l'envoi des nouvelles données à un appareil mais il garde ce qu'il a déjà lu ; « Recréer le profil » crée une nouvelle clé et oblige à réapprouver chaque appareil (révocation complète).
 - **Tests** : `src/core/sync/sync.test.ts` (10 cas : liaison des enveloppes et des données, code identique des deux côtés, réponse modifiée ignorée, refus, code de secours et itérations abaissées refusées, fusion, filtrage) et un essai à trois appareils dans un navigateur (téléphone, PC, tablette avec code de secours ; mauvais code refusé ; aucun réglage lisible sur le serveur).
 
+## Audit de la 0.9.0 — étape 4 : télécommande (téléphone → PC)
+
+- **Accord préalable** : sur le PC, rien n'est déclaré ni écouté tant que l'utilisateur n'a pas accepté (fenêtre explicative proposée une fois, puis Réglages › Télécommande). Refuser ou couper l'option ferme la connexion et retire la capacité déclarée à Jellyfin.
+- **Canal** : le téléphone envoie une commande générale Jellyfin `SendString` à la session du PC (`POST /Sessions/{id}/Command`) ; le PC la reçoit par la connexion temps réel de Jellyfin (`wss://` vers le serveur configuré seulement, autorisé par la CSP). Le PC ne déclare accepter que `SendString` ; les messages `Playstate`, `Play` et les autres commandes de Jellyfin sont ignorés, de même que tout `SendString` qui n'est pas une commande Pulse valide (essai à l'appui).
+- **Authenticité** : chaque commande est chiffrée et authentifiée en AES-256-GCM avec une clé dérivée de la clé du profil synchronisé (HKDF, contexte `pulse-remote|profil`, jamais la clé du profil elle-même), données authentifiées `rc|profil|PC visé` : seul un appareil approuvé dans la synchronisation peut piloter le PC, et une commande ne vaut que pour ce PC. Horodatage à ± 60 s et nonce à usage unique (rejeu refusé).
+- **Contenu limité** : commandes en liste fermée (charger une file d'au plus 200 identifiants, lecture, pause, précédent, suivant, position, volume 0–100, arrêt), formes vérifiées une par une ; les titres sont relus sur le serveur configuré. Nom de l'appareil affiché nettoyé (caractères de contrôle retirés, 64 caractères). Aucune commande ne touche aux fichiers, aux réglages ou au compte.
+- **Visibilité** : notification et pastille « … contrôle la lecture » sur le PC pendant 30 minutes après la dernière commande.
+- **Côté téléphone** : seuls les PC qui sont à la fois des sessions Pulse de ton compte et des appareils approuvés du profil sont proposés.
+- **Tests** : `src/core/remote/remote.test.ts` (rejeu, autre clé, autre profil, autre PC, commande trop ancienne ou altérée, formes, nettoyage du nom) et un essai téléphone + PC dans un navigateur (transfert, suivant, volume, retour sur le téléphone ; commandes standard ou falsifiées sans effet).
+
 ## Risques acceptés
+
+- **Télécommande** : comme le client web officiel de Jellyfin, le jeton est transmis dans l'adresse de la connexion temps réel (les navigateurs ne permettent pas d'en-tête sur un WebSocket) ; la connexion est chiffrée et ne va qu'au serveur configuré, mais l'adresse peut apparaître dans les journaux du serveur.
 
 - **Synchronisation** : le serveur voit le nombre d'appareils, leurs noms et la date des échanges ; un administrateur du serveur peut effacer les données synchronisées (pas les lire). Un appareil retiré garde les données déjà reçues tant que le profil n'est pas recréé.
 

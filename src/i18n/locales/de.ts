@@ -335,6 +335,43 @@ export const DE: Translation = {
   'sync.notifyHint':
     'Benachrichtigung, wenn ein Gerät deinem Profil beitreten möchte, auch bei geschlossenem Pulse (Prüfung etwa alle 30 Min., mit Netz)',
   'sync.notifyDenied': 'Benachrichtigungen sind in den Android-Einstellungen deaktiviert',
+  'remote.listenOn': 'Hören auf',
+  'remote.thisPhone': 'Dieses Telefon',
+  'remote.playingHere': 'Wird hier abgespielt',
+  'remote.bringBack': 'Musik hierher zurückholen',
+  'remote.playingThere': 'Wird abgespielt',
+  'remote.searching': 'Suche nach deinen Geräten…',
+  'remote.none': 'Kein PC verfügbar. Öffne Pulse auf deinem PC und aktiviere Einstellungen › Fernbedienung.',
+  'remote.needSync':
+    'Die Fernbedienung funktioniert zwischen synchronisierten Geräten: Aktiviere die Synchronisierung in den Einstellungen.',
+  'remote.hint':
+    'Die Musik läuft dort weiter, wo du bist, mit derselben Warteschlange; dieses Telefon wird zur Fernbedienung.',
+  'remote.playingOn': 'Wiedergabe auf {name}',
+  'remote.volume': 'Lautstärke von {name}',
+  'remote.failed': 'Der PC antwortet nicht, versuche es erneut',
+  'remote.lost': '{name} ist nicht mehr erreichbar',
+  'remote.fromDevice': 'Von {name}',
+  'remote.controlling': '{name} steuert die Wiedergabe',
+  'remote.consentTitle': 'Diesen PC vom Telefon aus steuern?',
+  'remote.consentText':
+    'Dein Telefon kann Pulse auf diesem PC starten, pausieren, Titel wechseln und die Lautstärke einstellen.',
+  'remote.consentOnly':
+    'Nur Geräte, die du in der Synchronisierung erlaubt hast, können das: Dein Jellyfin-Passwort zu kennen, reicht nicht.',
+  'remote.consentShare':
+    'Wenn du dein Pulse-Profil mit jemandem teilst, kann diese Person auch die Musik dieses PCs steuern.',
+  'remote.consentSee':
+    'Ein Hinweis zeigt immer, welches Gerät die Wiedergabe steuert. Du kannst das jederzeit in den Einstellungen ausschalten.',
+  'remote.consentSafe': 'Verschlüsselte, signierte Befehle, nur für die Wiedergabe.',
+  'remote.later': 'Später',
+  'remote.allow': 'Erlauben',
+  'remote.title': 'Fernbedienung',
+  'remote.note':
+    'Dein Telefon steuert die Musik dieses PCs (Wiedergabe, Titel, Lautstärke). Läuft über deinen Jellyfin-Server mit verschlüsselten Befehlen: Auf diesem PC wird nichts geöffnet.',
+  'remote.allowRow': 'Steuerung vom Telefon erlauben',
+  'remote.allowHint': 'Aus',
+  'remote.ready': 'Bereit: Dieser PC erscheint auf deinem Telefon unter „Hören auf“',
+  'remote.connecting': 'Verbindung zum Server…',
+  'remote.needSyncPc': 'Erfordert die Profilsynchronisierung (oben)',
   'settings.sleepFinish': 'Titel zu Ende spielen',
   'settings.sleepFinishHint': 'Wenn die Zeit abgelaufen ist, stoppt die Musik am Ende des aktuellen Titels',
   'settings.sleepHint': 'Pausiert die Musik nach einer bestimmten Zeit',

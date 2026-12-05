@@ -24,7 +24,8 @@ export function lockToServer(serverUrl: string) {
   meta.content = [
     "default-src 'self'",
     // ipc: = canal local de la coquille Windows (Tauri), sans effet ailleurs.
-    `connect-src 'self' ipc: http://ipc.localhost ${origin}`,
+    // wss: même serveur, pour la télécommande sur Windows (connexion temps réel de Jellyfin).
+    `connect-src 'self' ipc: http://ipc.localhost ${origin} ${origin.replace(/^https:/, 'wss:')}`,
     `img-src 'self' data: blob: ${origin}`,
     `media-src 'self' blob: ${origin}`,
     "style-src 'self' 'unsafe-inline'",

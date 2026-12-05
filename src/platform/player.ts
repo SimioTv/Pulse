@@ -354,6 +354,7 @@ class NativePlayerWeb implements NativePlayerPlugin {
   async setVolume({ value }: { value: number }) {
     this.userVolume = Math.min(1, Math.max(0, value));
     this.applyGain();
+    this.reporter.volume(this.userVolume);
   }
   async openEqualizer() {
     throw new Error(t('player.eqPhoneOnly'));

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { JellyfinClient } from '../core/jellyfin/client';
-import { b64, generateDeviceKeys, newRecoveryCode, unb64, type DeviceKeys } from '../core/sync/crypto';
+import { b64, generateDeviceKeys, newRecoveryCode, remoteKey, unb64, type DeviceKeys } from '../core/sync/crypto';
 import { LEDGER, newerEntries, type Payload } from '../core/sync/merge';
 import {
   announce,
@@ -120,6 +120,12 @@ export function useSync() {
     },
     () => state,
   );
+}
+
+/** Pour les modules hors React (télécommande). */
+export function onSyncChange(cb: () => void) {
+  subs.add(cb);
+  return () => void subs.delete(cb);
 }
 
 export function getSyncState() {
@@ -541,4 +547,34 @@ export async function recreateProfile() {
   setLink(profileId, key);
   set({ status: 'linked', requests: [], hasRecovery: false });
   await syncData({ profileId, key }, true);
+}
+
+/* ------------------------------------------------------------------ télécommande */
+
+let remoteCache: { profileId: string; key: CryptoKey; raw: string } | null = null;
+
+/**
+ * Ce qu'il faut à la télécommande : la clé dérivée du profil (jamais la clé du profil),
+ * l'identifiant et le nom de cet appareil. `null` tant que cet appareil n'est pas dans le profil.
+ */
+export async function remoteContext(): Promise<{
+  profileId: string;
+  key: CryptoKey;
+  deviceId: string;
+  name: string;
+} | null> {
+  const l = link();
+  if (!l || !me || state.status !== 'linked') return null;
+  const raw = b64(l.key);
+  if (!remoteCache || remoteCache.profileId !== l.profileId || remoteCache.raw !== raw) {
+    remoteCache = { profileId: l.profileId, key: await remoteKey(l.key, l.profileId), raw };
+  }
+  return { profileId: l.profileId, key: remoteCache.key, deviceId: me.deviceId, name: me.info.name };
+}
+
+/** Identifiants Jellyfin des autres appareils approuvés du profil, avec leur fiche. */
+export async function approvedDevices() {
+  if (!store || !me || state.status !== 'linked') return [];
+  const myId = me.deviceId;
+  return (await listDevices(store)).filter((d) => d.s === 'ok' && d.id !== myId && d.card);
 }

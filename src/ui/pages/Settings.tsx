@@ -31,6 +31,9 @@ import { Sheet } from '../components/Sheet';
 import { LANGS, t, type LangSetting } from '../../i18n';
 import { openWhatsNew } from '../components/WhatsNew';
 import { RecoveryCodeSheet } from '../components/Sync';
+import { openRemoteConsent } from '../components/Remote';
+import { remoteAllowed, setRemoteAllowed, useRemoteHost } from '../../state/remoteHost';
+import { isDesktop } from '../../platform/desktop';
 import { backgroundWatchAvailable } from '../../platform/syncWatch';
 import {
   createRecoveryCode,
@@ -390,6 +393,7 @@ export function SettingsPage() {
       )}
 
       <SyncSettings />
+      {isDesktop() && <RemoteSettings />}
 
       {FEATURES.car && (
         <Group title={t('car.title')}>
@@ -768,5 +772,44 @@ function SyncSettings() {
         </Group>
       )}
     </>
+  );
+}
+
+/* ------------------------------------------------------------ télécommande (Windows) */
+
+function RemoteSettings() {
+  const sync = useSync();
+  const host = useRemoteHost();
+  const [on, setOn] = useState(remoteAllowed);
+  const linked = sync.status === 'linked';
+  return (
+    <Group title={t('remote.title')} note={t('remote.note')}>
+      <button
+        className="srow srow--btn"
+        role="switch"
+        aria-checked={on}
+        disabled={!linked && !on}
+        onClick={() => {
+          if (on) {
+            setOn(false);
+            void setRemoteAllowed(false);
+          } else openRemoteConsent((ok) => setOn(ok));
+        }}
+      >
+        <div className="srow__text">
+          <span>{t('remote.allowRow')}</span>
+          <small>
+            {!linked
+              ? t('remote.needSyncPc')
+              : on
+                ? host.listening
+                  ? t('remote.ready')
+                  : t('remote.connecting')
+                : t('remote.allowHint')}
+          </small>
+        </div>
+        <span className={`switch ${on ? 'is-on' : ''}`} />
+      </button>
+    </Group>
   );
 }

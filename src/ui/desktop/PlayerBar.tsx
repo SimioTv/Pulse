@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { NativePlayer } from '../../platform/player';
+import { setVolume, useVolume } from '../../state/volume';
+import { ControllerPill } from '../components/Remote';
 import { useClient } from '../../state/auth';
 import { usePlayer } from '../../state/player';
 import { navigate } from '../router';
@@ -21,17 +21,6 @@ import { t } from '../../i18n';
 
 export type Panel = 'queue' | 'lyrics' | null;
 
-const VOLUME_KEY = 'pulse.volume';
-
-function readVolume() {
-  try {
-    const v = Number(localStorage.getItem(VOLUME_KEY));
-    return Number.isFinite(v) && localStorage.getItem(VOLUME_KEY) !== null ? Math.min(1, Math.max(0, v)) : 1;
-  } catch {
-    return 1;
-  }
-}
-
 /** Barre de lecture de Pulse pour Windows, toujours visible en bas de la fenêtre. */
 export function PlayerBar({
   panel,
@@ -45,16 +34,7 @@ export function PlayerBar({
   const client = useClient();
   const p = usePlayer();
   const cur = p.current;
-  const [volume, setVolume] = useState(readVolume);
-
-  useEffect(() => {
-    void NativePlayer.setVolume?.({ value: volume });
-    try {
-      localStorage.setItem(VOLUME_KEY, String(volume));
-    } catch {
-      /* ignore */
-    }
-  }, [volume]);
+  const volume = useVolume();
 
   if (!cur) return <footer className="pbar pbar--empty" />;
   const art = client.imageUrl(cur.imageId, cur.imageTag, 160);
@@ -110,6 +90,7 @@ export function PlayerBar({
       </div>
 
       <div className="pbar__end">
+        <ControllerPill />
         <SleepButton />
         <button
           className={`icon-btn ${panel === 'lyrics' ? 'is-active' : ''}`}

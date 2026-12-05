@@ -18,8 +18,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
   - Android : notification quand un appareil demande à rejoindre le profil, même Pulse fermé (Réglages › Synchronisation › « Prévenir des nouveaux appareils », activée par défaut). Vérification locale toutes les 30 minutes environ, seulement avec du réseau, sans service Google ; l'autorisation de notifier n'est demandée qu'en activant l'option.
   - Fusion par élément, le plus récent l'emporte ; changements visibles sur les autres appareils en une minute environ.
 
+- **Télécommande** (du téléphone vers le PC, entre appareils Pulse) : dans le lecteur du téléphone, « Écouter sur » liste tes PC Pulse ; en choisir un y transfère la lecture (même titre, même position, même file, jusqu'à 200 titres) et le téléphone devient la télécommande : lecture, pause, titre précédent ou suivant, position, volume du PC. « Ce téléphone » ramène la musique là où le PC en est. Sur le PC, rien n'est actif sans accord : une fenêtre explique ce que cela permet et les risques (profil partagé), puis l'option reste dans Réglages › Télécommande ; une pastille indique quel appareil a piloté la lecture. Passe par Jellyfin, sans extension serveur ; nécessite la synchronisation du profil sur les deux appareils.
+
 ### Sécurité
 
+- Télécommande : commandes chiffrées et authentifiées (AES-256-GCM, clé dérivée de la clé du profil par HKDF), liées au profil et au PC visé, datées (± 60 s) et à usage unique ; un compte Jellyfin seul ne permet pas de piloter le PC. Les commandes de lecture standard de Jellyfin sont ignorées. Audit dans `docs/SECURITY.md`.
 - Synchronisation : clé de profil par appareil (ECDH P-256 → HKDF → AES-GCM), code de vérification avec engagement préalable (le serveur ne peut ni le choisir ni le chercher), code de secours protégé par PBKDF2 (600 000 itérations, valeur imposée), données liées au profil et à l'appareil, contenu reçu filtré et limité en taille. Audit dans `docs/SECURITY.md`.
 - Coquille Windows réduite à quatre commandes (le coffre et le nom de l'ordinateur), sans accès aux fichiers ni au shell ; adresses de lecture sans redirection. Audit dans `docs/SECURITY.md`.
 

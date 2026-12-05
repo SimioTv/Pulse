@@ -332,6 +332,42 @@ export const IT: Translation = {
   'sync.notifyHint':
     'Notifica quando un dispositivo chiede di unirsi al tuo profilo, anche con Pulse chiuso (controllo ogni 30 min circa, con rete)',
   'sync.notifyDenied': 'Notifiche disattivate nelle impostazioni di Android',
+  'remote.listenOn': 'Ascolta su',
+  'remote.thisPhone': 'Questo telefono',
+  'remote.playingHere': 'In riproduzione qui',
+  'remote.bringBack': 'Riporta qui la musica',
+  'remote.playingThere': 'In riproduzione',
+  'remote.searching': 'Ricerca dei tuoi dispositivi…',
+  'remote.none': 'Nessun PC disponibile. Sul PC, apri Pulse e attiva Impostazioni › Telecomando.',
+  'remote.needSync':
+    'Il telecomando funziona tra dispositivi sincronizzati: attiva la sincronizzazione nelle Impostazioni.',
+  'remote.hint': 'La musica riprende da dove sei, con la stessa coda; questo telefono diventa il telecomando.',
+  'remote.playingOn': 'In riproduzione su {name}',
+  'remote.volume': 'Volume di {name}',
+  'remote.failed': 'Il PC non risponde, riprova',
+  'remote.lost': '{name} non è più raggiungibile',
+  'remote.fromDevice': 'Da {name}',
+  'remote.controlling': '{name} controlla la riproduzione',
+  'remote.consentTitle': 'Controllare questo PC dal telefono?',
+  'remote.consentText':
+    'Il telefono potrà avviare, mettere in pausa, cambiare brano e regolare il volume di Pulse su questo PC.',
+  'remote.consentOnly':
+    'Solo i dispositivi autorizzati nella sincronizzazione possono farlo: conoscere la password di Jellyfin non basta.',
+  'remote.consentShare':
+    'Se condividi il tuo profilo Pulse con qualcuno, potrà controllare anche la musica di questo PC.',
+  'remote.consentSee':
+    'Un avviso indica sempre quale dispositivo controlla la riproduzione. Puoi disattivare l’opzione in qualsiasi momento nelle Impostazioni.',
+  'remote.consentSafe': 'Comandi cifrati e firmati, limitati alla riproduzione.',
+  'remote.later': 'Più tardi',
+  'remote.allow': 'Autorizza',
+  'remote.title': 'Telecomando',
+  'remote.note':
+    'Il telefono controlla la musica di questo PC (riproduzione, brani, volume). Passa dal tuo server Jellyfin con comandi cifrati: su questo PC non si apre nulla.',
+  'remote.allowRow': 'Consenti il controllo dal telefono',
+  'remote.allowHint': 'Disattivato',
+  'remote.ready': 'Pronto: questo PC compare in «Ascolta su» sul telefono',
+  'remote.connecting': 'Connessione al server…',
+  'remote.needSyncPc': 'Richiede la sincronizzazione del profilo (sopra)',
   'settings.sleepFinish': 'Lascia finire il brano',
   'settings.sleepFinishHint': 'Allo scadere del tempo, la musica si ferma alla fine del brano in corso',
   'settings.sleepHint': 'Mette in pausa la musica dopo un certo tempo',

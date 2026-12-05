@@ -302,3 +302,28 @@ export async function openWithRecovery(
   if (k.length !== 32) throw new Error('clé de profil invalide');
   return k;
 }
+
+/* ------------------------------------------------------------------ télécommande */
+
+/**
+ * Clé de la télécommande, dérivée de la clé du profil (HKDF) : jamais la clé du profil elle-même,
+ * pour qu'un message de télécommande ne puisse pas servir ailleurs (et inversement).
+ */
+export async function remoteKey(k: Uint8Array<ArrayBuffer>, profileId: string): Promise<CryptoKey> {
+  const base = await subtle().importKey('raw', k, 'HKDF', false, ['deriveKey']);
+  return subtle().deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode(`pulse-remote|${profileId}`) },
+    base,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt'],
+  );
+}
+
+export async function sealMessage(key: CryptoKey, plain: string, aad: string): Promise<Sealed> {
+  return seal(key, enc.encode(plain), aad);
+}
+
+export async function openMessage(key: CryptoKey, s: Sealed, aad: string): Promise<string> {
+  return new TextDecoder().decode(await open(key, s, aad));
+}

@@ -43,6 +43,9 @@ function setPosition(p: Position) {
   position = p;
   posSubs.forEach((s) => s());
 }
+export function getPosition() {
+  return position;
+}
 export function usePosition() {
   return useSyncExternalStore(
     (cb) => {
