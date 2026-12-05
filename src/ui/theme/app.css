@@ -138,8 +138,18 @@ h3 {
 .dock::before {
   content: '';
   position: absolute;
-  inset: -40px 0 0;
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 92%, transparent) 45%, var(--bg));
+  inset: -32px 0 0;
+  /* Fondu au-dessus du mini-lecteur, puis fond presque plein : le contenu ne se lit plus sous la barre. */
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--bg) 82%, transparent) 32px,
+    color-mix(in srgb, var(--bg) 94%, transparent)
+  );
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32px);
+  mask-image: linear-gradient(to bottom, transparent, #000 32px);
   pointer-events: none;
 }
 
@@ -148,6 +158,14 @@ h3 {
   display: flex;
   height: calc(var(--nav-h) + var(--sab));
   padding-bottom: var(--sab);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dock::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(to bottom, transparent, var(--bg) 32px);
+  }
 }
 .bottom-nav button {
   flex: 1;

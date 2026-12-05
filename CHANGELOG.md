@@ -20,6 +20,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 
 - **Télécommande** (du téléphone vers le PC, entre appareils Pulse) : dans le lecteur du téléphone, « Écouter sur » liste tes PC Pulse ; en choisir un y transfère la lecture (même titre, même position, même file, jusqu'à 200 titres) et le téléphone devient la télécommande : lecture, pause, titre précédent ou suivant, position, volume du PC. « Ce téléphone » ramène la musique là où le PC en est. Sur le PC, rien n'est actif sans accord : une fenêtre explique ce que cela permet et les risques (profil partagé), puis l'option reste dans Réglages › Télécommande ; une pastille indique quel appareil a piloté la lecture. Passe par Jellyfin, sans extension serveur ; nécessite la synchronisation du profil sur les deux appareils.
 
+- Barre de navigation du bas : fond flouté et presque opaque, le contenu ne passe plus lisiblement sous les icônes (Accueil, Rechercher…) ni sous le mini-lecteur.
+
 ### Sécurité
 
 - Télécommande : commandes chiffrées et authentifiées (AES-256-GCM, clé dérivée de la clé du profil par HKDF), liées au profil et au PC visé, datées (± 60 s) et à usage unique ; un compte Jellyfin seul ne permet pas de piloter le PC. Les commandes de lecture standard de Jellyfin sont ignorées. Audit dans `docs/SECURITY.md`.
