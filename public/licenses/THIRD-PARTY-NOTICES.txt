@@ -13,17 +13,30 @@ Checker Framework (annotations)
   Licence / License: MIT
   Copyright (c) Checker Framework developers
 
-AndroidX Media3 (ExoPlayer, HLS, Session, DataSource, Database, Extractor)
+AndroidX Media3 (ExoPlayer, Session, DataSource, Database, Decoder, Container, Extractor)
   Licence / License: Apache 2.0
   Copyright (C) The Android Open Source Project
 
-AndroidX (AppCompat, Core, Activity, Fragment, CoordinatorLayout, WebKit, SplashScreen, Annotation, Collection)
+AndroidX (AppCompat, Core, Activity, Fragment, Lifecycle, SavedState, CoordinatorLayout,
+  DrawerLayout, ViewPager, CustomView, Loader, CursorAdapter, Interpolator, VectorDrawable,
+  Emoji2, ExifInterface, Media, WebKit, SplashScreen, Startup, Tracing, ProfileInstaller,
+  VersionedParcelable, Arch Core, Annotation, Collection)
   Licence / License: Apache 2.0
   Copyright (C) The Android Open Source Project
 
-Guava (failureaccess, ListenableFuture)
+Guava
   Licence / License: Apache 2.0
   Copyright (C) Google LLC
+
+Kotlin standard library, kotlinx.coroutines, kotlinx.atomicfu, JetBrains annotations
+  Licence / License: Apache 2.0
+  Copyright (c) JetBrains s.r.o. and Kotlin Programming Language contributors
+
+Apache Cordova Android (included in Capacitor)
+  Licence / License: Apache 2.0
+  Copyright (c) The Apache Software Foundation
+  NOTICE: Apache Cordova. Copyright 2012 The Apache Software Foundation.
+  This product includes software developed at The Apache Software Foundation (http://www.apache.org/).
 
 JSpecify, Error Prone, J2ObjC (annotations)
   Licence / License: Apache 2.0

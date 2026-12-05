@@ -25,22 +25,34 @@ const COMPONENTS: { name: string; license: string; holder: string; url: string }
     url: 'https://github.com/ionic-team/capacitor',
   },
   {
-    name: 'AndroidX Media3 (ExoPlayer, HLS, Session, DataSource, Database, Extractor)',
+    name: 'AndroidX Media3 (ExoPlayer, Session, DataSource, Database, Decoder, Container, Extractor)',
     license: 'Apache 2.0',
     holder: 'The Android Open Source Project',
     url: 'https://github.com/androidx/media',
   },
   {
-    name: 'AndroidX (AppCompat, Core, Activity, Fragment, CoordinatorLayout, WebKit, SplashScreen, Annotation, Collection)',
+    name: 'AndroidX (AppCompat, Core, Activity, Fragment, Lifecycle, SavedState, CoordinatorLayout, DrawerLayout, ViewPager, CustomView, Loader, CursorAdapter, Interpolator, VectorDrawable, Emoji2, ExifInterface, Media, WebKit, SplashScreen, Startup, Tracing, ProfileInstaller, VersionedParcelable, Arch Core, Annotation, Collection)',
     license: 'Apache 2.0',
     holder: 'The Android Open Source Project',
     url: 'https://developer.android.com/jetpack/androidx',
   },
   {
-    name: 'Guava (failureaccess, ListenableFuture)',
+    name: 'Guava',
     license: 'Apache 2.0',
     holder: 'Google LLC',
     url: 'https://github.com/google/guava',
+  },
+  {
+    name: 'Kotlin (bibliothèque standard), kotlinx.coroutines, kotlinx.atomicfu, JetBrains annotations',
+    license: 'Apache 2.0',
+    holder: 'JetBrains s.r.o. and Kotlin Programming Language contributors',
+    url: 'https://github.com/JetBrains/kotlin',
+  },
+  {
+    name: 'Apache Cordova Android (inclus dans Capacitor)',
+    license: 'Apache 2.0',
+    holder: 'The Apache Software Foundation',
+    url: 'https://github.com/apache/cordova-android',
   },
   {
     name: 'JSpecify, Error Prone, J2ObjC (annotations)',
