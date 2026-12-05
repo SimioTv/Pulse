@@ -17,6 +17,46 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.9.0',
+    date: '2026-12-05',
+    fr: [
+      'Pulse pour Windows, sur le Microsoft Store : même interface et mêmes thèmes, avec une disposition pensée pour les grands écrans.',
+      'Synchronisation de ton profil, chiffrée de bout en bout : réglages de lecture, goûts, épingles et historique d’écoute sur tous tes appareils Pulse. Un nouvel appareil s’autorise avec un code à 6 chiffres (Réglages › Synchronisation).',
+      'Télécommande : dans le lecteur du téléphone, « Écouter sur » envoie la musique sur ton PC, et le téléphone la pilote.',
+      'Android : une notification te prévient quand un appareil demande à rejoindre ton profil (désactivable).',
+    ],
+    en: [
+      'Pulse for Windows, on the Microsoft Store: same look and themes, with a layout designed for big screens.',
+      'End-to-end encrypted profile sync: playback settings, taste, pins and listening history on all your Pulse devices. A new device is allowed with a 6-digit code (Settings › Sync).',
+      'Remote control: in the phone player, “Listen on” sends the music to your PC, and the phone controls it.',
+      'Android: a notification tells you when a device asks to join your profile (can be turned off).',
+    ],
+    es: [
+      'Pulse para Windows, en Microsoft Store: la misma interfaz y los mismos temas, con una disposición pensada para pantallas grandes.',
+      'Sincronización del perfil con cifrado de extremo a extremo: ajustes de reproducción, gustos, fijados e historial de escucha en todos tus dispositivos Pulse. Un dispositivo nuevo se autoriza con un código de 6 cifras (Ajustes › Sincronización).',
+      'Control remoto: en el reproductor del teléfono, «Escuchar en» envía la música a tu PC y el teléfono la controla.',
+      'Android: una notificación te avisa cuando un dispositivo pide unirse a tu perfil (se puede desactivar).',
+    ],
+    de: [
+      'Pulse für Windows im Microsoft Store: gleiche Oberfläche und Designs, mit einem Layout für große Bildschirme.',
+      'Ende-zu-Ende-verschlüsselte Profilsynchronisierung: Wiedergabeeinstellungen, Geschmack, Anheftungen und Hörverlauf auf all deinen Pulse-Geräten. Ein neues Gerät wird mit einem 6-stelligen Code erlaubt (Einstellungen › Synchronisierung).',
+      'Fernbedienung: Im Player des Telefons schickt „Hören auf“ die Musik an deinen PC, und das Telefon steuert sie.',
+      'Android: Eine Benachrichtigung meldet, wenn ein Gerät deinem Profil beitreten möchte (abschaltbar).',
+    ],
+    pt: [
+      'Pulse para Windows, na Microsoft Store: a mesma interface e os mesmos temas, com uma disposição pensada para ecrãs grandes.',
+      'Sincronização do perfil com cifragem de ponta a ponta: definições de reprodução, gostos, fixados e histórico de audição em todos os teus dispositivos Pulse. Um novo dispositivo é autorizado com um código de 6 dígitos (Definições › Sincronização).',
+      'Controlo remoto: no leitor do telemóvel, «Ouvir em» envia a música para o teu PC e o telemóvel controla-a.',
+      'Android: uma notificação avisa-te quando um dispositivo pede para entrar no teu perfil (pode ser desativada).',
+    ],
+    it: [
+      'Pulse per Windows, sul Microsoft Store: stessa interfaccia e stessi temi, con un layout pensato per gli schermi grandi.',
+      'Sincronizzazione del profilo con crittografia end-to-end: impostazioni di riproduzione, gusti, elementi fissati e cronologia di ascolto su tutti i tuoi dispositivi Pulse. Un nuovo dispositivo si autorizza con un codice di 6 cifre (Impostazioni › Sincronizzazione).',
+      'Telecomando: nel lettore del telefono, «Ascolta su» manda la musica sul PC e il telefono la controlla.',
+      'Android: una notifica ti avvisa quando un dispositivo chiede di unirsi al tuo profilo (disattivabile).',
+    ],
+  },
+  {
     version: '0.8.0',
     date: '2026-12-04',
     fr: [

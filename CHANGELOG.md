@@ -2,7 +2,7 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
-## [0.9.0] — en cours (pré-version)
+## [0.9.0] — pré-version en test
 
 ### Ajouté
 
