@@ -31,6 +31,8 @@ Sur le téléphone : Paramètres › Applications › Pulse › Batterie › **N
 
 Prérequis, une seule fois : Node.js 22+ (ou le Node portable du dossier `node`), [Rust](https://rustup.rs) et Visual Studio Build Tools (« Développement Desktop en C++ »). Puis double-clic sur `build-windows.cmd` : l'installateur `Pulse-<version>-setup.exe` arrive dans le dossier `Pulse Win` voisin (avec le cache de compilation Rust). Le code propre à Windows est dans `windows/` ; l'interface est la même que sur Android.
 
+Avec **Smart App Control** activé (Windows 11), un programme non signé est bloqué, y compris pendant la construction : Pulse est alors distribué par le **Microsoft Store**, qui signe gratuitement le paquet MSIX produit par la CI (`scripts/make-msix.ps1`, identité dans `windows/msix/identity.json`).
+
 ## Côté serveur
 
 Aucun plugin Jellyfin n'est nécessaire. Pulse utilise ce que Jellyfin fournit de base : bibliothèque, favoris et « je n'aime pas », paroles (Jellyfin 10.9+), signalement de lecture et contrôle à distance. Playback Reporting peut rester installé, Pulse ne s'en sert pas pour l'instant.

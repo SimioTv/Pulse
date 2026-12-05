@@ -8,6 +8,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 
 - **Pulse pour Windows** (Tauri 2) : même interface et mêmes thèmes qu'Android, installateur `.exe` par utilisateur (~1,3 Mo, sans droits administrateur), construit par `build-windows.cmd` dans le dossier `Pulse Win`.
 - **Disposition bureau** (fenêtre de 900 px et plus) : bibliothèque dans une colonne à gauche, barre de lecture en bas avec volume, file d'attente ou paroles dans un panneau à droite, lecteur agrandi avec les paroles à côté de la pochette, menus en fenêtres centrées. Fenêtre plus étroite : disposition du téléphone.
+- **Microsoft Store** : la CI produit aussi un paquet MSIX ; le Store le signe gratuitement, ce qui permet d'installer Pulse avec Smart App Control activé, avec mises à jour automatiques.
 - **Windows** : touches multimédia et panneau de lecture de Windows, raccourcis (Espace, Ctrl+K, Échap, Alt+←), lecture signalée à Jellyfin (titres « en cours », nombre d'écoutes), secrets dans le Gestionnaire d'identification Windows.
 
 ### Sécurité
