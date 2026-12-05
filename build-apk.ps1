@@ -112,7 +112,7 @@ if ($Dependencies) {
   $deps = Join-Path $PSScriptRoot 'deps.txt'
   Push-Location android
   try {
-    & .\gradlew.bat app:dependencies --configuration releaseRuntimeClasspath --no-daemon -q *> $deps
+    & .\gradlew.bat app:dependencies --configuration releaseRuntimeClasspath --no-daemon > $deps
     if ($LASTEXITCODE -ne 0) { Fail "Gradle a échoué : détails dans $deps" }
   } finally { Pop-Location }
   Write-Host "`nTerminé : $deps" -ForegroundColor Green
