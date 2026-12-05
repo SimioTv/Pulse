@@ -3780,3 +3780,9 @@ html[data-keyboard] .content {
 .pbar--empty {
   background: transparent;
 }
+
+/* Connexion : colonne centrée et limitée en largeur (fenêtre Windows, tablette). */
+.login > * {
+  width: min(100%, 440px);
+  align-self: center;
+}
