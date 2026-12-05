@@ -11,7 +11,8 @@
   IgnorableNamespaces="uap rescap">
   <Identity Name="{{NAME}}" Publisher="{{PUBLISHER}}" Version="{{VERSION}}" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>Pulse</DisplayName>
+    <!-- Doit correspondre au nom réservé dans le Store ; le nom affiché sous l'icône reste « Pulse ». -->
+    <DisplayName>{{STORE_NAME}}</DisplayName>
     <PublisherDisplayName>{{PUBLISHER_DISPLAY}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>

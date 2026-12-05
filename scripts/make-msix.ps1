@@ -21,7 +21,7 @@ if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Version inattendue : $version
 $msixVersion = "$version.0"
 
 $id = Get-Content (Join-Path $root 'windows\msix\identity.json') -Raw | ConvertFrom-Json
-foreach ($k in 'name', 'publisher', 'publisherDisplayName') {
+foreach ($k in 'name', 'publisher', 'publisherDisplayName', 'storeName') {
   if (-not $id.$k) { throw "identity.json : « $k » manquant" }
 }
 
@@ -37,6 +37,7 @@ $manifest = (Get-Content (Join-Path $root 'windows\msix\AppxManifest.template.xm
   Replace('{{NAME}}', (& $esc $id.name)).
   Replace('{{PUBLISHER}}', (& $esc $id.publisher)).
   Replace('{{PUBLISHER_DISPLAY}}', (& $esc $id.publisherDisplayName)).
+  Replace('{{STORE_NAME}}', (& $esc $id.storeName)).
   Replace('{{VERSION}}', $msixVersion)
 [System.IO.File]::WriteAllText((Join-Path $stage 'AppxManifest.xml'), $manifest, [System.Text.UTF8Encoding]::new($false))
 

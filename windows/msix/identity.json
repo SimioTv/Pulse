@@ -1,6 +1,7 @@
 {
-  "_comment": "Identité du paquet donnée par Partner Center (Gestion des produits > Identité du produit). Les valeurs ci-dessous sont provisoires.",
-  "name": "A-REMPLACER.Pulse",
-  "publisher": "CN=00000000-0000-0000-0000-000000000000",
-  "publisherDisplayName": "SimioTv"
+  "_comment": "Identité du paquet donnée par Partner Center (Pulse Music Player > Identité du produit). Store ID : 9NF2MK7BT5L9.",
+  "name": "SimioTv.PulseMusicPlayer",
+  "publisher": "CN=3410CCB6-7189-4D1B-BA7B-1635D7E7B20A",
+  "publisherDisplayName": "SimioTv",
+  "storeName": "Pulse Music Player"
 }
