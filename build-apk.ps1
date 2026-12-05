@@ -4,11 +4,13 @@
   Utilisation :
     .\build-apk.cmd            -> APK de test (debug)
     .\build-apk.cmd -Release   -> APK signé pour l'usage quotidien (recommandé)
+    .\build-apk.cmd -Dependencies -> liste des bibliothèques embarquées dans deps.txt (licences)
 
   Prérequis : Node.js 22+ et Android Studio (fournit le JDK 21 et le SDK Android).
 #>
 param(
-  [switch]$Release
+  [switch]$Release,
+  [switch]$Dependencies
 )
 
 $ErrorActionPreference = 'Stop'
@@ -102,6 +104,20 @@ if (-not $env:ANDROID_HOME) {
 }
 $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 Write-Host "SDK Android : $env:ANDROID_HOME"
+
+# ---------------------------------------------------------------- liste des dépendances (licences)
+if ($Dependencies) {
+  if (-not (Test-Path 'android\gradlew.bat')) { Fail "Projet Android absent : lance d'abord build-apk.cmd une fois." }
+  Step 'Liste des bibliothèques embarquées dans l APK (release)'
+  $deps = Join-Path $PSScriptRoot 'deps.txt'
+  Push-Location android
+  try {
+    & .\gradlew.bat app:dependencies --configuration releaseRuntimeClasspath --no-daemon -q *> $deps
+    if ($LASTEXITCODE -ne 0) { Fail "Gradle a échoué : détails dans $deps" }
+  } finally { Pop-Location }
+  Write-Host "`nTerminé : $deps" -ForegroundColor Green
+  exit 0
+}
 
 # ---------------------------------------------------------------- interface web
 Step 'Installation des dépendances'

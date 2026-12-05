@@ -30,3 +30,6 @@ coverage/
 # Python
 __pycache__/
 *.pyc
+
+# Liste locale des dépendances (build-apk.cmd -Dependencies)
+/deps.txt
