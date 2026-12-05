@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Pulse",
+  "version": "../package.json",
+  "identifier": "app.pulse.desktop",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Pulse",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 360,
+        "minHeight": 560,
+        "center": true,
+        "backgroundColor": "#141a24",
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": null,
+      "freezePrototype": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "SimioTv",
+    "copyright": "© SimioTv. Tous droits réservés.",
+    "category": "Music",
+    "shortDescription": "Lecteur de musique pour Jellyfin",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": true,
+        "languages": ["French", "English", "Spanish", "German", "Portuguese", "Italian"]
+      }
+    }
+  }
+}

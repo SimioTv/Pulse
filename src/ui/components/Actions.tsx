@@ -18,16 +18,21 @@ import { Cover } from './Cover';
 import { IconCheck, IconDownload, IconDownloaded, IconPlus } from './Icons';
 import { ConfirmSheet, openSheet, PromptSheet, Sheet } from './Sheet';
 import { t } from '../../i18n';
+import { FEATURES } from '../../platform/features';
 
 /* ------------------------------------------------------------ téléchargement d'un album / d'une playlist */
 
-export function CollectionDownloadButton({
-  collection,
-  tracks,
-}: {
+type CollectionProps = {
   collection: Omit<OfflineCollection, 'trackIds' | 'addedAt'>;
   tracks: Track[];
-}) {
+};
+
+/** Bouton de téléchargement d'un album ou d'une playlist (absent sur Windows). */
+export function CollectionDownloadButton(props: CollectionProps) {
+  return FEATURES.downloads ? <CollectionDownload {...props} /> : null;
+}
+
+function CollectionDownload({ collection, tracks }: CollectionProps) {
   const client = useClient();
   const ids = tracks.map((tr) => tr.id);
   const st = useCollectionDownload(collection.id, ids);

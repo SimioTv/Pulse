@@ -1,4 +1,5 @@
 import { registerPlugin } from '@capacitor/core';
+import { invoke, isDesktop } from './desktop';
 
 export interface SecureStorePlugin {
   get(opts: { key: string }): Promise<{ value: string | null }>;
@@ -7,9 +8,8 @@ export interface SecureStorePlugin {
 }
 
 /**
- * Repli navigateur (développement / future version de bureau) : sessionStorage.
- * Rien n'est conservé après fermeture de l'onglet ; une version de bureau devra utiliser
- * le coffre du système (Windows Credential Manager, Trousseau macOS).
+ * Repli navigateur (développement de l'interface) : sessionStorage.
+ * Rien n'est conservé après fermeture de l'onglet.
  */
 class SecureStoreWeb implements SecureStorePlugin {
   async get({ key }: { key: string }) {
@@ -35,6 +35,22 @@ class SecureStoreWeb implements SecureStorePlugin {
   }
 }
 
+/**
+ * Windows : Gestionnaire d'identification, chiffré par DPAPI pour la session de l'utilisateur
+ * (commandes secure_* de la coquille Tauri).
+ */
+class SecureStoreDesktop implements SecureStorePlugin {
+  async get({ key }: { key: string }) {
+    return { value: await invoke<string | null>('secure_get', { key }) };
+  }
+  async set({ key, value }: { key: string; value: string }) {
+    await invoke<void>('secure_set', { key, value });
+  }
+  async remove({ key }: { key: string }) {
+    await invoke<void>('secure_remove', { key });
+  }
+}
+
 export const SecureStore = registerPlugin<SecureStorePlugin>('SecureStore', {
-  web: () => new SecureStoreWeb(),
+  web: () => (isDesktop() ? new SecureStoreDesktop() : new SecureStoreWeb()),
 });

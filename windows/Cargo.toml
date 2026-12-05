@@ -1,0 +1,24 @@
+# Pulse pour Windows : coquille Tauri autour de l'interface commune (dossier ../src).
+[package]
+name = "pulse"
+version = "0.8.0"
+description = "Pulse — lecteur de musique pour Jellyfin"
+authors = ["SimioTv"]
+license = "LicenseRef-Proprietary"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+# Coffre : Gestionnaire d'identification Windows, chiffré par DPAPI pour la session de l'utilisateur.
+keyring = { version = "3", features = ["windows-native"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

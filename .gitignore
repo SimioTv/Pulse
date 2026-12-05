@@ -33,3 +33,7 @@ __pycache__/
 
 # Liste locale des dépendances (build-apk.cmd -Dependencies)
 /deps.txt
+
+# Pulse pour Windows (Tauri) : fichiers générés
+/windows/target/
+/windows/gen/

@@ -7,3 +7,5 @@ node_modules
 plugins/**/build
 assets/brand/*.svg
 package-lock.json
+/windows/target
+/windows/gen

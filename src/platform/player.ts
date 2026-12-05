@@ -2,6 +2,7 @@ import type { Lang } from '../i18n';
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import type { RepeatMode, Track } from '../core/jellyfin/types';
 import { t } from '../i18n';
+import { WebReporter } from './webReporter';
 
 export interface NativeQueueItem {
   id: string;
@@ -77,8 +78,9 @@ export interface NativePlayerPlugin {
 }
 
 /**
- * Repli navigateur pour développer l'interface avec `npm run dev`.
+ * Lecteur « web » : celui de Pulse pour Windows (WebView2) et du développement (`npm run dev`).
  * Sur le téléphone, c'est le service natif Media3 qui joue la musique.
+ * Touches multimédia du clavier et panneau de lecture de Windows : via la Media Session du navigateur.
  */
 class NativePlayerWeb implements NativePlayerPlugin {
   private audio = new Audio();
@@ -86,6 +88,8 @@ class NativePlayerWeb implements NativePlayerPlugin {
   private index = -1;
   private repeat: RepeatMode = 'off';
   private listeners = new Set<(s: NativeState) => void>();
+  private reporter = new WebReporter();
+  private normalize = true;
 
   constructor() {
     this.audio.preload = 'auto';
@@ -93,6 +97,17 @@ class NativePlayerWeb implements NativePlayerPlugin {
     for (const ev of ['play', 'pause', 'timeupdate', 'waiting', 'playing', 'durationchange', 'loadstart']) {
       this.audio.addEventListener(ev, emit);
     }
+    const posMs = () => Math.round(this.audio.currentTime * 1000);
+    this.audio.addEventListener('play', () => this.reporter.state(posMs(), false));
+    this.audio.addEventListener('pause', () => {
+      if (!this.audio.ended) this.reporter.state(posMs(), true);
+    });
+    this.audio.addEventListener('seeked', () => this.reporter.state(posMs(), this.audio.paused));
+    this.audio.addEventListener('timeupdate', () => {
+      if (!this.audio.paused) this.reporter.tick(posMs());
+      this.updatePosition();
+    });
+    this.setupMediaSession();
     this.audio.addEventListener('ended', () => {
       if (this.sleepEnd) {
         this.sleepEnd = false;
@@ -107,9 +122,55 @@ class NativePlayerWeb implements NativePlayerPlugin {
       } else if (this.repeat === 'all' && this.items.length) {
         this.load(0, true);
       } else {
+        this.reporter.stop();
         this.emit(true);
       }
     });
+  }
+
+  /** Commandes du clavier, du casque et du panneau de lecture de Windows. */
+  private setupMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    const ms = navigator.mediaSession;
+    const on = (action: MediaSessionAction, fn: MediaSessionActionHandler) => {
+      try {
+        ms.setActionHandler(action, fn);
+      } catch {
+        /* action non prise en charge */
+      }
+    };
+    on('play', () => void this.play());
+    on('pause', () => void this.pause());
+    on('stop', () => void this.pause());
+    on('nexttrack', () => void this.next());
+    on('previoustrack', () => void this.previous());
+    on('seekto', (d) => {
+      if (d.seekTime !== undefined) void this.seekTo({ positionMs: d.seekTime * 1000 });
+    });
+    on('seekbackward', (d) => void this.seekTo({ positionMs: (this.audio.currentTime - (d.seekOffset ?? 10)) * 1000 }));
+    on('seekforward', (d) => void this.seekTo({ positionMs: (this.audio.currentTime + (d.seekOffset ?? 10)) * 1000 }));
+  }
+
+  private updatePosition() {
+    if (!('mediaSession' in navigator)) return;
+    const a = this.audio;
+    navigator.mediaSession.playbackState = this.index < 0 ? 'none' : a.paused ? 'paused' : 'playing';
+    if (!Number.isFinite(a.duration) || a.duration <= 0) return;
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: a.duration,
+        position: Math.min(a.currentTime, a.duration),
+        playbackRate: a.playbackRate || 1,
+      });
+    } catch {
+      /* position incohérente pendant un changement de titre */
+    }
+  }
+
+  /** Normalisation du volume : on n'applique que les gains négatifs (pas de saturation). */
+  private applyGain() {
+    const g = this.items[this.index]?.gainDb;
+    this.audio.volume = this.normalize && g !== undefined && g < 0 ? Math.max(0.05, Math.pow(10, g / 20)) : 1;
   }
 
   private load(i: number, play: boolean, pos = 0) {
@@ -118,6 +179,8 @@ class NativePlayerWeb implements NativePlayerPlugin {
     if (!item) return;
     this.audio.src = item.url;
     this.audio.currentTime = pos / 1000;
+    this.applyGain();
+    this.reporter.track(item.id, !play);
     if (play) void this.audio.play().catch(() => undefined);
     this.updateMediaSession();
     this.emit();
@@ -132,8 +195,6 @@ class NativePlayerWeb implements NativePlayerPlugin {
       album: item.album,
       artwork: item.artworkUrl ? [{ src: item.artworkUrl, sizes: '512x512' }] : [],
     });
-    navigator.mediaSession.setActionHandler('nexttrack', () => void this.next());
-    navigator.mediaSession.setActionHandler('previoustrack', () => void this.previous());
   }
 
   private snapshot(ended = false): NativeState {
@@ -160,7 +221,9 @@ class NativePlayerWeb implements NativePlayerPlugin {
     this.listeners.forEach((cb) => cb(s));
   }
 
-  async configure() {}
+  async configure(opts: { serverUrl?: string; authHeader?: string }) {
+    this.reporter.configure(opts);
+  }
   async setQueue({
     items,
     startIndex,
@@ -177,6 +240,8 @@ class NativePlayerWeb implements NativePlayerPlugin {
       this.audio.pause();
       this.audio.removeAttribute('src');
       this.index = -1;
+      this.reporter.stop();
+      this.updatePosition();
       this.emit();
       return;
     }
@@ -248,7 +313,12 @@ class NativePlayerWeb implements NativePlayerPlugin {
   private sleepEnds = 0;
   private sleepEnd = false;
   private sleepTimer: ReturnType<typeof setTimeout> | undefined;
-  async setOptions() {}
+  async setOptions(opts: { normalize?: boolean }) {
+    if (opts.normalize !== undefined) {
+      this.normalize = opts.normalize;
+      this.applyGain();
+    }
+  }
   async setSleepTimer({
     minutes,
     endOfTrack,

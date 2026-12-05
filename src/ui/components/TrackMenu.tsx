@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { FEATURES } from '../../platform/features';
 import type { Track } from '../../core/jellyfin/types';
 import { pushOverlay } from '../overlays';
 import { navigate } from '../router';
@@ -169,7 +170,7 @@ export function TrackMenuHost() {
         <button className="sheet__item" onClick={act(() => openAddToPlaylist([track]))}>
           <IconPlus /> {t('menu.addToPlaylist')}
         </button>
-        {dl?.state === 'done' ? (
+        {!FEATURES.downloads ? null : dl?.state === 'done' ? (
           <button className="sheet__item" onClick={act(() => void removeTrack(track.id))}>
             <IconDownloaded className="accent" /> {t('menu.removeDownload')}
           </button>

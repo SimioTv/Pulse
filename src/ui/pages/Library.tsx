@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { FEATURES } from '../../platform/features';
 import type { Album, AlbumSort, Artist } from '../../core/jellyfin/types';
 import { Avatar, openCreateMenu } from '../components/Actions';
 import { Cover } from '../components/Cover';
@@ -31,7 +32,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'albums', label: t('library.albums') },
   { id: 'artists', label: t('library.artists') },
   { id: 'downloads', label: t('home.downloaded') },
-];
+].filter((tab) => tab.id !== 'downloads' || FEATURES.downloads) as { id: Tab; label: string }[];
 
 /** Élément affiché dans la bibliothèque (liste ou grille). */
 interface Item {

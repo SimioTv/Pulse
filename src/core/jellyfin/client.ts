@@ -326,7 +326,8 @@ export class JellyfinClient {
       TranscodingContainer: 'mp3',
       TranscodingProtocol: 'http',
       AudioCodec: 'mp3',
-      EnableRedirection: true,
+      // Le jeton est dans l'adresse (balise <audio>) : jamais de redirection vers un autre hôte.
+      EnableRedirection: false,
       EnableRemoteMedia: false,
       api_key: this.session.token,
     });

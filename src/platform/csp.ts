@@ -23,7 +23,8 @@ export function lockToServer(serverUrl: string) {
   meta.httpEquiv = 'Content-Security-Policy';
   meta.content = [
     "default-src 'self'",
-    `connect-src 'self' ${origin}`,
+    // ipc: = canal local de la coquille Windows (Tauri), sans effet ailleurs.
+    `connect-src 'self' ipc: http://ipc.localhost ${origin}`,
     `img-src 'self' data: blob: ${origin}`,
     `media-src 'self' blob: ${origin}`,
     "style-src 'self' 'unsafe-inline'",
