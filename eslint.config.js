@@ -4,7 +4,19 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'windows/target', 'windows/gen', 'android', 'android-ancien-*', 'node', 'jdk', 'node_modules', 'plugins/**/build'] },
+  {
+    ignores: [
+      'dist',
+      'windows/target',
+      'windows/gen',
+      'android',
+      'android-ancien-*',
+      'node',
+      'jdk',
+      'node_modules',
+      'plugins/**/build',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
