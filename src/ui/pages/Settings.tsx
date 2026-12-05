@@ -84,7 +84,6 @@ function Toggle({
   setting: keyof Pick<
     Settings,
     | 'normalize'
-    | 'recapPopup'
     | 'resumeOnStart'
     | 'downloadWifiOnly'
     | 'downloadExtras'
@@ -414,7 +413,22 @@ export function SettingsPage() {
             toast(t('settings.cacheCleared'));
           }}
         />
-        <Toggle title={t('recap.popup')} hint={t('recap.popupHint')} setting="recapPopup" />
+        <Row
+          title={t('recap.popup')}
+          hint={t('recap.popupHint')}
+          value={t(RECAP_LABELS[settings.recapPopup])}
+          onClick={() =>
+            openSheet((close) => (
+              <PickerSheet
+                title={t('recap.popup')}
+                value={settings.recapPopup}
+                options={(['year', 'month', 'never'] as const).map((v) => ({ value: v, label: t(RECAP_LABELS[v]) }))}
+                onPick={(v) => updateSettings({ recapPopup: v })}
+                onClose={close}
+              />
+            ))
+          }
+        />
         <Row
           title={t('recap.clear')}
           hint={t('recap.clearHint')}
@@ -469,6 +483,8 @@ export function SettingsPage() {
     </div>
   );
 }
+
+const RECAP_LABELS = { year: 'recap.popupYear', month: 'recap.popupMonth', never: 'common.off' } as const;
 
 /* ------------------------------------------------------------ mode voiture */
 

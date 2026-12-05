@@ -11,8 +11,8 @@ import { Cover } from './Cover';
 import { isSheetOpen, openSheet, Sheet } from './Sheet';
 
 /**
- * À la première ouverture d'un nouveau mois : « Ton récap de novembre est prêt » (en janvier : l'année écoulée),
- * une seule fois, seulement s'il y a assez d'écoutes. Désactivable (Réglages › Stockage).
+ * Récap proposé à l'ouverture, une seule fois et seulement s'il y a assez d'écoutes, selon le réglage :
+ * chaque année (du 31 décembre au 7 janvier, par défaut), chaque mois, ou jamais (Réglages › Stockage).
  */
 const SEEN = 'recapOffered';
 
@@ -27,10 +27,11 @@ let checked = false;
 export function RecapOnLaunch() {
   const client = useClient();
   useEffect(() => {
-    if (checked || !getSettings().recapPopup) return;
+    const mode = getSettings().recapPopup;
+    if (checked || mode === 'never') return;
     checked = true;
     const seen = vaultGet<string>(SEEN);
-    const period = recapToOffer(new Date(), typeof seen === 'string' ? seen : undefined);
+    const period = recapToOffer(new Date(), typeof seen === 'string' ? seen : undefined, mode);
     if (!period) return;
     // Une seule fois par lancement (React peut lancer l'effet deux fois : pas d'annulation ici).
     void listensFor(period).then(({ listens, tracks }) => {

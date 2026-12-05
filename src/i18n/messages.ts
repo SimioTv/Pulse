@@ -375,10 +375,10 @@ export const MESSAGES = {
     { one: '{n} seconde', other: '{n} secondes' },
     { one: '{n} second', other: '{n} seconds' },
   ],
-  'recap.popup': ['Afficher le récap chaque mois', 'Show the recap every month'],
+  'recap.popup': ['Afficher le récap', 'Show the recap'],
   'recap.popupHint': [
-    "À la première ouverture d'un nouveau mois (en janvier : l'année écoulée)",
-    'The first time you open Pulse in a new month (in January: the past year)',
+    'Chaque année : du 31 décembre au 7 janvier. Chaque mois : à la première ouverture du mois',
+    'Every year: from December 31 to January 7. Every month: the first time you open Pulse in the month',
   ],
   'recap.readyMonth': ['Ton récap de {month} est prêt', 'Your {month} recap is ready'],
   'recap.readyYear': ['Ton année {year} en musique', 'Your {year} in music'],
@@ -386,6 +386,12 @@ export const MESSAGES = {
   'recap.topArtist': ['Ton artiste', 'Your top artist'],
   'recap.later': ['Plus tard', 'Later'],
   'recap.see': ['Voir mon récap', 'See my recap'],
+  'recap.popupYear': ['Chaque année', 'Every year'],
+  'recap.popupMonth': ['Chaque mois', 'Every month'],
+  'recap.yearHint': [
+    "Ton récap de l'année est prêt : titres, artistes, albums et genres",
+    'Your year in review is ready: tracks, artists, albums and genres',
+  ],
   'settings.sleepFinish': ['Laisser finir le titre', 'Let the track finish'],
   'settings.sleepFinishHint': [
     'Quand le délai est écoulé, la musique s’arrête à la fin du morceau en cours',

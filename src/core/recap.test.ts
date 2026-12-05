@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeRecap, recapToOffer, type Listen, type ListenTrack } from './recap';
+import { computeRecap, recapToOffer, yearRecapWeek, type Listen, type ListenTrack } from './recap';
 
 const tracks: Record<string, ListenTrack> = {
   a: { title: 'A', artist: 'Kikesa', album: 'Rubi', albumId: 'r', genres: ['Rap'] },
@@ -46,5 +46,15 @@ describe('récap', () => {
     expect(recapToOffer(new Date(2027, 0, 2), '2026-11')).toBe('2026');
     expect(recapToOffer(new Date(2027, 0, 20), '2026') ?? 'déjà vu').toBe('déjà vu');
     expect(recapToOffer(new Date(2027, 1, 1), '2026')).toBe('2027-01');
+  });
+
+  it('chaque année : seulement du 31 décembre au 7 janvier', () => {
+    expect(recapToOffer(new Date(2026, 11, 4), undefined, 'year') ?? 'rien').toBe('rien');
+    expect(recapToOffer(new Date(2026, 11, 31), undefined, 'year')).toBe('2026');
+    expect(recapToOffer(new Date(2027, 0, 3), '2026', 'year') ?? 'déjà vu').toBe('déjà vu');
+    expect(recapToOffer(new Date(2027, 0, 7), undefined, 'year')).toBe('2026');
+    expect(recapToOffer(new Date(2027, 0, 8), undefined, 'year') ?? 'rien').toBe('rien');
+    expect(recapToOffer(new Date(2027, 0, 2), undefined, 'never') ?? 'rien').toBe('rien');
+    expect(yearRecapWeek(new Date(2027, 0, 1))).toBe('2026');
   });
 });

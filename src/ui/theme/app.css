@@ -3363,3 +3363,12 @@ html[data-keyboard] .content {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Semaine du récap annuel : bandeau aux couleurs du ruban Pulse. */
+.mix-banner--recap.is-event {
+  background: linear-gradient(120deg, #ff4d5a, #ff8552 45%, #b33763 80%, #94337e);
+  color: #fff;
+}
+.mix-banner--recap.is-event span {
+  color: rgb(255 255 255 / 0.85);
+}

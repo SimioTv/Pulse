@@ -1,3 +1,4 @@
+import { yearRecapWeek } from '../../core/recap';
 import { suggest } from '../../state/taste';
 import { isDisliked } from '../../state/likes';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -68,6 +69,8 @@ export function HomePage() {
 /* ------------------------------------------------------------ en ligne */
 
 function OnlineHome({ filter }: { filter: Filter }) {
+  // Du 31 décembre au 7 janvier : le récap de l'année est mis en avant.
+  const yearWeek = yearRecapWeek(new Date());
   const client = useClient();
   const player = usePlayer();
   const show = (f: Filter) => filter === 'all' || filter === f;
@@ -259,11 +262,14 @@ function OnlineHome({ filter }: { filter: Filter }) {
       )}
 
       {filter === 'all' && (
-        <button className="mix-banner mix-banner--recap" onClick={() => navigate('/recap')}>
+        <button
+          className={`mix-banner mix-banner--recap ${yearWeek ? 'is-event' : ''}`}
+          onClick={() => navigate(yearWeek ? `/recap/${yearWeek}` : '/recap')}
+        >
           <IconChart size={28} />
           <div>
-            <strong>{t('recap.title')}</strong>
-            <span>{t('recap.homeHint')}</span>
+            <strong>{yearWeek ? t('recap.readyYear', { year: yearWeek }) : t('recap.title')}</strong>
+            <span>{yearWeek ? t('recap.yearHint') : t('recap.homeHint')}</span>
           </div>
         </button>
       )}

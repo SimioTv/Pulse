@@ -101,13 +101,34 @@ export function computeRecap(
 /** Nombre d'écoutes minimum pour proposer un récap automatiquement. */
 export const MIN_PLAYS_FOR_POPUP = 10;
 
+export type RecapPopup = 'month' | 'year' | 'never';
+
 /**
- * Récap à proposer à l'ouverture : celui du mois précédent, sauf en janvier où c'est celui de l'année écoulée
- * (il remplace celui de décembre). Null s'il a déjà été proposé.
+ * Semaine du récap annuel : du 31 décembre au 7 janvier. Renvoie l'année concernée
+ * (le 31 décembre : l'année en cours, presque finie ; en janvier : l'année écoulée), sinon null.
  */
-export function recapToOffer(now: Date, lastOffered: string | undefined): string | null {
+export function yearRecapWeek(now: Date): string | null {
   const y = now.getFullYear();
-  const m = now.getMonth(); // 0 = janvier
-  const period = m === 0 ? String(y - 1) : `${y}-${String(m).padStart(2, '0')}`;
-  return period === lastOffered ? null : period;
+  if (now.getMonth() === 11 && now.getDate() === 31) return String(y);
+  if (now.getMonth() === 0 && now.getDate() <= 7) return String(y - 1);
+  return null;
+}
+
+/**
+ * Récap à proposer à l'ouverture, selon le réglage :
+ *  - « Chaque année » : celui de l'année, pendant sa semaine (31 décembre – 7 janvier) ;
+ *  - « Chaque mois » : celui du mois précédent, et en janvier celui de l'année écoulée (à la place de décembre).
+ * Null s'il a déjà été proposé ou si rien n'est à proposer.
+ */
+export function recapToOffer(now: Date, lastOffered: string | undefined, mode: RecapPopup = 'month'): string | null {
+  if (mode === 'never') return null;
+  let period: string | null;
+  if (mode === 'year') {
+    period = yearRecapWeek(now);
+  } else {
+    const y = now.getFullYear();
+    const m = now.getMonth(); // 0 = janvier
+    period = m === 0 ? String(y - 1) : `${y}-${String(m).padStart(2, '0')}`;
+  }
+  return period && period !== lastOffered ? period : null;
 }

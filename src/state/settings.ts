@@ -1,3 +1,4 @@
+import type { RecapPopup } from '../core/recap';
 import { useSyncExternalStore } from 'react';
 import type { Quality } from '../core/jellyfin/client';
 import type { LangSetting } from '../i18n';
@@ -23,7 +24,7 @@ export interface Settings {
   /** Fondu entre les titres, en secondes (0 = désactivé, par défaut). */
   crossfade: number;
   /** Proposer le récap du mois (et de l'année en janvier) à la première ouverture. */
-  recapPopup: boolean;
+  recapPopup: RecapPopup;
   /** Place maximale des téléchargements, en Go (0 = illimité). */
   downloadQuotaGb: number;
   normalize: boolean;
@@ -55,7 +56,7 @@ const DEFAULTS: Settings = {
   sleepFinishTrack: true,
   autoplay: true,
   crossfade: 0,
-  recapPopup: true,
+  recapPopup: 'year',
   downloadQuotaGb: 0,
   normalize: true,
   resumeOnStart: true,
@@ -84,6 +85,7 @@ const CHOICES: Partial<Record<keyof Settings, readonly string[]>> = {
   libraryView: ['list', 'grid'],
   timeDisplay: ['total', 'remaining'],
   librarySort: ['recent', 'name'],
+  recapPopup: ['month', 'year', 'never'],
   language: LANGS.map((l) => l.value),
 };
 
