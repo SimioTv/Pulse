@@ -279,6 +279,13 @@ export const ES: Translation = {
   'desktop.navigation': 'Navegación',
   'desktop.expand': 'Ampliar el reproductor',
   'desktop.volume': 'Volumen',
+  'desktop.forward': 'Adelante',
+  'desktop.minimize': 'Minimizar',
+  'desktop.maximize': 'Maximizar',
+  'desktop.restore': 'Restaurar',
+  'desktop.close': 'Cerrar',
+  'desktop.nothing': 'No se reproduce nada',
+  'desktop.nothingHint': 'Elige una canción o inicia un mix',
   'sync.title': 'Sincronización',
   'sync.note':
     'Guardado en tu servidor Jellyfin, en tu cuenta: cualquier dispositivo conectado a ella lo recupera automáticamente. El tema, el idioma y la calidad son propios de cada dispositivo.',

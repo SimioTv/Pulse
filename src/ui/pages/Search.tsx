@@ -10,18 +10,17 @@ import { useClient } from '../../state/auth';
 import { useQuery } from '../../state/cache';
 import { usePlayer } from '../../state/player';
 import { t } from '../../i18n';
-
-let lastTerm = '';
+import { setSearchTerm, useSearchTerm } from '../../state/searchTerm';
 
 export function SearchPage() {
   const client = useClient();
   const player = usePlayer();
-  const [term, setTerm] = useState(lastTerm);
-  const [debounced, setDebounced] = useState(lastTerm.trim());
+  const term = useSearchTerm();
+  const setTerm = setSearchTerm;
+  const [debounced, setDebounced] = useState(term.trim());
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    lastTerm = term;
     const timer = setTimeout(() => setDebounced(term.trim()), 300);
     return () => clearTimeout(timer);
   }, [term]);

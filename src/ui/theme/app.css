@@ -3777,18 +3777,20 @@ html[data-keyboard] .content {
   --sat: 0px;
   --sab: 0px;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) 80px;
+  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: 56px minmax(0, 1fr) 88px;
   grid-template-areas:
+    'top top'
     'side main'
     'bar bar';
-  gap: 8px;
-  padding: 8px 8px 0;
+  column-gap: 8px;
+  padding: 0 8px;
   background: color-mix(in srgb, var(--bg) 72%, #000);
 }
 .app--wide.has-panel {
-  grid-template-columns: 280px minmax(0, 1fr) 340px;
+  grid-template-columns: 300px minmax(0, 1fr) 340px;
   grid-template-areas:
+    'top top top'
     'side main panel'
     'bar bar bar';
 }
@@ -4009,9 +4011,6 @@ html[data-keyboard] .content {
   padding: 0 8px;
   color: var(--text);
 }
-.pbar--empty {
-  display: block;
-}
 .pbar__now {
   min-width: 0;
   display: flex;
@@ -4160,8 +4159,203 @@ html[data-keyboard] .content {
   margin: 0 -28px;
   padding: 0 28px;
 }
-.pbar--empty {
+.pbar--empty .pbar__title {
+  color: var(--muted);
+}
+.pbar__hint {
+  font-size: calc(12px * var(--fs));
+  color: var(--faint);
+}
+.pbar__cover--empty {
+  width: 56px;
+  height: 56px;
+  border-radius: calc(6px * var(--radius-k));
+  background: var(--surface);
+  color: var(--faint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pbar--empty button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pbar__seek-empty {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.pbar__seek-empty .pbar__track {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.15);
+}
+
+/* Barre du haut de Pulse pour Windows (remplace la barre de titre de Windows) */
+.dtop {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dtop__brand {
+  width: 292px;
+  padding-left: 10px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.dtop__brand svg,
+.dtop__brand img {
+  height: 26px;
+  width: auto;
+  pointer-events: none;
+}
+.dtop__history {
+  display: flex;
+  gap: 2px;
+}
+.dtop__fwd svg {
+  transform: scaleX(-1);
+}
+.dtop__center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+}
+.dtop__home {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dtop__home:hover,
+.dtop__home.is-active {
+  color: var(--text);
+}
+.dtop__search {
+  width: min(480px, 100%);
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 2px solid transparent;
+}
+.dtop__search:focus-within {
+  border-color: rgb(var(--ink) / 0.6);
+  color: var(--text);
+}
+.dtop__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
   background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-body);
+  outline: none;
+}
+.dtop__input::-webkit-search-cancel-button {
+  display: none;
+}
+.dtop__kbd {
+  font: inherit;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgb(var(--ink) / 0.18);
+  color: var(--faint);
+}
+.dtop__end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.dtop__win {
+  display: flex;
+  align-self: flex-start;
+  margin-right: -8px;
+}
+.dtop__win button {
+  width: 46px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  border-radius: 0;
+}
+.dtop__win button:hover {
+  background: rgb(var(--ink) / 0.08);
+  color: var(--text);
+}
+.dtop__win .dtop__close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+/* Fenêtre étroite (disposition du téléphone) : une fine barre avec le logo et les boutons de la fenêtre. */
+.app--framed:not(.app--wide) {
+  --sat: 40px;
+}
+.app--framed:not(.app--wide) .dtop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  z-index: 80;
+  background: var(--bg);
+}
+.app--framed:not(.app--wide) .dtop__brand {
+  width: auto;
+}
+.app--framed:not(.app--wide) .dtop__brand svg,
+.app--framed:not(.app--wide) .dtop__brand img {
+  height: 20px;
+}
+.app--framed:not(.app--wide) :is(.dtop__history, .dtop__home, .dtop__search, .dtop__end .avatar) {
+  display: none;
+}
+.app--framed:not(.app--wide) .dtop__end {
+  margin-left: auto;
+}
+.app--framed:not(.app--wide) .dtop__win {
+  margin-right: 0;
+}
+/* Le compte est dans la barre du haut. */
+.app--wide .home-head .avatar,
+.app--wide .lib-head .avatar {
+  display: none;
+}
+/* Recherche : le champ est dans la barre du haut. */
+.app--wide .page--search .search-box,
+.app--wide .page--search .lib-head {
+  display: none;
+}
+.sidebar__create {
+  gap: 4px;
 }
 
 /* Connexion : colonne centrée et limitée en largeur (fenêtre Windows, tablette). */

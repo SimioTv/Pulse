@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
-import { BrandWordmark } from '../components/Brand';
-import { Avatar, openCreateMenu } from '../components/Actions';
+import { openCreateMenu } from '../components/Actions';
 import { Cover } from '../components/Cover';
-import { IconHeart, IconHome, IconLibrary, IconPin, IconPlus, IconSearch, IconSettings } from '../components/Icons';
+import { IconHeart, IconLibrary, IconPin, IconPlus } from '../components/Icons';
 import { navigate, parse, sectionOf, useHash } from '../router';
-import { useClient, useAuth } from '../../state/auth';
+import { useClient } from '../../state/auth';
 import { useQuery } from '../../state/cache';
 import { usePins, useSettings } from '../../state/settings';
 import { libraryItems, LIBRARY_KEY, loadMyLibrary, sortItems, type Item } from '../libraryItems';
@@ -31,7 +30,6 @@ const PATH: Record<Item['kind'], string> = {
  */
 export function Sidebar() {
   const client = useClient();
-  const { client: c } = useAuth();
   const hash = useHash();
   const route = parse(hash);
   const section = sectionOf(route.name);
@@ -57,18 +55,6 @@ export function Sidebar() {
 
   return (
     <nav className="sidebar" aria-label={t('desktop.navigation')}>
-      <div className="sidebar__brand">
-        <BrandWordmark />
-      </div>
-      <button className={`sidebar__nav ${section === 'home' ? 'is-active' : ''}`} onClick={() => go('/home')}>
-        <IconHome filled={section === 'home'} size={22} />
-        {t('nav.home')}
-      </button>
-      <button className={`sidebar__nav ${section === 'search' ? 'is-active' : ''}`} onClick={() => go('/search')}>
-        <IconSearch filled={section === 'search'} size={22} />
-        {t('nav.search')}
-      </button>
-
       <div className="sidebar__lib-head">
         <button
           className={`sidebar__nav sidebar__nav--plain ${section === 'library' ? 'is-active' : ''}`}
@@ -77,8 +63,9 @@ export function Sidebar() {
           <IconLibrary filled={section === 'library'} size={22} />
           {t('nav.library')}
         </button>
-        <button className="icon-btn" onClick={openCreateMenu} aria-label={t('nav.create')}>
-          <IconPlus size={20} />
+        <button className="pill pill--small sidebar__create" onClick={openCreateMenu}>
+          <IconPlus size={18} />
+          {t('nav.create')}
         </button>
       </div>
       <div className="sidebar__chips" role="tablist">
@@ -117,17 +104,6 @@ export function Sidebar() {
             </span>
           </button>
         ))}
-      </div>
-      <div className="sidebar__foot">
-        <Avatar size={30} onClick={() => go('/settings')} />
-        <span className="sidebar__user">{c?.session.userName}</span>
-        <button
-          className={`icon-btn ${section === 'settings' ? 'is-active' : ''}`}
-          onClick={() => go('/settings')}
-          aria-label={t('settings.title')}
-        >
-          <IconSettings size={22} />
-        </button>
       </div>
     </nav>
   );

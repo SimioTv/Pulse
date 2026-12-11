@@ -273,6 +273,13 @@ export const IT: Translation = {
   'desktop.navigation': 'Navigazione',
   'desktop.expand': 'Espandi il lettore',
   'desktop.volume': 'Volume',
+  'desktop.forward': 'Avanti',
+  'desktop.minimize': 'Riduci a icona',
+  'desktop.maximize': 'Ingrandisci',
+  'desktop.restore': 'Ripristina',
+  'desktop.close': 'Chiudi',
+  'desktop.nothing': 'Nessuna riproduzione',
+  'desktop.nothingHint': 'Scegli un brano o avvia un mix',
   'sync.title': 'Sincronizzazione',
   'sync.note':
     'Salvato sul tuo server Jellyfin, nel tuo account: ogni dispositivo connesso lo ritrova automaticamente. Tema, lingua e qualità restano propri di ogni dispositivo.',

@@ -17,6 +17,46 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.9.3',
+    date: '2026-12-11',
+    fr: [
+      'Pulse pour Windows en plein écran, comme Spotify : la barre du haut remplace celle de Windows (recherche, Accueil, boutons de la fenêtre), et la barre de lecture garde sa forme même quand rien ne joue.',
+      'Ton profil se synchronise tout seul via ton serveur Jellyfin : plus d’autorisation à donner entre appareils. Les changements arrivent en une quinzaine de secondes, et les likes en temps réel.',
+      'Windows : la musique joue de nouveau avec les serveurs Jellyfin récents, et la télécommande se connecte.',
+      'Windows : la colonne de gauche montre aussi tes albums et artistes, épinglés en premier.',
+    ],
+    en: [
+      'Pulse for Windows goes full screen, like Spotify: the top bar replaces the Windows one (search, Home, window buttons), and the player bar keeps its shape even when nothing is playing.',
+      'Your profile now syncs on its own through your Jellyfin server: no more approving devices. Changes arrive within about fifteen seconds, and likes in real time.',
+      'Windows: music plays again with recent Jellyfin servers, and the remote connects.',
+      'Windows: the left column also shows your albums and artists, pinned ones first.',
+    ],
+    es: [
+      'Pulse para Windows a pantalla completa, como Spotify: la barra superior sustituye a la de Windows (búsqueda, Inicio, botones de la ventana) y la barra de reproducción mantiene su forma aunque no suene nada.',
+      'Tu perfil se sincroniza solo a través de tu servidor Jellyfin: ya no hay que autorizar dispositivos. Los cambios llegan en unos quince segundos y los «me gusta», en tiempo real.',
+      'Windows: la música vuelve a sonar con los servidores Jellyfin recientes y el control remoto se conecta.',
+      'Windows: la columna izquierda también muestra tus álbumes y artistas, con los fijados primero.',
+    ],
+    de: [
+      'Pulse für Windows im Vollbild, wie Spotify: Die obere Leiste ersetzt die von Windows (Suche, Start, Fensterknöpfe), und die Wiedergabeleiste behält ihre Form, auch wenn nichts läuft.',
+      'Dein Profil synchronisiert sich jetzt von selbst über deinen Jellyfin-Server: Geräte müssen nicht mehr bestätigt werden. Änderungen kommen in etwa fünfzehn Sekunden an, Likes sofort.',
+      'Windows: Musik spielt wieder mit aktuellen Jellyfin-Servern, und die Fernbedienung verbindet sich.',
+      'Windows: Die linke Spalte zeigt auch deine Alben und Künstler, Angeheftetes zuerst.',
+    ],
+    pt: [
+      'Pulse para Windows em ecrã inteiro, como o Spotify: a barra de cima substitui a do Windows (pesquisa, Início, botões da janela) e a barra de reprodução mantém a forma mesmo sem nada a tocar.',
+      'O teu perfil sincroniza-se sozinho através do teu servidor Jellyfin: já não é preciso autorizar dispositivos. As alterações chegam em cerca de quinze segundos e os gostos em tempo real.',
+      'Windows: a música volta a tocar com os servidores Jellyfin recentes e o controlo remoto liga-se.',
+      'Windows: a coluna da esquerda também mostra os teus álbuns e artistas, com os fixados primeiro.',
+    ],
+    it: [
+      'Pulse per Windows a schermo intero, come Spotify: la barra in alto sostituisce quella di Windows (ricerca, Home, pulsanti della finestra) e la barra di riproduzione mantiene la sua forma anche quando non suona nulla.',
+      'Il tuo profilo si sincronizza da solo tramite il tuo server Jellyfin: non serve più autorizzare i dispositivi. Le modifiche arrivano in circa quindici secondi, i «mi piace» in tempo reale.',
+      'Windows: la musica torna a suonare con i server Jellyfin recenti e il telecomando si collega.',
+      'Windows: la colonna di sinistra mostra anche album e artisti, con quelli fissati per primi.',
+    ],
+  },
+  {
     version: '0.9.2',
     date: '2026-12-11',
     fr: [

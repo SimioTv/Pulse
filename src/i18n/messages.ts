@@ -416,6 +416,13 @@ export const MESSAGES = {
   'desktop.navigation': ['Navigation', 'Navigation'],
   'desktop.expand': ['Agrandir le lecteur', 'Expand player'],
   'desktop.volume': ['Volume', 'Volume'],
+  'desktop.forward': ['Suivant', 'Forward'],
+  'desktop.minimize': ['Réduire', 'Minimize'],
+  'desktop.maximize': ['Agrandir', 'Maximize'],
+  'desktop.restore': ['Restaurer', 'Restore'],
+  'desktop.close': ['Fermer', 'Close'],
+  'desktop.nothing': ['Rien en lecture', 'Nothing playing'],
+  'desktop.nothingHint': ['Choisis un titre ou lance un mix', 'Pick a song or start a mix'],
   'sync.title': ['Synchronisation', 'Sync'],
   'sync.note': [
     'Rangé sur ton serveur Jellyfin, dans ton compte : tout appareil connecté à ce compte le retrouve automatiquement. Le thème, la langue et la qualité restent propres à chaque appareil.',

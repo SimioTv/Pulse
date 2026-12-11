@@ -25,7 +25,14 @@ export function useDesktopShortcuts() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         navigate('/search');
-        setTimeout(() => document.querySelector<HTMLInputElement>('.search-input')?.focus(), 50);
+        setTimeout(
+          () =>
+            (
+              document.querySelector<HTMLInputElement>('.dtop__input') ??
+              document.querySelector<HTMLInputElement>('.search-input')
+            )?.focus(),
+          50,
+        );
         return;
       }
       if (e.key === 'Escape' && !typing(e.target)) {

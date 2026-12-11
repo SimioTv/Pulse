@@ -222,6 +222,7 @@ Décision de l'utilisateur (11/12/2026) : l'autorisation d'appareil à appareil 
 - **Migration** : au premier lancement, chaque appareil vide son ancien document chiffré et oublie ses anciennes clés ; la tâche Android de surveillance des demandes (SyncWatch) est arrêtée. Son code et l'autorisation `RECEIVE_BOOT_COMPLETED` seront retirés de l'APK à la prochaine version.
 - **Tests** : `src/core/sync/profile.test.ts` (création, rejoindre, lecture unique par publication, documents illisibles, retrait, liste malformée) ; essai téléphone + PC dans un navigateur (épingle reçue en 12 s, télécommande, commandes falsifiées ignorées).
 - **Temps réel (likés)** : connexion `wss://` vers le seul serveur configuré (jeton dans l'adresse, comme le client web officiel), ouverte seulement Pulse affiché. Seuls les messages `UserDataChanged` du compte connecté sont lus (identifiants limités à 64 caractères, 500 éléments par message, 256 Ko au plus) ; ils ne font que mettre à jour les cœurs et relire les listes, aucune commande n'est acceptée par ce canal.
+- **Fenêtre Windows sans barre de titre système** : Pulse dessine ses boutons. Autorisations Tauri ajoutées, et seulement celles-ci : réduire, agrandir / restaurer, fermer, déplacer la fenêtre, savoir si elle est agrandie, écouter son redimensionnement (`core:window:allow-*`, `core:event:allow-listen/unlisten`). Toujours aucun accès aux fichiers, au shell ni à d'autres API.
 - L'audit « 0.9.0 — étape 3 » ci-dessous décrit l'ancien système, remplacé.
 
 ## Audit de la 0.9.2 — playlists et mode voiture

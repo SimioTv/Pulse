@@ -13,6 +13,8 @@ import { BottomNav } from './components/BottomNav';
 import { FullPlayer, MiniPlayer, QueueSheet } from './components/Player';
 import { LyricsSheet } from './components/Lyrics';
 import { Sidebar } from './desktop/Sidebar';
+import { DesktopTopBar } from './desktop/TopBar';
+import { isDesktop } from '../platform/desktop';
 import { PlayerBar, type Panel } from './desktop/PlayerBar';
 import { useWideLayout } from './desktop/layout';
 import { useDesktopShortcuts } from './desktop/shortcuts';
@@ -167,8 +169,9 @@ function Shell() {
 
   return (
     <div
-      className={`app ${current ? 'has-player' : ''} ${wide ? 'app--wide' : ''} ${wide && panel && current ? 'has-panel' : ''}`}
+      className={`app ${current ? 'has-player' : ''} ${wide ? 'app--wide' : ''} ${wide && panel && current ? 'has-panel' : ''} ${isDesktop() ? 'app--framed' : ''}`}
     >
+      {isDesktop() && <DesktopTopBar />}
       <main className="content" ref={contentRef}>
         <Page key={hash} route={route} />
       </main>

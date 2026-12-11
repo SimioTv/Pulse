@@ -1,7 +1,20 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "Fenêtre principale : uniquement le coffre de Pulse et le nom de l'ordinateur. Aucun accès aux fichiers, au shell ni aux autres API de Tauri.",
+  "description": "Fenêtre principale : le coffre de Pulse, le nom de l'ordinateur et les boutons de la fenêtre (réduire, agrandir, fermer, déplacer), dessinés par Pulse à la place de la barre de titre de Windows. Aucun accès aux fichiers, au shell ni aux autres API de Tauri.",
   "windows": ["main"],
-  "permissions": ["allow-secure-get", "allow-secure-set", "allow-secure-remove", "allow-device-name"]
+  "permissions": [
+    "allow-secure-get",
+    "allow-secure-set",
+    "allow-secure-remove",
+    "allow-device-name",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:window:allow-is-maximized",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
 }
