@@ -3,6 +3,7 @@ import { clearSavedSession } from './player';
 import { resetTaste } from './taste';
 import { flushJournal, setJournalAccount } from './journal';
 import { startSync, stopSync } from './sync';
+import { startLive, stopLive } from './live';
 import { startRemoteHost, stopRemoteHost } from './remoteHost';
 import { leaveRemote } from './remote';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -91,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void recoverOrphans(c);
         void startSync(c, accountKey(session.serverUrl, session.userId));
         startRemoteHost(c);
+        startLive(c);
         // Vérification en arrière-plan : on ne bloque pas l'ouverture hors ligne.
         c.validate().catch(async (e) => {
           if (e instanceof ApiError && e.status === 401) {
@@ -140,6 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void recoverOrphans(c);
       void startSync(c, accountKey(session.serverUrl, session.userId));
       startRemoteHost(c);
+      startLive(c);
     },
     [],
   );
@@ -183,6 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       /* ignore */
     }
     stopRemoteHost();
+    stopLive();
     leaveRemote();
     stopSync();
     if (client) await client.logout();

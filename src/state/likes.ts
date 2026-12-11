@@ -67,6 +67,13 @@ export async function setDisliked(client: JellyfinClient, track: Track, on: bool
   }
 }
 
+/** État reçu du serveur en temps réel (« je n'aime pas » posé ou retiré sur un autre appareil). */
+export function setDislikedFromServer(id: string, on: boolean) {
+  if (dislikes.get(id) === on) return;
+  dislikes.set(id, on);
+  notify();
+}
+
 /** Aimer un titre efface son « je n'aime pas » (appelé par le cœur). */
 export function clearDislikeLocally(id: string) {
   if (isDisliked(id)) {

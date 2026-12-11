@@ -7,6 +7,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 ### Modifié
 
 - **Synchronisation du profil sur le serveur** : plus d'autorisation d'appareil à appareil ni de bandeau « Récupère ton profil ». Tout appareil connecté au compte Jellyfin rejoint le profil automatiquement ; changements relus toutes les 15 s quand Pulse est affiché (2 min en arrière-plan), envoyés 2 s après une modification. Le profil n'est plus chiffré de bout en bout (choix assumé, comme Spotify ou Deezer) : il reste dans ton compte, en HTTPS. Code de secours, « Recréer le profil » et notification de demande d'appareil supprimés.
+- **Likés en temps réel** : un titre, un album ou un artiste aimé (ou plus aimé) sur un autre appareil ou dans Jellyfin Web apparaît en une à deux secondes, sur le téléphone comme sur le PC (connexion temps réel de Jellyfin), et tout est relu au retour au premier plan.
 - **Windows, colonne de gauche** : même contenu que la Bibliothèque (Titres likés, playlists, albums et artistes aimés), épinglés en premier ; les filtres Playlists / Albums / Artistes se désactivent d'un second clic.
 
 ### Corrigé
