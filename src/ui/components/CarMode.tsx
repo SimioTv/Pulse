@@ -5,7 +5,7 @@ import { useOfflineLibrary } from '../../state/downloads';
 import { setFavoriteOverride, useFavorite } from '../../state/favorites';
 import { usePlayer, usePosition, type QueueSource } from '../../state/player';
 import { toast } from '../../state/toast';
-import { suggest } from '../../state/taste';
+import { prepareMix, suggest, takeMix } from '../../state/taste';
 import type { Track } from '../../core/jellyfin/types';
 import { t } from '../../i18n';
 import { keepScreenOn } from '../../platform/systemUi';
@@ -305,9 +305,10 @@ function CarLike({ track, round, labelled }: { track: Track; round?: boolean; la
 function useMix() {
   const client = useClient();
   const p = usePlayer();
+  useEffect(() => prepareMix(client), [client]);
   return async () => {
     try {
-      const tracks = await suggest(client, await client.randomTracks(250), 100);
+      const tracks = await takeMix(client);
       if (tracks.length) await p.playTracks(tracks, 0, { source: { type: 'mix', name: t('home.randomMix') } });
     } catch {
       toast(t('home.mixError'));

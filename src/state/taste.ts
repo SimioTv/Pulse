@@ -31,9 +31,11 @@ export function ensureTaste(client: JellyfinClient): Promise<Taste | null> {
     loading = (async () => {
       try {
         const [liked, disliked, played] = await Promise.all([
-          client.tracks({ favorites: true, sort: 'Random', limit: 400 }),
-          client.tracks({ disliked: true, sort: 'Random', limit: 500 }).catch(() => ({ items: [] as Track[] })),
-          client.tracks({ sort: 'PlayCount', order: 'Descending', played: true, limit: 300 }),
+          client.tracks({ favorites: true, sort: 'Random', limit: 400, lite: true }),
+          client
+            .tracks({ disliked: true, sort: 'Random', limit: 500, lite: true })
+            .catch(() => ({ items: [] as Track[] })),
+          client.tracks({ sort: 'PlayCount', order: 'Descending', played: true, limit: 300, lite: true }),
         ]);
         sources = { liked: liked.items, disliked: disliked.items, played: played.items };
         rebuild();
@@ -49,6 +51,54 @@ export function ensureTaste(client: JellyfinClient): Promise<Taste | null> {
   return loading;
 }
 
+/**
+ * Mix aléatoire prêt à l'avance : préparé en arrière-plan (Accueil, mode voiture), il démarre
+ * sans attendre le serveur. Gardé en mémoire seulement, 10 minutes au plus, pour le même compte.
+ * Les goûts changés entre-temps sont réappliqués au moment de le lancer.
+ */
+const MIX_TTL = 10 * 60 * 1000;
+let mix: { client: JellyfinClient; size: number; at: number; tracks: Promise<Track[]> } | null = null;
+
+function buildMix(client: JellyfinClient, size: number) {
+  const tracks = (async () => {
+    // Titres au hasard et profil de goûts demandés en même temps.
+    const [random] = await Promise.all([client.randomTracks(size * 2), ensureTaste(client)]);
+    return suggest(client, random, size);
+  })();
+  const entry = { client, size, at: Date.now(), tracks };
+  tracks.catch(() => {
+    if (mix === entry) mix = null;
+  });
+  return entry;
+}
+
+/** Prépare le prochain mix s'il n'y en a pas déjà un, récent, pour ce compte. */
+export function prepareMix(client: JellyfinClient, size = 150) {
+  if (mix && mix.client === client && mix.size >= size && Date.now() - mix.at < MIX_TTL) return;
+  mix = buildMix(client, size);
+}
+
+/** Mix à lancer tout de suite (celui préparé s'il y en a un), et le suivant se prépare. */
+export async function takeMix(client: JellyfinClient, size = 150): Promise<Track[]> {
+  prepareMix(client, size);
+  const current = mix!;
+  mix = null;
+  let tracks: Track[];
+  try {
+    tracks = await current.tracks;
+  } catch {
+    tracks = await buildMix(client, size).tracks;
+  }
+  const excluded = excludedIds();
+  const out = tracks.filter((tr) => !excluded.has(tr.id) && !isDisliked(tr.id, tr.disliked)).slice(0, size);
+  setTimeout(() => prepareMix(client, size), 2000);
+  return out;
+}
+
+function resetMix() {
+  mix = null;
+}
+
 /** Suggestions classées selon les goûts, sans les titres « je n'aime pas ». */
 export async function suggest(client: JellyfinClient, tracks: Track[], limit?: number): Promise<Track[]> {
   const t = await ensureTaste(client);
@@ -60,6 +110,7 @@ export async function suggest(client: JellyfinClient, tracks: Track[], limit?: n
 }
 
 export function resetTaste() {
+  resetMix();
   taste = null;
   sources = null;
   loadedAt = 0;

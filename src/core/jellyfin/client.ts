@@ -543,6 +543,8 @@ export class JellyfinClient {
     favorites?: boolean;
     played?: boolean;
     disliked?: boolean;
+    /** Réponse allégée (genres, album, écoutes) : pour le profil de goûts, pas pour la lecture. */
+    lite?: boolean;
   }) {
     const r = await this.items({
       IncludeItemTypes: 'Audio',
@@ -550,7 +552,8 @@ export class JellyfinClient {
       SortOrder: opts.order ?? 'Ascending',
       Limit: opts.limit ?? 100,
       StartIndex: opts.start ?? 0,
-      Fields: TRACK_FIELDS,
+      Fields: opts.lite ? 'Genres' : TRACK_FIELDS,
+      ...(opts.lite ? { EnableImages: false } : {}),
       Filters:
         [opts.favorites ? 'IsFavorite' : '', opts.played ? 'IsPlayed' : '', opts.disliked ? 'Dislikes' : '']
           .filter(Boolean)

@@ -1,8 +1,8 @@
 import { yearRecapWeek } from '../../core/recap';
 import { SyncBanner } from '../components/Sync';
-import { suggest } from '../../state/taste';
+import { prepareMix, suggest, takeMix } from '../../state/taste';
 import { isDisliked } from '../../state/likes';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Artist, Track } from '../../core/jellyfin/types';
 import { Avatar } from '../components/Actions';
 import { AlbumCard, ArtistCard, HScroll, PlaylistCard, Shelf, SkeletonRow } from '../components/Cards';
@@ -137,9 +137,15 @@ function OnlineHome({ filter }: { filter: Filter }) {
     return albums.slice(0, 7);
   }, [recentPlayed.data, recentAdded.data]);
 
+  // Le mix aléatoire se prépare en arrière-plan, une fois l'Accueil chargé : il démarre sans attendre.
+  useEffect(() => {
+    const id = setTimeout(() => prepareMix(client), 1500);
+    return () => clearTimeout(id);
+  }, [client]);
+
   const mix = async () => {
     try {
-      const tracks = await suggest(client, await client.randomTracks(300), 150);
+      const tracks = await takeMix(client);
       await player.playTracks(tracks, 0, { source: { type: 'mix', name: t('home.randomMix') } });
     } catch {
       toast(t('home.mixError'));
