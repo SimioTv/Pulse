@@ -9,6 +9,8 @@ import { usePlayer } from '../../state/player';
 import { toast } from '../../state/toast';
 import { downloadTracks, removeTrack, useTrackDownload } from '../../state/downloads';
 import { openAddToPlaylist } from './Actions';
+import { refetch, useQuery } from '../../state/cache';
+import { LIBRARY_KEY } from '../libraryItems';
 import {
   clearDislikeLocally,
   isDisliked,
@@ -37,6 +39,7 @@ import {
   IconPlaylistAdd,
   IconPlus,
   IconRadio,
+  IconRemove,
 } from './Icons';
 import { t } from '../../i18n';
 
@@ -117,6 +120,10 @@ export function TrackMenuHost() {
   const disliked = useDisliked(state?.track);
   const hidden = useHiddenIn(state?.context);
   const excluded = useExcluded(state?.track.id);
+  const playlistId = state?.context?.type === 'playlist' && state.track.playlistItemId ? state.context.id : null;
+  const access = useQuery(playlistId ? `playlist-access:${playlistId}` : null, () =>
+    client.playlistAccess(playlistId!),
+  ).data;
 
   useEffect(() => {
     if (!state) return;
@@ -222,6 +229,24 @@ export function TrackMenuHost() {
         <button className="sheet__item" onClick={act(() => setExcluded(track.id, !excluded))}>
           <IconExclude /> {excluded ? t('exclude.remove') : t('exclude.add')}
         </button>
+        {playlistId && access?.canEdit && track.playlistItemId && (
+          <button
+            className="sheet__item"
+            onClick={act(async () => {
+              try {
+                await client.removeFromPlaylist(playlistId, [track.playlistItemId!]);
+                refetch(`playlist:${playlistId}`);
+                refetch(LIBRARY_KEY);
+                refetch('playlists');
+                toast(t('playlist.removed'));
+              } catch {
+                toast(t('playlist.saveError'));
+              }
+            })}
+          >
+            <IconRemove /> {t('playlist.removeTrack')}
+          </button>
+        )}
         {queueIndex !== undefined && queueIndex !== player.index && (
           <button className="sheet__item" onClick={act(() => void player.removeAt(queueIndex))}>
             <IconClose /> {t('menu.removeFromQueue')}

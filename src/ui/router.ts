@@ -8,6 +8,7 @@ export type Route =
   | { name: 'album'; id: string }
   | { name: 'artist'; id: string }
   | { name: 'playlist'; id: string }
+  | { name: 'playlistEdit'; id: string }
   | { name: 'settings' }
   | { name: 'appearance' }
   | { name: 'licenses' }
@@ -28,6 +29,7 @@ export function parse(hash: string): Route {
     case 'artist':
       return parts[1] ? { name: 'artist', id: parts[1] } : { name: 'home' };
     case 'playlist':
+      if (parts[1] && parts[2] === 'edit') return { name: 'playlistEdit', id: parts[1] };
       return parts[1] ? { name: 'playlist', id: parts[1] } : { name: 'home' };
     case 'settings':
       if (parts[1] === 'appearance') return { name: 'appearance' };

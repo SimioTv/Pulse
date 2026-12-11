@@ -9,8 +9,17 @@ export function clearCache() {
   cache.clear();
 }
 
+/** Requêtes affichées en ce moment : rechargées quand leur donnée est invalidée. */
+const live = new Map<string, Set<() => void>>();
+
 export function invalidate(prefix: string) {
   for (const k of cache.keys()) if (k.startsWith(prefix)) cache.delete(k);
+}
+
+/** Invalide et recharge tout de suite les écrans qui affichent ces données (après une modification). */
+export function refetch(prefix: string) {
+  invalidate(prefix);
+  for (const [k, fns] of live) if (k.startsWith(prefix)) fns.forEach((fn) => fn());
 }
 
 export function useQuery<T>(key: string | null, fn: () => Promise<T>) {
@@ -49,6 +58,16 @@ export function useQuery<T>(key: string | null, fn: () => Promise<T>) {
     const hit = key ? (cache.get(key) as { data: T } | undefined) : undefined;
     setData(hit?.data);
     void run();
+    if (!key) return;
+    // Invalidée ailleurs (ajout, retrait, renommage…) : on recharge en gardant l'affichage actuel.
+    const again = () => void run(true);
+    const set = live.get(key) ?? new Set();
+    set.add(again);
+    live.set(key, set);
+    return () => {
+      set.delete(again);
+      if (!set.size) live.delete(key);
+    };
   }, [key, run]);
 
   return { data, error, loading, reload: () => run(true) };

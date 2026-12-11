@@ -201,6 +201,7 @@ export function mapTrack(i: Raw): Track {
     codec: (i.MediaStreams as Raw[] | undefined)?.find((m) => m.Type === 'Audio')?.Codec?.toLowerCase(),
     container: typeof i.Container === 'string' ? i.Container.toLowerCase() : undefined,
     bitrate: (i.MediaStreams as Raw[] | undefined)?.find((m) => m.Type === 'Audio')?.BitRate,
+    playlistItemId: typeof i.PlaylistItemId === 'string' ? i.PlaylistItemId : undefined,
   };
 }
 
@@ -694,6 +695,39 @@ export class JellyfinClient {
       MediaType: 'Audio',
     });
     return r.Id;
+  }
+
+  /**
+   * Droits sur une playlist : modifiable si on en est le propriétaire ou si elle nous est partagée en écriture
+   * (Jellyfin 10.9+). Publique = visible par tous les comptes du serveur.
+   */
+  async playlistAccess(id: string): Promise<{ canEdit: boolean; isPublic: boolean }> {
+    const [me, info] = await Promise.all([
+      this.get<{ CanEdit?: boolean }>(p`/Playlists/${id}/Users/${this.session.userId}`).catch(() => null),
+      this.get<{ OpenAccess?: boolean }>(p`/Playlists/${id}`).catch(() => null),
+    ]);
+    return { canEdit: me?.CanEdit === true, isPublic: info?.OpenAccess === true };
+  }
+
+  async updatePlaylist(id: string, changes: { name?: string; isPublic?: boolean }) {
+    await this.post(p`/Playlists/${id}`, {
+      ...(changes.name !== undefined ? { Name: changes.name } : {}),
+      ...(changes.isPublic !== undefined ? { IsPublic: changes.isPublic } : {}),
+    });
+  }
+
+  async removeFromPlaylist(id: string, entryIds: string[]) {
+    if (!entryIds.length) return;
+    await this.del(p`/Playlists/${id}/Items`, { entryIds: entryIds.join(',') });
+  }
+
+  async movePlaylistItem(id: string, entryId: string, index: number) {
+    await this.post(p`/Playlists/${id}/Items/${entryId}/Move/${String(index)}`);
+  }
+
+  /** Supprime la playlist (le serveur n'accepte que pour son propriétaire ou un administrateur). */
+  async deletePlaylist(id: string) {
+    await this.del(p`/Items/${id}`);
   }
 
   async addToPlaylist(playlistId: string, trackIds: string[]) {

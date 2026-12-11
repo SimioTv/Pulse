@@ -31,6 +31,7 @@ import { HomePage } from './pages/Home';
 import { LibraryPage } from './pages/Library';
 import { LoginPage } from './pages/Login';
 import { PlaylistPage } from './pages/Playlist';
+import { PlaylistEditPage } from './pages/PlaylistEdit';
 import { SearchPage } from './pages/Search';
 import { SettingsPage } from './pages/Settings';
 import { AppearancePage } from './pages/Appearance';
@@ -56,6 +57,8 @@ function Page({ route }: { route: Route }) {
       return <ArtistPage id={route.id} />;
     case 'playlist':
       return <PlaylistPage id={route.id} />;
+    case 'playlistEdit':
+      return <PlaylistEditPage id={route.id} />;
     case 'settings':
       return <SettingsPage />;
     case 'appearance':

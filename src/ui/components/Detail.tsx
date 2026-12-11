@@ -11,7 +11,17 @@ import { t } from '../../i18n';
  * Barre du haut qui devient opaque en défilant.
  * Mise à jour directe du style (au plus une fois par image), sans re-rendu React pendant le défilement.
  */
-export function TopBar({ title, color, onBack }: { title: string; color: string; onBack?: () => void }) {
+export function TopBar({
+  title,
+  color,
+  onBack,
+  actions,
+}: {
+  title: string;
+  color: string;
+  onBack?: () => void;
+  actions?: ReactNode;
+}) {
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = document.querySelector('.content');
@@ -42,6 +52,7 @@ export function TopBar({ title, color, onBack }: { title: string; color: string;
         <IconBack />
       </button>
       <span className="topbar__title">{title}</span>
+      {actions && <div className="topbar__actions">{actions}</div>}
     </div>
   );
 }
@@ -54,6 +65,7 @@ export function DetailHero({
   meta,
   round,
   children,
+  actions,
 }: {
   image?: string;
   colorSource?: string;
@@ -62,11 +74,13 @@ export function DetailHero({
   meta?: ReactNode;
   round?: boolean;
   children?: ReactNode;
+  /** Boutons en haut à droite (menu ⋯). */
+  actions?: ReactNode;
 }) {
   const color = useDominantColor(getSettings().dynamicColors ? (colorSource ?? image) : undefined);
   return (
     <>
-      <TopBar title={title} color={color} />
+      <TopBar title={title} color={color} actions={actions} />
       <header className="hero" style={{ ['--hero-bg' as string]: color }}>
         <Cover src={image} round={round} className="cover--hero" eager />
         <h1 className={`hero__title ${title.length > 28 ? 'is-long' : ''}`}>{title}</h1>

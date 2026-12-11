@@ -1,6 +1,8 @@
 import { useHiddenIn } from '../../state/likes';
 import { useEffect } from 'react';
 import { CollectionDownloadButton } from '../components/Actions';
+import { IconMore } from '../components/Icons';
+import { openPlaylistMenu } from '../components/PlaylistMenu';
 import { ActionRow, DetailHero, ErrorPage, LoadingPage } from '../components/Detail';
 import { TrackRow } from '../components/TrackRow';
 import { useClient } from '../../state/auth';
@@ -42,6 +44,15 @@ export function PlaylistPage({ id }: { id: string }) {
         image={image}
         colorSource={playlist.imageTag ? client.imageUrl(playlist.id, playlist.imageTag, 160) : undefined}
         title={playlist.name}
+        actions={
+          <button
+            className="icon-btn topbar__more"
+            onClick={() => openPlaylistMenu(playlist, tracks)}
+            aria-label={t('playlist.options')}
+          >
+            <IconMore />
+          </button>
+        }
         meta={
           <>
             {t('common.playlist')} · {t('common.tracks', { n: tracks.length })} · {formatLongDuration(total)}

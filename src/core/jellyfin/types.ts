@@ -33,6 +33,8 @@ export interface Track {
   container?: string;
   /** Débit du flux audio d'origine (bit/s), pour estimer la taille d'un téléchargement. */
   bitrate?: number;
+  /** Identifiant de l'entrée dans une playlist (pour la retirer ou la déplacer). */
+  playlistItemId?: string;
 }
 
 export interface Album {
