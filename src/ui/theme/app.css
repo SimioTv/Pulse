@@ -3160,6 +3160,13 @@ html[data-keyboard] .content {
   height: 104px;
   font-size: 17px;
 }
+.car__big {
+  /* Mots longs (« Heruntergeladen ») : coupés avec un trait d'union plutôt que de déborder. */
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
 .car__big-icon {
   color: var(--accent-text);
   display: flex;

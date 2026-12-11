@@ -17,6 +17,40 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.9.2',
+    date: '2026-12-11',
+    fr: [
+      'Playlists : le menu ⋯ en haut à droite permet d’ajouter des titres, de renommer, de réordonner, de retirer des titres, de rendre la playlist publique ou privée, et de la supprimer.',
+      'Mode voiture : il s’ouvre et se ferme de nouveau tout seul avec le Bluetooth de la voiture. Tu peux le mettre en pause en maintenant la petite icône en haut à droite, et y revenir depuis l’Accueil.',
+      'Mode voiture : la bibliothèque montre tes titres likés, tes playlists, albums et artistes, avec les épinglés en premier.',
+    ],
+    en: [
+      'Playlists: the ⋯ menu at the top right lets you add songs, rename, reorder, remove songs, make the playlist public or private, and delete it.',
+      'Car mode: it opens and closes on its own with the car’s Bluetooth again. You can pause it by holding the small icon at the top right, and come back from Home.',
+      'Car mode: the library shows your liked songs, playlists, albums and artists, with pinned ones first.',
+    ],
+    es: [
+      'Playlists: el menú ⋯ arriba a la derecha permite añadir canciones, renombrar, reordenar, quitar canciones, hacer la playlist pública o privada y eliminarla.',
+      'Modo coche: vuelve a abrirse y cerrarse solo con el Bluetooth del coche. Puedes pausarlo manteniendo pulsado el pequeño icono de arriba a la derecha y volver desde Inicio.',
+      'Modo coche: la biblioteca muestra tus canciones que te gustan, playlists, álbumes y artistas, con los fijados primero.',
+    ],
+    de: [
+      'Playlists: Über das Menü ⋯ oben rechts kannst du Titel hinzufügen, umbenennen, umsortieren, Titel entfernen, die Playlist öffentlich oder privat machen und sie löschen.',
+      'Automodus: Er öffnet und schließt sich wieder von selbst mit dem Bluetooth des Autos. Du kannst ihn pausieren, indem du das kleine Symbol oben rechts gedrückt hältst, und über die Startseite zurückkehren.',
+      'Automodus: Die Mediathek zeigt deine Lieblingstitel, Playlists, Alben und Künstler, Angeheftetes zuerst.',
+    ],
+    pt: [
+      'Playlists: o menu ⋯ no canto superior direito permite adicionar faixas, mudar o nome, reordenar, remover faixas, tornar a playlist pública ou privada e eliminá-la.',
+      'Modo carro: volta a abrir e fechar sozinho com o Bluetooth do carro. Podes pô-lo em pausa mantendo premido o pequeno ícone no canto superior direito e voltar a partir do Início.',
+      'Modo carro: a biblioteca mostra as faixas de que gostas, playlists, álbuns e artistas, com os fixados primeiro.',
+    ],
+    it: [
+      'Playlist: il menu ⋯ in alto a destra permette di aggiungere brani, rinominare, riordinare, rimuovere brani, rendere la playlist pubblica o privata ed eliminarla.',
+      'Modalità auto: si apre e si chiude di nuovo da sola con il Bluetooth dell’auto. Puoi metterla in pausa tenendo premuta la piccola icona in alto a destra e tornarci dalla Home.',
+      'Modalità auto: la libreria mostra i brani che ti piacciono, playlist, album e artisti, con quelli fissati per primi.',
+    ],
+  },
+  {
     version: '0.9.1',
     date: '2026-12-11',
     fr: [

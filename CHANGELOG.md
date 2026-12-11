@@ -2,6 +2,26 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.9.2] — pré-version en test (Android)
+
+### Ajouté
+
+- **Gestion des playlists** : menu ⋯ en haut à droite d'une playlist. Ajouter des titres (recherche et suggestions tirées de la playlist), modifier (nom, ordre par glisser ou au clavier, retirer des titres, envoyé en une fois avec « Enregistrer »), lire ensuite, ajouter à la file, épingler, rendre publique ou privée, supprimer (avec confirmation). « Retirer de cette playlist » dans le menu d'un titre. Les actions qui modifient la playlist n'apparaissent que si le serveur l'autorise (propriétaire ou partage en écriture, Jellyfin 10.9+).
+- **Mode voiture, pause** : petite icône discrète à maintenir 2 s pour quitter le mode (un simple appui n'affiche qu'une bulle d'aide). La pause ne change aucun réglage et prend fin à la déconnexion de l'appareil ; une pastille « voiture » sur l'Accueil permet d'y revenir.
+
+### Modifié
+
+- **Mode voiture, bibliothèque** : même contenu que « Ma bibliothèque » (Titres likés, playlists, albums et artistes aimés), épinglés en premier, filtre Tout / Playlists / Albums / Artistes. Les artistes affichent « Artiste » au lieu de « 0 album ».
+- **Mode voiture, thèmes** : toujours sombre, avec une couleur d'accent recalculée pour ce fond (lisible aussi en thème clair) ; mots longs coupés proprement (allemand).
+
+### Corrigé
+
+- **Mode voiture qui ne s'ouvrait ou ne se fermait pas à la connexion Bluetooth** : les annonces de connexion du module Bluetooth d'Android n'arrivaient pas à Pulse sur les versions récentes. Pulse revérifie aussi la connexion toutes les 20 s tant qu'il est affiché.
+
+### Sécurité
+
+- Gestion des playlists : écritures uniquement vers le serveur configuré, identifiants encodés dans les adresses, droits vérifiés par le serveur (Pulse masque seulement les actions refusées). Récepteur Bluetooth : diffusions protégées du système uniquement. Audit dans `docs/SECURITY.md`.
+
 ## [0.9.1] — pré-version en test
 
 ### Modifié

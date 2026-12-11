@@ -211,6 +211,15 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Côté téléphone** : seuls les PC qui sont à la fois des sessions Pulse de ton compte et des appareils approuvés du profil sont proposés.
 - **Tests** : `src/core/remote/remote.test.ts` (rejeu, autre clé, autre profil, autre PC, commande trop ancienne ou altérée, formes, nettoyage du nom) et un essai téléphone + PC dans un navigateur (transfert, suivant, volume, retour sur le téléphone ; commandes standard ou falsifiées sans effet).
 
+## Audit de la 0.9.2 — playlists et mode voiture
+
+- **Écritures sur les playlists** (`POST /Playlists/{id}`, `DELETE /Playlists/{id}/Items`, `POST …/Move/{index}`, `DELETE /Items/{id}`) : uniquement vers le serveur configuré, avec le jeton habituel, sans redirection ; identifiants encodés segment par segment dans l'adresse (un identifiant ne peut pas changer le chemin appelé). Le serveur vérifie les droits (propriétaire ou partage en écriture) ; Pulse ne fait que masquer les actions qu'il refuserait (`GET /Playlists/{id}/Users/{moi}`). Suppression seulement après confirmation explicite. Nom limité à 120 caractères, affiché par React (pas de HTML injecté).
+- **Rendre publique** : rend la playlist visible par les autres comptes du même serveur Jellyfin, rien de plus ; libellé explicite et réversible.
+- **Bluetooth (mode voiture)** : le récepteur est désormais « exporté », car les annonces de connexion viennent du module Bluetooth d'Android, qui tourne sous son propre identifiant. Ces annonces sont protégées (seul le système peut les envoyer : une autre app ne peut pas simuler une connexion), et l'adresse reçue n'est comparée qu'aux appareils choisis dans les réglages. Relecture des connexions toutes les 20 s, seulement Pulse affiché et un appareil choisi.
+- **Pause du mode voiture** : en mémoire seulement, oubliée à la déconnexion ; aucun réglage ni donnée modifiés. Appui long de 2 s pour éviter une sortie involontaire en roulant.
+- **Cache** : `refetch()` recharge les écrans affichés après une modification ; aucune donnée nouvelle n'est stockée.
+- **Tests** : parcours complet dans un navigateur contre un faux serveur (ajout, retrait, réordonnancement, renommage, public/privé, suppression, playlist d'un autre compte en lecture seule), et contrôle des nouveaux écrans dans les 4 thèmes et les 6 langues (aucun texte qui déborde).
+
 ## Audit de la 0.9.1 — mode voiture, écoutes comptées, mix préparé
 
 - **Écran allumé (mode voiture)** : drapeau `FLAG_KEEP_SCREEN_ON` de la fenêtre de Pulse (Android) ou verrou d'écran standard (Windows, une seule demande à la fois). Aucune permission, aucun verrou de veille ; il cesse dès que Pulse passe en arrière-plan et est retiré à la fermeture du mode. Le nom de l'appareil Bluetooth n'est qu'affiché, jamais envoyé.
