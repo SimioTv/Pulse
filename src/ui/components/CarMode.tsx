@@ -318,16 +318,17 @@ function useMix() {
 
 function usePlay(onPlayed: () => void) {
   const p = usePlayer();
-  return (load: () => Promise<Track[]>, source: QueueSource, shuffle = false) => async () => {
-    try {
-      const tracks = await load();
-      if (!tracks.length) return toast(t('car.empty'));
-      await p.playTracks(tracks, 0, { shuffle, source });
-      onPlayed();
-    } catch {
-      toast(t('error.action'));
-    }
-  };
+  return (load: () => Promise<Track[]>, source: QueueSource, shuffle = false) =>
+    async () => {
+      try {
+        const tracks = await load();
+        if (!tracks.length) return toast(t('car.empty'));
+        await p.playTracks(tracks, 0, { shuffle, source });
+        onPlayed();
+      } catch {
+        toast(t('error.action'));
+      }
+    };
 }
 
 function CarHome({ onPlayed, landscape, compact }: { onPlayed: () => void; landscape?: boolean; compact?: boolean }) {
@@ -355,10 +356,10 @@ function CarHome({ onPlayed, landscape, compact }: { onPlayed: () => void; lands
     {
       label: t('liked.title'),
       icon: <IconHeart size={32} filled />,
-      onClick: play(
-        async () => (await client.tracks({ favorites: true, sort: 'Random', limit: 300 })).items,
-        { type: 'favorites', name: t('liked.title') },
-      ),
+      onClick: play(async () => (await client.tracks({ favorites: true, sort: 'Random', limit: 300 })).items, {
+        type: 'favorites',
+        name: t('liked.title'),
+      }),
     },
     {
       label: t('car.radio'),

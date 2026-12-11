@@ -9,5 +9,8 @@ export const LISTEN_MAX_MS = 240_000;
 
 export function listenThresholdMs(durationMs: number) {
   if (!(durationMs > 0)) return LISTEN_MAX_MS;
-  return Math.max(Math.min(LISTEN_MIN_MS, Math.floor((durationMs * 9) / 10)), Math.min(LISTEN_MAX_MS, Math.floor(durationMs / 2)));
+  return Math.max(
+    Math.min(LISTEN_MIN_MS, Math.floor((durationMs * 9) / 10)),
+    Math.min(LISTEN_MAX_MS, Math.floor(durationMs / 2)),
+  );
 }

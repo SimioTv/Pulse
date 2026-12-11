@@ -75,7 +75,8 @@ export class WebReporter {
   }
 
   private progress(paused: boolean) {
-    if (this.currentId) this.post('/Sessions/Playing/Progress', this.currentId, this.counted ? this.lastPosMs : null, paused);
+    if (this.currentId)
+      this.post('/Sessions/Playing/Progress', this.currentId, this.counted ? this.lastPosMs : null, paused);
   }
 
   /** Volume de Pulse (0 à 1) : signalé à Jellyfin, pour que la télécommande l'affiche. */
