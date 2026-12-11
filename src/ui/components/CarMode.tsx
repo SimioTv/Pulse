@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useClient } from '../../state/auth';
 import { pauseCarMode, useCarDevice } from '../../state/car';
 import { useOfflineLibrary } from '../../state/downloads';
@@ -10,6 +10,9 @@ import type { Track } from '../../core/jellyfin/types';
 import { t } from '../../i18n';
 import { keepScreenOn } from '../../platform/systemUi';
 import { pushOverlay } from '../overlays';
+import { useQuery } from '../../state/cache';
+import { usePins, useSettings } from '../../state/settings';
+import { libraryItems, LIBRARY_KEY, loadMyLibrary, sortItems, type Item } from '../libraryItems';
 import { Cover } from './Cover';
 import {
   IconDownload,
@@ -18,6 +21,7 @@ import {
   IconHome,
   IconLibrary,
   IconNext,
+  IconPin,
   IconPause,
   IconPlay,
   IconPrev,
@@ -498,70 +502,51 @@ function CarHome({ onPlayed, landscape, compact }: { onPlayed: () => void; lands
 
 /* ------------------------------------------------------------ bibliothèque */
 
-type Shelf = 'playlists' | 'albums' | 'artists';
-interface Row {
-  id: string;
-  name: string;
-  sub: string;
-  imageTag?: string;
-}
+/** Même contenu que « Ma bibliothèque » (likés, playlists, albums et artistes aimés), épinglés en premier. */
+type Shelf = 'all' | 'playlists' | 'albums' | 'artists';
+const SHELF_KINDS: Record<Shelf, Item['kind'][]> = {
+  all: ['liked', 'playlist', 'album', 'artist'],
+  playlists: ['liked', 'playlist'],
+  albums: ['album'],
+  artists: ['artist'],
+};
 
 function CarLibrary({ onPlayed }: { onPlayed: () => void }) {
   const client = useClient();
   const play = usePlay(onPlayed);
-  const [shelf, setShelf] = useState<Shelf>('playlists');
-  const [rows, setRows] = useState<Row[] | null>(null);
+  const pins = usePins();
+  const settings = useSettings();
+  const [shelf, setShelf] = useState<Shelf>('all');
+  const { data, error } = useQuery(LIBRARY_KEY, () => loadMyLibrary(client));
 
-  useEffect(() => {
-    let live = true;
-    setRows(null);
-    const load = async (): Promise<Row[]> => {
-      if (shelf === 'playlists') {
-        return (await client.playlists()).map((l) => ({
-          id: l.id,
-          name: l.name,
-          sub: t('car.tracks', { n: l.trackCount ?? 0 }),
-          imageTag: l.imageTag,
-        }));
-      }
-      if (shelf === 'albums') {
-        return (await client.albums({ sort: 'name', limit: 200 })).items.map((a) => ({
-          id: a.id,
-          name: a.name,
-          sub: a.artist,
-          imageTag: a.imageTag,
-        }));
-      }
-      return (await client.artists({ limit: 200 })).items.map((a) => ({
-        id: a.id,
-        name: a.name,
-        sub: t('car.albums', { n: a.albumCount ?? 0 }),
-        imageTag: a.imageTag,
-      }));
-    };
-    load()
-      .then((r) => live && setRows(r))
-      .catch(() => live && setRows([]));
-    return () => {
-      live = false;
-    };
-  }, [client, shelf]);
+  const rows = useMemo(() => {
+    if (!data) return null;
+    const kinds = SHELF_KINDS[shelf];
+    return sortItems(
+      libraryItems(data, client).filter((it) => kinds.includes(it.kind)),
+      settings.librarySort,
+      pins,
+    );
+  }, [data, client, shelf, settings.librarySort, pins]);
 
-  const open = (row: Row) => {
-    if (shelf === 'playlists') {
-      return play(async () => (await client.playlist(row.id)).tracks, {
-        type: 'playlist',
-        id: row.id,
-        name: row.name,
+  const open = (it: Item) => {
+    if (it.kind === 'liked') {
+      return play(async () => (await client.tracks({ favorites: true, sort: 'Random', limit: 300 })).items, {
+        type: 'favorites',
+        name: t('liked.title'),
       });
     }
-    if (shelf === 'albums') {
-      return play(async () => (await client.album(row.id)).tracks, { type: 'album', id: row.id, name: row.name });
+    if (it.kind === 'playlist') {
+      return play(async () => (await client.playlist(it.id)).tracks, { type: 'playlist', id: it.id, name: it.title });
     }
-    return play(() => client.artistTracks(row.id, true), { type: 'artist', id: row.id, name: row.name });
+    if (it.kind === 'album') {
+      return play(async () => (await client.album(it.id)).tracks, { type: 'album', id: it.id, name: it.title });
+    }
+    return play(() => client.artistTracks(it.id, true), { type: 'artist', id: it.id, name: it.title });
   };
 
   const shelves: { id: Shelf; label: string }[] = [
+    { id: 'all', label: t('car.all') },
     { id: 'playlists', label: t('library.playlists') },
     { id: 'albums', label: t('library.albums') },
     { id: 'artists', label: t('library.artists') },
@@ -573,26 +558,35 @@ function CarLibrary({ onPlayed }: { onPlayed: () => void }) {
         <h1>{t('nav.library')}</h1>
       </div>
       <div className="car__seg" role="group">
-        {shelves.map((s) => (
+        {shelves.map((sh) => (
           <button
-            key={s.id}
-            className={shelf === s.id ? 'is-current' : ''}
-            aria-pressed={shelf === s.id}
-            onClick={() => setShelf(s.id)}
+            key={sh.id}
+            className={shelf === sh.id ? 'is-current' : ''}
+            aria-pressed={shelf === sh.id}
+            onClick={() => setShelf(sh.id)}
           >
-            {s.label}
+            {sh.label}
           </button>
         ))}
       </div>
       <div className="car__list">
-        {rows === null && <span className="spinner" />}
-        {rows?.length === 0 && <p className="car__note">{t('car.empty')}</p>}
-        {rows?.map((r) => (
-          <button key={r.id} className="car__item" onClick={open(r)}>
-            <Cover src={client.imageUrl(r.id, r.imageTag, 200)} className="car__item-art" />
+        {rows === null && !error && <span className="spinner" />}
+        {(rows?.length === 0 || (error && !data)) && <p className="car__note">{t('car.empty')}</p>}
+        {rows?.map((it) => (
+          <button key={it.key} className="car__item" onClick={open(it)}>
+            {it.kind === 'liked' ? (
+              <span className="car__item-art car__liked">
+                <IconHeart size={30} filled />
+              </span>
+            ) : (
+              <Cover src={it.image} className={`car__item-art ${it.round ? 'is-round' : ''}`} />
+            )}
             <span className="car__item-text">
-              <strong>{r.name}</strong>
-              <span>{r.sub}</span>
+              <strong>{it.title}</strong>
+              <span>
+                {pins.includes(it.key) && <IconPin size={15} className="car__pin" />}
+                {it.subtitle}
+              </span>
             </span>
           </button>
         ))}

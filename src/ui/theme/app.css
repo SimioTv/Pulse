@@ -3415,6 +3415,24 @@ html[data-keyboard] .content {
   flex-shrink: 0;
   border-radius: 10px;
 }
+.car__item-art.is-round {
+  border-radius: 50%;
+}
+.car__liked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: var(--brand-gradient);
+}
+.car__pin {
+  color: var(--car-accent);
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.car__seg button {
+  font-size: 16px;
+}
 .car__item-text {
   display: flex;
   flex-direction: column;

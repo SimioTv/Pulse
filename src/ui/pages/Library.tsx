@@ -22,8 +22,9 @@ import { invalidate, useQuery } from '../../state/cache';
 import { useRefreshHandler } from '../elastic';
 import { formatBytes, removeCollection, useOfflineLibrary } from '../../state/downloads';
 import { usePlayer } from '../../state/player';
-import { openedAt, togglePin, updateSettings, usePins, useSettings } from '../../state/settings';
-import { locale, t } from '../../i18n';
+import { togglePin, updateSettings, usePins, useSettings } from '../../state/settings';
+import { t } from '../../i18n';
+import { libraryItems, LIBRARY_KEY, loadMyLibrary, sortItems, type Item } from '../libraryItems';
 
 type Tab = 'playlists' | 'albums' | 'artists' | 'downloads';
 
@@ -34,25 +35,13 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'downloads', label: t('home.downloaded') },
 ].filter((tab) => tab.id !== 'downloads' || FEATURES.downloads) as { id: Tab; label: string }[];
 
-/** Élément affiché dans la bibliothèque (liste ou grille). */
-interface Item {
-  key: string;
-  kind: 'liked' | 'playlist' | 'album' | 'artist';
-  id: string;
-  title: string;
-  subtitle: string;
-  image?: string;
-  round?: boolean;
-  date: number;
-}
-
 export function LibraryPage({ tab: tabParam }: { tab?: string }) {
   const tab = TABS.find((tr) => tr.id === tabParam)?.id;
   const settings = useSettings();
   const [searching, setSearching] = useState(false);
   const [round, setRound] = useState(0);
   const refresh = useCallback(async () => {
-    invalidate('library');
+    invalidate(LIBRARY_KEY);
     invalidate('playlists');
     setRound((r) => r + 1);
     await new Promise((r) => setTimeout(r, 600));
@@ -239,13 +228,6 @@ function ItemsView({ items, footer }: { items: Item[]; footer?: ReactNode }) {
   );
 }
 
-function sortItems(items: Item[], sort: 'recent' | 'name', pins: string[]) {
-  const pinned = items.filter((i) => pins.includes(i.key)).sort((a, b) => pins.indexOf(a.key) - pins.indexOf(b.key));
-  const rest = items.filter((i) => !pins.includes(i.key));
-  rest.sort((a, b) => (sort === 'name' ? a.title.localeCompare(b.title, locale()) : b.date - a.date));
-  return [...pinned, ...rest];
-}
-
 function matches(it: Item, filter: string) {
   const f = filter.trim().toLowerCase();
   return !f || it.title.toLowerCase().includes(f) || it.subtitle.toLowerCase().includes(f);
@@ -257,60 +239,11 @@ function MyLibrary({ filter, only }: { filter: string; only?: 'playlist' }) {
   const client = useClient();
   const settings = useSettings();
   const pins = usePins();
-  const { data, error } = useQuery('library', async () => {
-    const [playlists, albums, artists, liked] = await Promise.all([
-      client.playlists(),
-      client.albums({ favorites: true, sort: 'name', limit: 1000 }),
-      client.favoriteArtists(),
-      client.tracks({ favorites: true, limit: 1 }),
-    ]);
-    return { playlists, albums: albums.items, artists, likedCount: liked.total };
-  });
+  const { data, error } = useQuery(LIBRARY_KEY, () => loadMyLibrary(client));
 
   const items = useMemo<Item[]>(() => {
     if (!data) return [];
-    const out: Item[] = [
-      {
-        key: 'liked',
-        kind: 'liked',
-        id: 'liked',
-        title: t('liked.title'),
-        subtitle: `${t('common.playlist')} · ${t('common.tracks', { n: data.likedCount })}`,
-        date: Number.MAX_SAFE_INTEGER,
-      },
-      ...data.playlists.map<Item>((p) => ({
-        key: `playlist:${p.id}`,
-        kind: 'playlist',
-        id: p.id,
-        title: p.name,
-        subtitle: `${t('common.playlist')}${p.trackCount ? ` · ${t('common.tracks', { n: p.trackCount })}` : ''}`,
-        image: p.imageTag ? client.imageUrl(p.id, p.imageTag, 160) : undefined,
-        date: openedAt(p.id),
-      })),
-    ];
-    if (only !== 'playlist') {
-      out.push(
-        ...data.albums.map<Item>((a) => ({
-          key: `album:${a.id}`,
-          kind: 'album',
-          id: a.id,
-          title: a.name,
-          subtitle: `${t('common.album')} · ${a.artist}`,
-          image: client.imageUrl(a.id, a.imageTag, 160),
-          date: openedAt(a.id),
-        })),
-        ...data.artists.map<Item>((a) => ({
-          key: `artist:${a.id}`,
-          kind: 'artist',
-          id: a.id,
-          title: a.name,
-          subtitle: t('common.artist'),
-          image: a.imageTag ? client.imageUrl(a.id, a.imageTag, 160) : undefined,
-          round: true,
-          date: openedAt(a.id),
-        })),
-      );
-    }
+    const out = libraryItems(data, client, only);
     return sortItems(
       out.filter((i) => matches(i, filter)),
       settings.librarySort,

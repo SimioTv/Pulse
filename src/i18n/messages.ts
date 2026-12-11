@@ -271,7 +271,6 @@ export const MESSAGES = {
     'When the queue ends, Pulse keeps playing similar tracks',
   ],
   'car.title': ['Mode voiture', 'Car mode'],
-  'car.exit': ['Quitter le mode voiture', 'Exit car mode'],
   'car.nothing': ['Rien en lecture', 'Nothing playing'],
   'car.browse': ['Parcourir', 'Browse'],
   'car.mix': ['Mix', 'Mix'],
@@ -282,6 +281,7 @@ export const MESSAGES = {
   'car.player': ['Lecteur', 'Player'],
   'car.screenOn': ['écran allumé', 'screen on'],
   'car.dislike': ["Je n'aime pas", 'Dislike'],
+  'car.all': ['Tout', 'All'],
   'car.exitHold': ['Quitter le mode voiture (maintenir 2 secondes)', 'Leave car mode (hold for 2 seconds)'],
   'car.exitHint': ['Maintiens pour quitter', 'Hold to leave'],
   'car.pausedToast': [
@@ -289,14 +289,6 @@ export const MESSAGES = {
     'Car mode paused until the next connection. The car icon on Home brings it back.',
   ],
   'car.back': ['Revenir au mode voiture', 'Back to car mode'],
-  'car.tracks': [
-    { one: '{n} titre', other: '{n} titres' },
-    { one: '{n} track', other: '{n} tracks' },
-  ],
-  'car.albums': [
-    { one: '{n} album', other: '{n} albums' },
-    { one: '{n} album', other: '{n} albums' },
-  ],
   'settings.carDevices': ['Appareils de la voiture', 'Car devices'],
   'settings.carDevicesHint': [
     "Le mode voiture s'ouvre quand l'un d'eux se connecte en Bluetooth",
