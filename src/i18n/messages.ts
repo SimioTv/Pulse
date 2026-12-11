@@ -279,6 +279,17 @@ export const MESSAGES = {
   'car.resume': ['Reprendre', 'Resume'],
   'car.radio': ['Radio', 'Radio'],
   'car.empty': ['Rien à lire ici', 'Nothing to play here'],
+  'car.player': ['Lecteur', 'Player'],
+  'car.screenOn': ['écran allumé', 'screen on'],
+  'car.dislike': ["Je n'aime pas", 'Dislike'],
+  'car.tracks': [
+    { one: '{n} titre', other: '{n} titres' },
+    { one: '{n} track', other: '{n} tracks' },
+  ],
+  'car.albums': [
+    { one: '{n} album', other: '{n} albums' },
+    { one: '{n} album', other: '{n} albums' },
+  ],
   'settings.carDevices': ['Appareils de la voiture', 'Car devices'],
   'settings.carDevicesHint': [
     "Le mode voiture s'ouvre quand l'un d'eux se connecte en Bluetooth",

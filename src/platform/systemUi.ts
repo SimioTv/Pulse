@@ -16,6 +16,7 @@ export interface SystemInfo {
 interface PulseSystemPlugin {
   getInfo(): Promise<SystemInfo>;
   setWindowColor(opts: { color: string }): Promise<void>;
+  keepScreenOn(opts: { on: boolean }): Promise<void>;
   addListener(event: 'change', cb: (info: SystemInfo) => void): Promise<PluginListenerHandle>;
 }
 
@@ -29,6 +30,33 @@ class PulseSystemWeb implements PulseSystemPlugin {
     return { dark: media ? media.matches : true };
   }
   async setWindowColor() {}
+  // Navigateur : verrou d'écran standard (rendu automatiquement quand la page est masquée).
+  // Une seule demande à la fois ; l'état voulu est relu à la fin, pour ne jamais garder un verrou en trop.
+  private lock: { release(): Promise<void> } | null = null;
+  private want = false;
+  private busy = false;
+  async keepScreenOn({ on }: { on: boolean }) {
+    this.want = on;
+    if (this.busy) return;
+    this.busy = true;
+    const nav = navigator as Navigator & { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } };
+    try {
+      while (this.want !== !!this.lock) {
+        if (this.want) {
+          if (!nav.wakeLock) break;
+          const lock = await nav.wakeLock.request('screen').catch(() => null);
+          if (!lock) break;
+          this.lock = lock;
+        } else {
+          const lock = this.lock;
+          this.lock = null;
+          await lock?.release().catch(() => undefined);
+        }
+      }
+    } finally {
+      this.busy = false;
+    }
+  }
   async addListener(_e: 'change', cb: (info: SystemInfo) => void): Promise<PluginListenerHandle> {
     const fn = (e: MediaQueryListEvent) => cb({ dark: e.matches });
     media?.addEventListener('change', fn);
@@ -83,4 +111,9 @@ export function applySystemBars(light: boolean, background: string) {
   if (!Capacitor.isNativePlatform()) return;
   SystemBars.setStyle({ style: light ? SystemBarsStyle.Light : SystemBarsStyle.Dark }).catch(() => undefined);
   PulseSystem.setWindowColor({ color: background }).catch(() => undefined);
+}
+
+/** Garde l'écran allumé tant que Pulse est affiché (mode voiture). */
+export function keepScreenOn(on: boolean) {
+  void PulseSystem.keepScreenOn({ on }).catch(() => undefined);
 }

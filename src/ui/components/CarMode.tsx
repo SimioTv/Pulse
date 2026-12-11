@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useClient } from '../../state/auth';
-import { dismissCarMode } from '../../state/car';
+import { useCarDevice } from '../../state/car';
 import { useOfflineLibrary } from '../../state/downloads';
 import { setFavoriteOverride, useFavorite } from '../../state/favorites';
 import { usePlayer, usePosition, type QueueSource } from '../../state/player';
@@ -8,13 +8,13 @@ import { toast } from '../../state/toast';
 import { suggest } from '../../state/taste';
 import type { Track } from '../../core/jellyfin/types';
 import { t } from '../../i18n';
+import { keepScreenOn } from '../../platform/systemUi';
 import { pushOverlay } from '../overlays';
 import { Cover } from './Cover';
 import {
-  IconBack,
-  IconClose,
   IconDownload,
   IconHeart,
+  IconHome,
   IconLibrary,
   IconNext,
   IconPause,
@@ -23,12 +23,16 @@ import {
   IconRadio,
   IconShuffle,
 } from './Icons';
+import { HideButton } from './Player';
 
 /**
  * Mode voiture : gros boutons, peu d'éléments, textes lisibles d'un coup d'œil.
+ * Il reste ouvert tant que l'appareil « voiture » est connecté, et garde l'écran allumé pendant ce temps.
+ * Navigation du mode normal (Lecteur, Accueil, Bibliothèque) : onglets en bas en portrait, à gauche en paysage.
  * La disposition suit la place laissée à Pulse (plein écran, paysage, moitié d'écran, petite fenêtre).
  */
 type Layout = 'full' | 'landscape' | 'half' | 'small';
+type Tab = 'player' | 'home' | 'library';
 
 function layoutFor(w: number, h: number): Layout {
   if (h < 330) return 'small';
@@ -53,33 +57,86 @@ function useLayout(): Layout {
 
 export function CarMode() {
   const layout = useLayout();
-  const [view, setView] = useState<'player' | 'browse' | 'playlists'>('player');
+  const [tab, setTab] = useState<Tab>('player');
 
-  // Retour : Parcourir → lecteur ; depuis le lecteur, quitte le mode voiture.
-  useEffect(() => pushOverlay(dismissCarMode), []);
+  // Écran allumé tant que le mode voiture est affiché (le drapeau tombe de lui-même en arrière-plan).
   useEffect(() => {
-    if (view === 'player') return;
-    return pushOverlay(() => setView(view === 'playlists' ? 'browse' : 'player'));
-  }, [view]);
+    keepScreenOn(true);
+    return () => keepScreenOn(false);
+  }, []);
+
+  // Retour : revient au lecteur. Depuis le lecteur, il ne fait rien : le mode ne se quitte pas en roulant.
+  useEffect(() => pushOverlay(() => setTab('player')), []);
+
+  const go = (next: Tab) => setTab(next);
+  const played = () => setTab('player');
+
+  // Moitié d'écran et petite fenêtre : dispositions 0.9.0, sans onglets.
+  if (layout === 'small' || layout === 'half') {
+    return (
+      <div className={`car car--${layout}`} role="dialog" aria-label={t('car.title')}>
+        {tab === 'player' ? (
+          <CarPlayer layout={layout} onHome={() => go('home')} />
+        ) : (
+          <div className="car__page">
+            <CarHome onPlayed={played} compact />
+            <CarMiniBar onOpen={played} />
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
-    <div className={`car car--${layout}`} role="dialog" aria-label={t('car.title')}>
-      {view === 'player' && <CarPlayer layout={layout} onBrowse={() => setView('browse')} />}
-      {view === 'browse' && (
-        <CarBrowse
-          onBack={() => setView('player')}
-          onPlaylists={() => setView('playlists')}
-          onPlayed={() => setView('player')}
-        />
-      )}
-      {view === 'playlists' && <CarPlaylists onBack={() => setView('browse')} onPlayed={() => setView('player')} />}
+    <div className={`car car--${layout} car--tabs`} role="dialog" aria-label={t('car.title')}>
+      {layout === 'landscape' && <CarTabs tab={tab} onTab={go} vertical />}
+      <div className="car__page">
+        {tab === 'player' && <CarPlayer layout={layout} onHome={() => go('home')} />}
+        {tab === 'home' && <CarHome onPlayed={played} landscape={layout === 'landscape'} />}
+        {tab === 'library' && <CarLibrary onPlayed={played} />}
+        {tab !== 'player' && <CarMiniBar onOpen={played} />}
+      </div>
+      {layout !== 'landscape' && <CarTabs tab={tab} onTab={go} />}
     </div>
+  );
+}
+
+function CarTabs({ tab, onTab, vertical }: { tab: Tab; onTab: (t: Tab) => void; vertical?: boolean }) {
+  const items: { id: Tab; label: string; icon: ReactNode }[] = [
+    { id: 'player', label: t('car.player'), icon: <IconPlay size={30} /> },
+    { id: 'home', label: t('nav.home'), icon: <IconHome size={30} /> },
+    { id: 'library', label: t('nav.library'), icon: <IconLibrary size={30} /> },
+  ];
+  return (
+    <nav className={`car__tabs ${vertical ? 'is-vertical' : ''}`} aria-label={t('car.title')}>
+      {items.map((it) => (
+        <button
+          key={it.id}
+          className={`car__tab ${tab === it.id ? 'is-current' : ''}`}
+          aria-current={tab === it.id ? 'page' : undefined}
+          onClick={() => onTab(it.id)}
+        >
+          {it.icon}
+          {it.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function CarChip() {
+  const device = useCarDevice();
+  return (
+    <span className="car__chip">
+      {device ? `${device} · ` : ''}
+      {t('car.screenOn')}
+    </span>
   );
 }
 
 /* ------------------------------------------------------------ lecteur */
 
-function CarPlayer({ layout, onBrowse }: { layout: Layout; onBrowse: () => void }) {
+function CarPlayer({ layout, onHome }: { layout: Layout; onHome: () => void }) {
   const p = usePlayer();
   const client = useClient();
   const cur = p.current;
@@ -121,23 +178,18 @@ function CarPlayer({ layout, onBrowse }: { layout: Layout; onBrowse: () => void 
     );
   }
 
-  const close = (
-    <button className="car__round" onClick={dismissCarMode} aria-label={t('car.exit')}>
-      <IconClose size={26} />
-    </button>
-  );
-
   if (layout === 'half') {
     return (
       <div className="car__half">
         <div className="car__row">
           <Cover src={art} className="car__thumb" />
           {title}
+          {cur && <HideButton track={cur} className="car__round" size={26} />}
           {cur && <CarLike track={cur} round />}
         </div>
         <CarProgress />
         {controls}
-        <button className="car__pill" onClick={onBrowse}>
+        <button className="car__pill" onClick={onHome}>
           <IconLibrary size={24} />
           {t('car.browse')}
         </button>
@@ -150,17 +202,14 @@ function CarPlayer({ layout, onBrowse }: { layout: Layout; onBrowse: () => void 
       <div className="car__landscape">
         <Cover src={art} className="car__art" eager />
         <div className="car__side">
-          <div className="car__row car__row--top">
-            {title}
-            {close}
-          </div>
+          {title}
           <CarProgress />
-          <div className="car__row">
-            {controls}
-            <div className="car__spacer" />
+          {controls}
+          <div className="car__actions">
+            {cur && <HideButton track={cur} className="car__tile-sm" size={28} />}
             {cur && <CarLike track={cur} />}
-            <button className="car__tile-sm" onClick={onBrowse} aria-label={t('car.browse')}>
-              <IconLibrary size={28} />
+            <button className="car__tile-sm" onClick={() => void mix()} aria-label={t('car.mix')}>
+              <IconShuffle size={28} />
             </button>
           </div>
         </div>
@@ -172,21 +221,24 @@ function CarPlayer({ layout, onBrowse }: { layout: Layout; onBrowse: () => void 
     <div className="car__full">
       <div className="car__head">
         <span className="car__label">{t('car.title').toUpperCase()}</span>
-        {close}
+        <CarChip />
       </div>
       <Cover src={art} className="car__art" eager />
       {title}
       <CarProgress />
       {controls}
       <div className="car__shortcuts">
+        {cur ? (
+          <HideButton track={cur} className="car__tile" size={26}>
+            {t('car.dislike')}
+          </HideButton>
+        ) : (
+          <span />
+        )}
         {cur ? <CarLike track={cur} labelled /> : <span />}
-        <button className="car__tile" onClick={mix}>
+        <button className="car__tile" onClick={() => void mix()}>
           <IconShuffle size={26} />
           {t('car.mix')}
-        </button>
-        <button className="car__tile" onClick={onBrowse}>
-          <IconLibrary size={26} />
-          {t('car.browse')}
         </button>
       </div>
     </div>
@@ -248,7 +300,7 @@ function CarLike({ track, round, labelled }: { track: Track; round?: boolean; la
   );
 }
 
-/* ------------------------------------------------------------ parcourir */
+/* ------------------------------------------------------------ accueil */
 
 function useMix() {
   const client = useClient();
@@ -263,83 +315,77 @@ function useMix() {
   };
 }
 
-function CarBrowse({
-  onBack,
-  onPlaylists,
-  onPlayed,
-}: {
-  onBack: () => void;
-  onPlaylists: () => void;
-  onPlayed: () => void;
-}) {
+function usePlay(onPlayed: () => void) {
+  const p = usePlayer();
+  return (load: () => Promise<Track[]>, source: QueueSource, shuffle = false) => async () => {
+    try {
+      const tracks = await load();
+      if (!tracks.length) return toast(t('car.empty'));
+      await p.playTracks(tracks, 0, { shuffle, source });
+      onPlayed();
+    } catch {
+      toast(t('error.action'));
+    }
+  };
+}
+
+function CarHome({ onPlayed, landscape, compact }: { onPlayed: () => void; landscape?: boolean; compact?: boolean }) {
   const client = useClient();
   const p = usePlayer();
   const offline = useOfflineLibrary();
   const mix = useMix();
+  const play = usePlay(onPlayed);
+  const [recent, setRecent] = useState<{ id: string; name: string; artist: string; imageTag?: string }[]>([]);
 
-  const play =
-    (load: () => Promise<Track[]>, source: QueueSource, shuffle = true) =>
-    async () => {
-      try {
-        const tracks = await load();
-        if (!tracks.length) return toast(t('car.empty'));
-        await p.playTracks(tracks, 0, { shuffle, source });
-        onPlayed();
-      } catch {
-        toast(t('error.action'));
-      }
+  useEffect(() => {
+    if (landscape || compact) return;
+    let live = true;
+    client
+      .recentlyPlayedAlbums(6)
+      .then((a) => live && setRecent(a))
+      .catch(() => undefined);
+    return () => {
+      live = false;
     };
+  }, [client, landscape, compact]);
 
   const tiles: { label: string; icon: ReactNode; onClick: () => void }[] = [
-    {
-      label: t('car.resume'),
-      icon: <IconPlay size={34} />,
-      onClick: () => {
-        if (p.current) {
-          if (!p.isPlaying) void p.toggle();
-          onPlayed();
-        } else {
-          void mix().then(onPlayed);
-        }
-      },
-    },
+    { label: t('home.randomMix'), icon: <IconShuffle size={32} />, onClick: () => void mix().then(onPlayed) },
     {
       label: t('liked.title'),
-      icon: <IconHeart size={34} filled />,
+      icon: <IconHeart size={32} filled />,
       onClick: play(
         async () => (await client.tracks({ favorites: true, sort: 'Random', limit: 300 })).items,
         { type: 'favorites', name: t('liked.title') },
-        false,
       ),
     },
-    { label: t('home.randomMix'), icon: <IconShuffle size={34} />, onClick: () => void mix().then(onPlayed) },
     {
       label: t('car.radio'),
-      icon: <IconRadio size={34} />,
+      icon: <IconRadio size={32} />,
       onClick: play(
         async () => {
           const seed = p.current ?? (await client.randomTracks(1))[0];
           return seed ? suggest(client, await client.instantMix(seed.id, 80), 60) : [];
         },
         { type: 'mix', name: t('car.radio') },
-        false,
       ),
     },
-    { label: t('library.playlists'), icon: <IconLibrary size={34} />, onClick: onPlaylists },
     {
       label: t('home.downloaded'),
-      icon: <IconDownload size={34} />,
-      onClick: play(async () => Object.values(offline.tracks), { type: 'tracks', name: t('home.downloadedTracks') }),
+      icon: <IconDownload size={32} />,
+      onClick: play(
+        async () => Object.values(offline.tracks),
+        { type: 'tracks', name: t('home.downloadedTracks') },
+        true,
+      ),
     },
   ];
 
   return (
-    <div className="car__browse">
+    <div className={`car__home ${landscape ? 'is-landscape' : ''}`}>
       <div className="car__head">
-        <button className="car__round" onClick={onBack} aria-label={t('common.back')}>
-          <IconBack size={26} />
-        </button>
-        <h1>{t('car.browse')}</h1>
+        <h1>{t('nav.home')}</h1>
+        {!landscape && !compact && <CarChip />}
       </div>
       <div className="car__grid">
         {tiles.map((tile) => (
@@ -349,49 +395,130 @@ function CarBrowse({
           </button>
         ))}
       </div>
-      <CarMiniBar />
+      {recent.length > 0 && (
+        <>
+          <h2 className="car__h2">{t('home.recentlyPlayed')}</h2>
+          <div className="car__cards">
+            {recent.map((a) => (
+              <button
+                key={a.id}
+                className="car__card"
+                onClick={play(async () => (await client.album(a.id)).tracks, {
+                  type: 'album',
+                  id: a.id,
+                  name: a.name,
+                })}
+              >
+                <Cover src={client.imageUrl(a.id, a.imageTag, 300)} className="car__card-art" />
+                <strong>{a.name}</strong>
+                <span>{a.artist}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
 
-function CarPlaylists({ onBack, onPlayed }: { onBack: () => void; onPlayed: () => void }) {
+/* ------------------------------------------------------------ bibliothèque */
+
+type Shelf = 'playlists' | 'albums' | 'artists';
+interface Row {
+  id: string;
+  name: string;
+  sub: string;
+  imageTag?: string;
+}
+
+function CarLibrary({ onPlayed }: { onPlayed: () => void }) {
   const client = useClient();
-  const p = usePlayer();
-  const [lists, setLists] = useState<{ id: string; name: string }[] | null>(null);
+  const play = usePlay(onPlayed);
+  const [shelf, setShelf] = useState<Shelf>('playlists');
+  const [rows, setRows] = useState<Row[] | null>(null);
+
   useEffect(() => {
     let live = true;
-    client
-      .playlists()
-      .then((l) => live && setLists(l.map((x) => ({ id: x.id, name: x.name }))))
-      .catch(() => live && setLists([]));
+    setRows(null);
+    const load = async (): Promise<Row[]> => {
+      if (shelf === 'playlists') {
+        return (await client.playlists()).map((l) => ({
+          id: l.id,
+          name: l.name,
+          sub: t('car.tracks', { n: l.trackCount ?? 0 }),
+          imageTag: l.imageTag,
+        }));
+      }
+      if (shelf === 'albums') {
+        return (await client.albums({ sort: 'name', limit: 200 })).items.map((a) => ({
+          id: a.id,
+          name: a.name,
+          sub: a.artist,
+          imageTag: a.imageTag,
+        }));
+      }
+      return (await client.artists({ limit: 200 })).items.map((a) => ({
+        id: a.id,
+        name: a.name,
+        sub: t('car.albums', { n: a.albumCount ?? 0 }),
+        imageTag: a.imageTag,
+      }));
+    };
+    load()
+      .then((r) => live && setRows(r))
+      .catch(() => live && setRows([]));
     return () => {
       live = false;
     };
-  }, [client]);
-  const open = async (id: string, name: string) => {
-    try {
-      const { tracks } = await client.playlist(id);
-      if (!tracks.length) return toast(t('playlist.empty'));
-      await p.playTracks(tracks, 0, { source: { type: 'playlist', id, name } });
-      onPlayed();
-    } catch {
-      toast(t('error.action'));
+  }, [client, shelf]);
+
+  const open = (row: Row) => {
+    if (shelf === 'playlists') {
+      return play(async () => (await client.playlist(row.id)).tracks, {
+        type: 'playlist',
+        id: row.id,
+        name: row.name,
+      });
     }
+    if (shelf === 'albums') {
+      return play(async () => (await client.album(row.id)).tracks, { type: 'album', id: row.id, name: row.name });
+    }
+    return play(() => client.artistTracks(row.id, true), { type: 'artist', id: row.id, name: row.name });
   };
+
+  const shelves: { id: Shelf; label: string }[] = [
+    { id: 'playlists', label: t('library.playlists') },
+    { id: 'albums', label: t('library.albums') },
+    { id: 'artists', label: t('library.artists') },
+  ];
+
   return (
-    <div className="car__browse">
+    <div className="car__library">
       <div className="car__head">
-        <button className="car__round" onClick={onBack} aria-label={t('common.back')}>
-          <IconBack size={26} />
-        </button>
-        <h1>{t('library.playlists')}</h1>
+        <h1>{t('nav.library')}</h1>
+      </div>
+      <div className="car__seg" role="group">
+        {shelves.map((s) => (
+          <button
+            key={s.id}
+            className={shelf === s.id ? 'is-current' : ''}
+            aria-pressed={shelf === s.id}
+            onClick={() => setShelf(s.id)}
+          >
+            {s.label}
+          </button>
+        ))}
       </div>
       <div className="car__list">
-        {lists === null && <span className="spinner" />}
-        {lists?.length === 0 && <p className="car__note">{t('playlist.none')}</p>}
-        {lists?.map((l) => (
-          <button key={l.id} className="car__item" onClick={() => void open(l.id, l.name)}>
-            {l.name}
+        {rows === null && <span className="spinner" />}
+        {rows?.length === 0 && <p className="car__note">{t('car.empty')}</p>}
+        {rows?.map((r) => (
+          <button key={r.id} className="car__item" onClick={open(r)}>
+            <Cover src={client.imageUrl(r.id, r.imageTag, 200)} className="car__item-art" />
+            <span className="car__item-text">
+              <strong>{r.name}</strong>
+              <span>{r.sub}</span>
+            </span>
           </button>
         ))}
       </div>
@@ -399,18 +526,21 @@ function CarPlaylists({ onBack, onPlayed }: { onBack: () => void; onPlayed: () =
   );
 }
 
-function CarMiniBar() {
+function CarMiniBar({ onOpen }: { onOpen: () => void }) {
   const p = usePlayer();
   const client = useClient();
   const cur = p.current;
   if (!cur) return null;
   return (
     <div className="car__mini">
-      <Cover src={client.imageUrl(cur.imageId, cur.imageTag, 200)} className="car__mini-art" />
-      <div className="car__mini-text">
-        <strong>{cur.title}</strong>
-        <span>{cur.artist}</span>
-      </div>
+      <button className="car__mini-open" onClick={onOpen} aria-label={t('car.player')}>
+        <Cover src={client.imageUrl(cur.imageId, cur.imageTag, 200)} className="car__mini-art" />
+        <span className="car__mini-text">
+          <strong>{cur.title}</strong>
+          <span>{cur.artist}</span>
+        </span>
+      </button>
+      <HideButton track={cur} className="car__round" size={24} />
       <button
         className="car__btn car__btn--main car__btn--sm"
         onClick={() => void p.toggle()}

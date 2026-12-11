@@ -2,6 +2,16 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.9.1] — en cours
+
+### Modifié
+
+- **Mode voiture** :
+  - l'écran reste allumé tant que le mode est affiché ; une pastille rappelle l'appareil connecté ;
+  - bouton « Je n'aime pas » (même effet que dans le lecteur : titre exclu, ou masqué dans un album ou une playlist, puis titre suivant) ;
+  - navigation du mode normal adaptée à la voiture : onglets Lecteur, Accueil et Bibliothèque, en bas en portrait et à gauche en paysage ; Accueil avec 4 grandes tuiles et « Écoutés récemment » ; Bibliothèque avec Playlists, Albums et Artistes ;
+  - plus de bouton pour quitter : le mode reste ouvert tant que l'appareil est connecté et se ferme à sa déconnexion. Retour ramène au lecteur.
+
 ## [0.9.0] — pré-version en test
 
 ### Ajouté

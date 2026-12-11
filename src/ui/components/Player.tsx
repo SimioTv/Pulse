@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useElastic } from '../elastic';
 import { pushOverlay } from '../overlays';
 import { DevicesButton } from './Remote';
@@ -508,7 +508,17 @@ export function contextOf(src: QueueSource | null): Context | undefined {
  * ✕ à côté du cœur (comme chez Spotify) : dans un album ou une playlist, « Masquer ici » ;
  * dans un mix, une radio ou la lecture continue, « Je n'aime pas ». Dans les deux cas, on passe au suivant.
  */
-export function HideButton({ track }: { track: Track }) {
+export function HideButton({
+  track,
+  className = 'icon-btn',
+  size = 28,
+  children,
+}: {
+  track: Track;
+  className?: string;
+  size?: number;
+  children?: ReactNode;
+}) {
   const p = usePlayer();
   const client = useClient();
   const ctx = contextOf(p.source);
@@ -524,7 +534,7 @@ export function HideButton({ track }: { track: Track }) {
       : t('dislike.add');
   return (
     <button
-      className={`icon-btn ${on ? 'is-active' : ''}`}
+      className={`${className} ${on ? 'is-active' : ''}`}
       aria-label={label}
       onClick={() => {
         if (ctx) setHidden(ctx, track.id, !on);
@@ -532,7 +542,8 @@ export function HideButton({ track }: { track: Track }) {
         if (!on) void p.next();
       }}
     >
-      <IconClose size={28} />
+      <IconClose size={size} />
+      {children}
     </button>
   );
 }

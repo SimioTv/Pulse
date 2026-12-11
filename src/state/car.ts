@@ -4,7 +4,7 @@ import { vaultGet, vaultSet } from '../platform/vault';
 
 /**
  * Mode voiture : il s'ouvre quand un appareil Bluetooth déclaré « voiture » dans les réglages se connecte,
- * et se ferme à sa déconnexion. La croix le ferme jusqu'à la prochaine connexion.
+ * et reste ouvert jusqu'à sa déconnexion (pas de bouton pour le quitter : on ne le ferme pas en roulant).
  * La liste des appareils choisis (adresse + nom) est rangée dans le coffre chiffré.
  */
 
@@ -15,8 +15,7 @@ export interface SavedCarDevice {
 
 const VAULT_NAME = 'carDevices';
 const connected = new Set<string>();
-let dismissed = false;
-let state = { active: false, version: 0 };
+let state = { active: false, device: null as string | null, version: 0 };
 const subs = new Set<() => void>();
 
 function chosen(): SavedCarDevice[] {
@@ -25,11 +24,8 @@ function chosen(): SavedCarDevice[] {
 }
 
 function update() {
-  const ids = new Set(chosen().map((d) => d.id));
-  const linked = [...connected].some((id) => ids.has(id));
-  if (!linked) dismissed = false;
-  const active = linked && !dismissed;
-  state = { active, version: state.version + 1 };
+  const linked = chosen().find((d) => connected.has(d.id));
+  state = { active: !!linked, device: linked?.name ?? null, version: state.version + 1 };
   subs.forEach((s) => s());
 }
 
@@ -71,10 +67,15 @@ export function useCarMode() {
   ).active;
 }
 
-/** Ferme le mode voiture jusqu'à la prochaine connexion de l'appareil. */
-export function dismissCarMode() {
-  dismissed = true;
-  update();
+/** Nom de l'appareil « voiture » connecté (affiché dans le mode voiture). */
+export function useCarDevice() {
+  return useSyncExternalStore(
+    (cb) => {
+      subs.add(cb);
+      return () => subs.delete(cb);
+    },
+    () => state,
+  ).device;
 }
 
 export function useCarDevices() {

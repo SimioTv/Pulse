@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
+import android.view.WindowManager;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -17,7 +18,9 @@ import java.util.Locale;
  * Apparence du téléphone pour le thème Automatique et l'accent « Fond d'écran » (Material You).
  *  - getInfo : mode sombre actif ? couleurs d'accent du fond d'écran (Android 12+) ;
  *  - événement « change » quand le téléphone passe du clair au sombre (ou l'inverse) ;
- *  - setWindowColor : fond de la fenêtre et de la WebView assorti au thème (pas d'éclair sombre en thème clair).
+ *  - setWindowColor : fond de la fenêtre et de la WebView assorti au thème (pas d'éclair sombre en thème clair) ;
+ *  - keepScreenOn : garde l'écran allumé tant que Pulse est affiché (mode voiture). Le drapeau ne vaut que pour
+ *    la fenêtre de Pulse : il cesse dès que l'app passe en arrière-plan, sans permission ni verrou de veille.
  * Lecture seule des réglages du téléphone : aucune permission nécessaire.
  */
 @CapacitorPlugin(name = "PulseSystem")
@@ -46,6 +49,16 @@ public class PulseSystemPlugin extends Plugin {
             if (getBridge() != null && getBridge().getWebView() != null) {
                 getBridge().getWebView().setBackgroundColor(c);
             }
+        });
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void keepScreenOn(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         });
         call.resolve();
     }

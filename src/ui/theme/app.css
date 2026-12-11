@@ -3220,6 +3220,235 @@ html[data-keyboard] .content {
   color: #a7acba;
 }
 
+/* Mode voiture 0.9.1 : onglets (en bas en portrait, à gauche en paysage), accueil, bibliothèque. */
+.car--tabs {
+  gap: 12px;
+}
+.car--tabs.car--landscape {
+  flex-direction: row;
+  gap: 20px;
+}
+.car__page,
+.car__home,
+.car__library {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.car__page > .car__full,
+.car__page > .car__landscape {
+  flex: 1;
+  min-height: 0;
+}
+.car--tabs .car__full {
+  gap: 16px;
+}
+.car--tabs .car__art {
+  width: min(260px, 66vw);
+}
+.car__tabs {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 22px;
+  background: #10151d;
+}
+.car__tabs.is-vertical {
+  width: 104px;
+  flex-direction: column;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.car__tab {
+  flex: 1;
+  min-height: 76px;
+  border-radius: 16px;
+  background: transparent;
+  color: #a7acba;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.car__tabs.is-vertical .car__tab {
+  font-size: 14px;
+}
+.car__tab.is-current {
+  background: #1d2433;
+  color: var(--accent-text);
+}
+.car__chip {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #212a3a;
+  color: #a7acba;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.car__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.car--tabs.car--landscape .car__landscape {
+  gap: 24px;
+}
+.car--tabs.car--landscape .car__landscape .car__art {
+  height: min(270px, 100%);
+}
+.car--tabs.car--landscape .car__title {
+  text-align: left;
+}
+.car--tabs.car--landscape .car__side {
+  gap: 14px;
+}
+.car .is-active {
+  color: var(--accent-text);
+}
+.car__home .car__big {
+  height: 118px;
+  padding: 16px;
+}
+.car__home.is-landscape .car__grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.car__home.is-landscape .car__big {
+  height: 150px;
+  font-size: 19px;
+}
+.car--half .car__home .car__big,
+.car--small .car__home .car__big {
+  height: 84px;
+  padding: 12px 14px;
+  font-size: 17px;
+}
+.car--half .car__home,
+.car--small .car__home {
+  overflow-y: auto;
+}
+.car__h2 {
+  margin: 6px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.car__cards {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+.car__card {
+  width: 165px;
+  flex-shrink: 0;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.car__card-art {
+  width: 165px;
+  height: 130px;
+  border-radius: 14px;
+}
+.car__card strong {
+  font-size: 18px;
+  line-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.car__card span {
+  font-size: 15px;
+  color: #a7acba;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.car__seg {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.car__seg button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  border-radius: 999px;
+  background: #212a3a;
+  font-size: 17px;
+  font-weight: 700;
+}
+.car__seg button.is-current {
+  background: var(--accent);
+  color: #141a24;
+}
+.car__library .car__item {
+  min-height: 76px;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.car__item-art {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+.car__item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.car__item-text strong {
+  font-size: 20px;
+  line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.car__item-text span {
+  font-size: 15px;
+  font-weight: 500;
+  color: #a7acba;
+}
+.car__mini-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+}
+.car__page .car__mini {
+  box-shadow: none;
+  height: 84px;
+  padding: 0 10px;
+}
+
 /* Titre masqué dans cet album / cette playlist : grisé, barré, sauté à la lecture. */
 .track.is-hidden .track__title {
   color: var(--faint);
