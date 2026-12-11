@@ -331,6 +331,9 @@ export class JellyfinClient {
       // Le jeton est dans l'adresse (balise <audio>) : jamais de redirection vers un autre hôte.
       EnableRedirection: false,
       EnableRemoteMedia: false,
+      // « ApiKey » (Jellyfin 10.10+, seul accepté quand l'administrateur coupe les anciennes méthodes)
+      // et « api_key » pour les serveurs plus anciens ; si les deux sont lus, ApiKey l'emporte.
+      ApiKey: this.session.token,
       api_key: this.session.token,
     });
   }

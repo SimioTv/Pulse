@@ -93,6 +93,8 @@ class NativePlayerWeb implements NativePlayerPlugin {
   private reporter = new WebReporter();
   private normalize = true;
   private userVolume = 1;
+  private retried = false;
+  private error: string | undefined;
 
   constructor() {
     this.audio.preload = 'auto';
@@ -114,6 +116,31 @@ class NativePlayerWeb implements NativePlayerPlugin {
       this.updatePosition();
     });
     this.setupMediaSession();
+    // Fichier illisible par Windows (format d'origine non pris en charge) : une seule relance en MP3 transcodé,
+    // à la même position. Sinon, l'erreur est remontée à l'interface au lieu de rester muet.
+    this.audio.addEventListener('error', () => {
+      const item = this.items[this.index];
+      const code = this.audio.error?.code ?? 0;
+      if (item && !this.retried && code !== 1) {
+        this.retried = true;
+        const pos = this.audio.currentTime;
+        const u = new URL(item.url);
+        u.searchParams.set('Container', 'mp3');
+        u.searchParams.set('MaxStreamingBitrate', '320000');
+        this.audio.src = u.toString();
+        this.audio.currentTime = pos;
+        void this.audio.play().catch(() => undefined);
+        return;
+      }
+      this.error = code === 4 ? 'format' : code === 2 ? 'network' : code === 3 ? 'decode' : 'unknown';
+      this.emit();
+    });
+    this.audio.addEventListener('playing', () => {
+      if (this.error) {
+        this.error = undefined;
+        this.emit();
+      }
+    });
     this.audio.addEventListener('ended', () => {
       if (this.sleepEnd) {
         this.sleepEnd = false;
@@ -185,6 +212,8 @@ class NativePlayerWeb implements NativePlayerPlugin {
     this.index = i;
     const item = this.items[i];
     if (!item) return;
+    this.retried = false;
+    this.error = undefined;
     this.audio.src = item.url;
     this.audio.currentTime = pos / 1000;
     this.applyGain();
@@ -219,6 +248,7 @@ class NativePlayerWeb implements NativePlayerPlugin {
       bufferedMs: 0,
       durationMs: Number.isFinite(a.duration) ? Math.round(a.duration * 1000) : 0,
       repeat: this.repeat,
+      error: this.error,
       sleepRemainingMs: this.sleepEnds ? Math.max(0, this.sleepEnds - Date.now()) : 0,
       sleepEndOfTrack: this.sleepEnd,
     };

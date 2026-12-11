@@ -44,6 +44,9 @@ export const ES: Translation = {
   'quality.mb14': '~1,4 MB/min',
   'quality.mb10': '~1 MB/min',
   'player.playbackError': 'No se puede reproducir: {error}',
+  'player.errFormat': 'formato no compatible o acceso denegado por el servidor',
+  'player.errNetwork': 'conexión con el servidor interrumpida',
+  'player.errDecode': 'archivo de audio ilegible',
   'player.offlineNotDownloaded': 'Sin conexión: estas canciones no están descargadas',
   'player.playNextDone': {
     one: 'Se reproducirá a continuación',

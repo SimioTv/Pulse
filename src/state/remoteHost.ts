@@ -127,6 +127,8 @@ function socketUrl(c: JellyfinClient) {
   u.protocol = 'wss:';
   // Les navigateurs ne permettent pas d'en-tête sur un WebSocket : le jeton passe dans l'adresse,
   // comme pour le client web officiel de Jellyfin (connexion chiffrée, vers ton serveur seulement).
+  // ApiKey : Jellyfin 10.10+ (le seul accepté si les anciennes méthodes sont coupées) ; api_key : serveurs plus anciens.
+  u.searchParams.set('ApiKey', c.session.token);
   u.searchParams.set('api_key', c.session.token);
   u.searchParams.set('deviceId', c.session.deviceId);
   return u.toString();

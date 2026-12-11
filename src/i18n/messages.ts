@@ -69,6 +69,12 @@ export const MESSAGES = {
   'quality.mb14': ['~1,4 Mo/min', '~1.4 MB/min'],
   'quality.mb10': ['~1 Mo/min', '~1 MB/min'],
   'player.playbackError': ['Lecture impossible : {error}', "Can't play: {error}"],
+  'player.errFormat': [
+    'format non pris en charge, ou accès refusé par le serveur',
+    'unsupported format, or access refused by the server',
+  ],
+  'player.errNetwork': ['connexion au serveur interrompue', 'connection to the server lost'],
+  'player.errDecode': ['fichier audio illisible', 'unreadable audio file'],
   'player.offlineNotDownloaded': [
     'Hors ligne : ces titres ne sont pas téléchargés',
     "Offline: these tracks aren't downloaded",

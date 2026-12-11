@@ -354,8 +354,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       ) {
         setState((p) => ({ ...p, index: s.index, isPlaying: s.isPlaying, buffering: s.buffering, repeat: s.repeat }));
       }
-      if (s.error && s.error !== lastError.current && s.playWhenReady) {
-        toast(t('player.playbackError', { error: s.error }));
+      if (s.error && s.error !== lastError.current) {
+        const known: Record<string, string> = {
+          format: t('player.errFormat'),
+          network: t('player.errNetwork'),
+          decode: t('player.errDecode'),
+        };
+        toast(t('player.playbackError', { error: known[s.error] ?? s.error }));
       }
       lastError.current = s.error;
     },
