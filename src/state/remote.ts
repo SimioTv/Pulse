@@ -244,13 +244,22 @@ async function refresh() {
   const item = s.NowPlayingItem as Raw | undefined;
   const ps = (s.PlayState as Raw | undefined) ?? {};
   const track = item ? mapTrack(item) : state.now?.track;
-  const ticks = typeof ps.PositionTicks === 'number' ? ps.PositionTicks : 0;
+  const paused = item ? ps.IsPaused === true : true;
+  // Le PC n'envoie pas sa position avant qu'une écoute compte (voir core/listen.ts) : on l'estime alors
+  // à partir de la dernière connue, tant que c'est le même titre.
+  const prev = state.now;
+  const positionMs =
+    typeof ps.PositionTicks === 'number'
+      ? Math.round(ps.PositionTicks / 10_000)
+      : prev && prev.track?.id === track?.id
+        ? prev.positionMs + (prev.paused ? 0 : Date.now() - prev.at)
+        : 0;
   set({
     now: {
       track,
-      positionMs: Math.round(ticks / 10_000),
+      positionMs: Math.min(positionMs, track?.durationMs || positionMs),
       durationMs: track?.durationMs ?? 0,
-      paused: item ? ps.IsPaused === true : true,
+      paused,
       volume: typeof ps.VolumeLevel === 'number' ? ps.VolumeLevel : (state.now?.volume ?? 100),
       at: Date.now(),
     },

@@ -7,14 +7,13 @@ import { journalClearedAt, recordChange } from './syncLedger';
 /**
  * Journal d'écoute, pour le récap du mois et de l'année. Jellyfin ne garde pas l'historique de chaque écoute :
  * Pulse le tient lui-même, sur le téléphone, par compte et par mois.
- *  - Une écoute compte à partir de 30 secondes (comme chez Spotify).
+ *  - Une écoute compte une fois le titre vraiment écouté : la moitié ou 4 minutes, au moins 30 s (core/listen.ts).
  *  - Chaque mois est une entrée chiffrée (AES-GCM, clé du coffre) dans la base locale de l'app (IndexedDB),
  *    rangée sous un nom opaque (HMAC du compte et du mois). Sans coffre, rien n'est écrit.
  */
 
 const DB = 'pulse-journal';
 const STORE = 'months';
-export const MIN_LISTEN_MS = 30_000;
 
 interface Month {
   listens: Listen[];

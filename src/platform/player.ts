@@ -107,7 +107,10 @@ class NativePlayerWeb implements NativePlayerPlugin {
     });
     this.audio.addEventListener('seeked', () => this.reporter.state(posMs(), this.audio.paused));
     this.audio.addEventListener('timeupdate', () => {
-      if (!this.audio.paused) this.reporter.tick(posMs());
+      if (!this.audio.paused) {
+        const d = this.audio.duration;
+        this.reporter.tick(posMs(), Number.isFinite(d) ? Math.round(d * 1000) : 0);
+      }
       this.updatePosition();
     });
     this.setupMediaSession();
@@ -118,6 +121,7 @@ class NativePlayerWeb implements NativePlayerPlugin {
         return;
       }
       if (this.repeat === 'one') {
+        this.reporter.replay();
         this.audio.currentTime = 0;
         void this.audio.play();
       } else if (this.index < this.items.length - 1) {

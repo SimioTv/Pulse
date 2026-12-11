@@ -16,7 +16,8 @@ import { isCellular, isOnline } from '../platform/network';
 import { useClient } from './auth';
 import { hiddenIn, isDisliked } from './likes';
 import { suggest } from './taste';
-import { logListen, MIN_LISTEN_MS, updateListen } from './journal';
+import { logListen, updateListen } from './journal';
+import { listenThresholdMs } from '../core/listen';
 import { vaultGet, vaultRemove, vaultSet } from '../platform/vault';
 import { isDownloaded } from './downloads';
 import { getSettings, onSettingsChange } from './settings';
@@ -361,7 +362,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [resync],
   );
 
-  // Journal d'écoute (récap) : temps réellement écouté par titre ; une écoute compte à partir de 30 s.
+  // Journal d'écoute (récap) : temps réellement écouté par titre ; une écoute compte au seuil de listenThresholdMs.
   const listen = useRef<{
     id: string | null;
     startedAt: number;
@@ -380,9 +381,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     l.lastPos = s.positionMs;
     // Avance normale seulement (pas de saut dans le titre, pas de retour en arrière).
     if (s.isPlaying && delta > 0 && delta < 5000) l.playedMs += delta;
-    if (!l.ref && l.playedMs >= MIN_LISTEN_MS && l.id) {
+    if (!l.ref && l.id) {
       const cur = stateRef.current.queue[s.index];
-      if (cur && cur.id === l.id) l.ref = logListen(cur, l.startedAt, l.playedMs);
+      if (cur && cur.id === l.id && l.playedMs >= listenThresholdMs(cur.durationMs || s.durationMs)) {
+        l.ref = logListen(cur, l.startedAt, l.playedMs);
+      }
     } else if (l.ref && !s.isPlaying) {
       void l.ref.then((r) => r && updateListen(r, l.playedMs));
     }
