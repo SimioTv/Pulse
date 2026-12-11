@@ -196,7 +196,7 @@ export async function pairingCode(
 
 /* ------------------------------------------------------------------ données */
 
-async function gzip(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
+export async function gzip(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
   const cs = new CompressionStream('gzip');
   const out = new Response(new Blob([data]).stream().pipeThrough(cs));
   return new Uint8Array(await out.arrayBuffer());
@@ -205,7 +205,7 @@ async function gzip(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuff
 /** Taille maximale une fois décompressé : un profil réel pèse quelques centaines de Ko. */
 export const MAX_PAYLOAD = 16 * 1024 * 1024;
 
-async function gunzip(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
+export async function gunzip(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
   const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
   const parts: Uint8Array[] = [];
   let size = 0;

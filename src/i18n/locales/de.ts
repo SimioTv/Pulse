@@ -279,7 +279,7 @@ export const DE: Translation = {
   'desktop.volume': 'Lautstärke',
   'sync.title': 'Synchronisierung',
   'sync.note':
-    'Ende-zu-Ende-verschlüsselt: Dein Jellyfin-Server speichert nur unlesbare Daten. Design, Sprache und Qualität bleiben pro Gerät.',
+    'Auf deinem Jellyfin-Server in deinem Konto gespeichert: Jedes damit angemeldete Gerät übernimmt es automatisch. Design, Sprache und Qualität bleiben pro Gerät.',
   'sync.enable': 'Mein Profil synchronisieren',
   'sync.enableHint': 'Einstellungen, Geschmack, Anheftungen und Hörverlauf auf all deinen Pulse-Geräten',
   'sync.status': 'Status',
@@ -294,7 +294,7 @@ export const DE: Translation = {
   'sync.remove': 'Entfernen',
   'sync.removeTitle': '{name} entfernen?',
   'sync.removeText':
-    'Es erhält keine Änderungen mehr. Um ihm auch den Zugriff auf bereits geteilte Daten zu entziehen, erstelle das Profil neu.',
+    'Seine geteilten Daten werden vom Server entfernt. Es tritt dem Profil wieder bei, wenn es sich mit aktivierter Synchronisierung neu verbindet.',
   'sync.recoveryTitle': 'Wiederherstellungscode',
   'sync.recoveryHint': 'Optional: um dein Profil wiederherzustellen, wenn du alle Geräte verlierst',
   'sync.recoveryCreate': 'Erstellen',

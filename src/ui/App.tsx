@@ -1,5 +1,4 @@
 import { RecapOnLaunch } from './components/RecapOnLaunch';
-import { SyncRequestHost } from './components/Sync';
 import { RemoteFull, RemoteHostBridge, RemoteMini } from './components/Remote';
 import { useRemote } from '../state/remote';
 import { RecapPage } from './pages/Recap';
@@ -204,7 +203,6 @@ function Shell() {
       <Toast />
       <WhatsNewOnUpdate />
       <RecapOnLaunch />
-      <SyncRequestHost />
       <RemoteHostBridge />
     </div>
   );

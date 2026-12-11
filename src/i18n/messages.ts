@@ -418,8 +418,8 @@ export const MESSAGES = {
   'desktop.volume': ['Volume', 'Volume'],
   'sync.title': ['Synchronisation', 'Sync'],
   'sync.note': [
-    'Chiffré de bout en bout : ton serveur Jellyfin ne stocke que des données illisibles. Le thème, la langue et la qualité restent propres à chaque appareil.',
-    'End-to-end encrypted: your Jellyfin server only stores unreadable data. Theme, language and quality stay specific to each device.',
+    'Rangé sur ton serveur Jellyfin, dans ton compte : tout appareil connecté à ce compte le retrouve automatiquement. Le thème, la langue et la qualité restent propres à chaque appareil.',
+    'Stored on your Jellyfin server, in your account: any device signed in to it picks it up automatically. Theme, language and quality stay specific to each device.',
   ],
   'sync.enable': ['Synchroniser mon profil', 'Sync my profile'],
   'sync.enableHint': [
@@ -438,8 +438,8 @@ export const MESSAGES = {
   'sync.remove': ['Retirer', 'Remove'],
   'sync.removeTitle': ['Retirer {name} ?', 'Remove {name}?'],
   'sync.removeText': [
-    'Il ne recevra plus les changements. Pour lui retirer aussi l’accès aux données déjà partagées, recrée le profil.',
-    'It will stop receiving changes. To also revoke access to data already shared, recreate the profile.',
+    "Ses données partagées sont retirées du serveur. Il rejoindra de nouveau le profil s'il se reconnecte avec la synchronisation activée.",
+    'Its shared data is removed from the server. It will join the profile again if it reconnects with sync turned on.',
   ],
   'sync.recoveryTitle': ['Code de secours', 'Recovery code'],
   'sync.recoveryHint': [

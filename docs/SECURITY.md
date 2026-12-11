@@ -211,6 +211,18 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Côté téléphone** : seuls les PC qui sont à la fois des sessions Pulse de ton compte et des appareils approuvés du profil sont proposés.
 - **Tests** : `src/core/remote/remote.test.ts` (rejeu, autre clé, autre profil, autre PC, commande trop ancienne ou altérée, formes, nettoyage du nom) et un essai téléphone + PC dans un navigateur (transfert, suivant, volume, retour sur le téléphone ; commandes standard ou falsifiées sans effet).
 
+## Audit de la 0.9.3 — synchronisation du profil sur le serveur (sans chiffrement de bout en bout)
+
+Décision de l'utilisateur (11/12/2026) : l'autorisation d'appareil à appareil de la 0.9.0 était trop fragile (un PC resté « en attente » ne recevait rien). Le profil est désormais rangé sur le serveur Jellyfin, comme chez Spotify ou Deezer. **Il n'est plus chiffré de bout en bout.**
+
+- **Ce qui est stocké** : préférences Jellyfin du compte (`/DisplayPreferences/pulse-profile` et un document `pulse-p-…` par appareil, `client=pulse`) : réglages partagés, titres masqués et exclus, épingles, historique d'écoute (identifiants de titres, dates, durées), nom, système et version de chaque appareil. Compressé, pas chiffré.
+- **Qui peut le lire** : toute session du compte (jeton Jellyfin) et l'administrateur du serveur. Transport en HTTPS uniquement, vers le seul serveur configuré.
+- **Contenu reçu toujours filtré** : liste d'appareils validée (noms de documents au format attendu, 50 appareils, textes tronqués), données décompressées limitées à 16 Mo, registre et journal filtrés comme avant (`sanitizePayload`), affichage par React.
+- **Télécommande** : les commandes restent chiffrées et authentifiées (AES-256-GCM, HKDF, horodatage, usage unique) avec une clé de commande aléatoire rangée dans le profil. Elle est donc lisible par l'administrateur du serveur, qui peut de toute façon piloter les sessions du compte : la télécommande ne donne pas plus de pouvoir qu'un compte Jellyfin. Les commandes standard de Jellyfin restent ignorées.
+- **Migration** : au premier lancement, chaque appareil vide son ancien document chiffré et oublie ses anciennes clés ; la tâche Android de surveillance des demandes (SyncWatch) est arrêtée. Son code et l'autorisation `RECEIVE_BOOT_COMPLETED` seront retirés de l'APK à la prochaine version.
+- **Tests** : `src/core/sync/profile.test.ts` (création, rejoindre, lecture unique par publication, documents illisibles, retrait, liste malformée) ; essai téléphone + PC dans un navigateur (épingle reçue en 12 s, télécommande, commandes falsifiées ignorées).
+- L'audit « 0.9.0 — étape 3 » ci-dessous décrit l'ancien système, remplacé.
+
 ## Audit de la 0.9.2 — playlists et mode voiture
 
 - **Écritures sur les playlists** (`POST /Playlists/{id}`, `DELETE /Playlists/{id}/Items`, `POST …/Move/{index}`, `DELETE /Items/{id}`) : uniquement vers le serveur configuré, avec le jeton habituel, sans redirection ; identifiants encodés segment par segment dans l'adresse (un identifiant ne peut pas changer le chemin appelé). Le serveur vérifie les droits (propriétaire ou partage en écriture) ; Pulse ne fait que masquer les actions qu'il refuserait (`GET /Playlists/{id}/Users/{moi}`). Suppression seulement après confirmation explicite. Nom limité à 120 caractères, affiché par React (pas de HTML injecté).
@@ -233,7 +245,7 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 
 - **Télécommande** : comme le client web officiel de Jellyfin, le jeton est transmis dans l'adresse de la connexion temps réel (les navigateurs ne permettent pas d'en-tête sur un WebSocket) ; la connexion est chiffrée et ne va qu'au serveur configuré, mais l'adresse peut apparaître dans les journaux du serveur.
 
-- **Synchronisation** : le serveur voit le nombre d'appareils, leurs noms et la date des échanges ; un administrateur du serveur peut effacer les données synchronisées (pas les lire). Un appareil retiré garde les données déjà reçues tant que le profil n'est pas recréé.
+- **Synchronisation (depuis la 0.9.3)** : le profil n'est plus chiffré de bout en bout ; l'administrateur du serveur Jellyfin peut le lire (réglages, épingles, historique d'écoute). Choix de l'utilisateur, pour la fiabilité.
 
 - **`'unsafe-inline'` dans `script-src`** : Capacitor injecte son pont JavaScript dans la page. Atténué par le verrouillage `connect-src`, et par l'absence de tout HTML venant du serveur.
 - **Contrôle de la lecture par d'autres apps** : comme tout lecteur Android, une app du téléphone peut envoyer lecture / pause / suivant à la session média. Elle ne peut pas injecter de contenu.

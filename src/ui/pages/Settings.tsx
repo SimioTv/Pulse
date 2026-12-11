@@ -30,23 +30,10 @@ import type { CarDevice } from '../../platform/car';
 import { Sheet } from '../components/Sheet';
 import { LANGS, t, type LangSetting } from '../../i18n';
 import { openWhatsNew } from '../components/WhatsNew';
-import { RecoveryCodeSheet } from '../components/Sync';
 import { openRemoteConsent } from '../components/Remote';
 import { remoteAllowed, setRemoteAllowed, useRemoteHost } from '../../state/remoteHost';
 import { isDesktop } from '../../platform/desktop';
-import { backgroundWatchAvailable } from '../../platform/syncWatch';
-import {
-  createRecoveryCode,
-  deleteRecoveryCode,
-  devices as syncDevices,
-  recreateProfile,
-  removeOtherDevice,
-  setSyncEnabled,
-  setSyncNotify,
-  syncEnabled,
-  syncNotifyActive,
-  useSync,
-} from '../../state/sync';
+import { devices as syncDevices, removeOtherDevice, setSyncEnabled, syncEnabled, useSync } from '../../state/sync';
 import { formatRelative } from '../../core/format';
 
 const QUALITY_OPTIONS = (Object.keys(QUALITY_LABELS) as Quality[]).map((q) => ({
@@ -599,10 +586,6 @@ function SyncSettings() {
   const [enabled, setEnabled] = useState(syncEnabled);
   const [list, setList] = useState<DeviceRow[] | null>(null);
   const [round, setRound] = useState(0);
-  const [notify, setNotify] = useState(false);
-  useEffect(() => {
-    if (backgroundWatchAvailable()) void syncNotifyActive().then(setNotify);
-  }, [sync.status]);
 
   useEffect(() => {
     if (sync.status !== 'linked') return;
@@ -613,57 +596,16 @@ function SyncSettings() {
     return () => {
       live = false;
     };
-  }, [sync.status, round, sync.requests.length]);
+  }, [sync.status, round]);
 
   const status =
     sync.status === 'linked'
       ? t('sync.statusLinked', { when: sync.lastSync ? formatRelative(sync.lastSync) : '…' })
-      : sync.status === 'pending'
-        ? t('sync.statusPending')
-        : sync.status === 'denied'
-          ? t('sync.deniedTitle')
-          : sync.status === 'error'
-            ? t('sync.statusError')
-            : sync.status === 'starting'
-              ? t('sync.statusStarting')
-              : t('common.off');
-
-  const recovery = () => {
-    const create = async () => {
-      try {
-        const code = await createRecoveryCode();
-        openSheet((close) => <RecoveryCodeSheet code={code} onClose={close} />);
-      } catch {
-        toast(t('sync.actionFailed'));
-      }
-    };
-    if (!sync.hasRecovery) return void create();
-    openSheet((close) => (
-      <Sheet title={t('sync.recoveryTitle')} onClose={close}>
-        <p className="sheet__message">{t('sync.recoveryExists')}</p>
-        <div className="sheet__actions">
-          <button
-            className="pill pill--danger"
-            onClick={() => {
-              close();
-              void deleteRecoveryCode().then(() => toast(t('sync.recoveryDeleted')));
-            }}
-          >
-            {t('common.delete')}
-          </button>
-          <button
-            className="pill pill--primary"
-            onClick={() => {
-              close();
-              void create();
-            }}
-          >
-            {t('sync.recoveryReplace')}
-          </button>
-        </div>
-      </Sheet>
-    ));
-  };
+      : sync.status === 'error'
+        ? t('sync.statusError')
+        : sync.status === 'starting'
+          ? t('sync.statusStarting')
+          : t('common.off');
 
   return (
     <>
@@ -685,38 +627,14 @@ function SyncSettings() {
           <span className={`switch ${enabled ? 'is-on' : ''}`} />
         </button>
         {enabled && <Row title={t('sync.status')} hint={status} />}
-        {enabled && sync.status === 'linked' && backgroundWatchAvailable() && (
-          <button
-            className="srow srow--btn"
-            role="switch"
-            aria-checked={notify}
-            onClick={async () => {
-              const next = !notify;
-              setNotify(next);
-              const active = await setSyncNotify(next);
-              setNotify(active);
-              if (next && !active) toast(t('sync.notifyDenied'));
-            }}
-          >
-            <div className="srow__text">
-              <span>{t('sync.notify')}</span>
-              <small>{t('sync.notifyHint')}</small>
-            </div>
-            <span className={`switch ${notify ? 'is-on' : ''}`} />
-          </button>
-        )}
       </Group>
       {enabled && sync.status === 'linked' && (
         <Group title={t('sync.devices')}>
           {(list ?? []).map((d) => (
             <Row
               key={d.doc}
-              title={d.card?.name ?? t('sync.unknownDevice')}
-              hint={
-                d.me
-                  ? t('sync.thisDevice')
-                  : `${d.card?.os ?? ''}${d.s === 'pending' ? ` · ${t('sync.waitingApproval')}` : ''}`
-              }
+              title={d.name || t('sync.unknownDevice')}
+              hint={d.me ? t('sync.thisDevice') : `${d.os} · ${formatRelative(d.at)}`}
               value={d.me ? undefined : t('sync.remove')}
               onClick={
                 d.me
@@ -724,7 +642,7 @@ function SyncSettings() {
                   : () =>
                       openSheet((close) => (
                         <ConfirmSheet
-                          title={t('sync.removeTitle', { name: d.card?.name ?? '' })}
+                          title={t('sync.removeTitle', { name: d.name })}
                           message={t('sync.removeText')}
                           confirm={t('sync.remove')}
                           danger
@@ -739,36 +657,6 @@ function SyncSettings() {
               }
             />
           ))}
-          <Row
-            title={t('sync.recoveryTitle')}
-            hint={t('sync.recoveryHint')}
-            value={sync.hasRecovery ? t('sync.recoveryOn') : t('sync.recoveryCreate')}
-            onClick={recovery}
-          />
-          <Row
-            title={t('sync.recreate')}
-            hint={t('sync.recreateHint')}
-            danger
-            onClick={() =>
-              openSheet((close) => (
-                <ConfirmSheet
-                  title={t('sync.recreate')}
-                  message={t('sync.recreateText')}
-                  confirm={t('sync.recreateConfirm')}
-                  danger
-                  onConfirm={() =>
-                    void recreateProfile()
-                      .then(() => {
-                        toast(t('sync.recreated'));
-                        setRound((r) => r + 1);
-                      })
-                      .catch(() => toast(t('sync.actionFailed')))
-                  }
-                  onClose={close}
-                />
-              ))
-            }
-          />
         </Group>
       )}
     </>

@@ -281,7 +281,7 @@ export const ES: Translation = {
   'desktop.volume': 'Volumen',
   'sync.title': 'Sincronización',
   'sync.note':
-    'Cifrado de extremo a extremo: tu servidor Jellyfin solo guarda datos ilegibles. El tema, el idioma y la calidad son propios de cada dispositivo.',
+    'Guardado en tu servidor Jellyfin, en tu cuenta: cualquier dispositivo conectado a ella lo recupera automáticamente. El tema, el idioma y la calidad son propios de cada dispositivo.',
   'sync.enable': 'Sincronizar mi perfil',
   'sync.enableHint': 'Ajustes, gustos, fijados e historial de escucha en todos tus dispositivos Pulse',
   'sync.status': 'Estado',
@@ -296,7 +296,7 @@ export const ES: Translation = {
   'sync.remove': 'Quitar',
   'sync.removeTitle': '¿Quitar {name}?',
   'sync.removeText':
-    'Dejará de recibir los cambios. Para quitarle también el acceso a los datos ya compartidos, vuelve a crear el perfil.',
+    'Sus datos compartidos se eliminan del servidor. Volverá a unirse al perfil si se conecta de nuevo con la sincronización activada.',
   'sync.recoveryTitle': 'Código de recuperación',
   'sync.recoveryHint': 'Opcional: para recuperar tu perfil si pierdes todos tus dispositivos',
   'sync.recoveryCreate': 'Crear',

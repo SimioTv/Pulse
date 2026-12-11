@@ -2,27 +2,32 @@ import { useMemo, useState } from 'react';
 import { BrandWordmark } from '../components/Brand';
 import { Avatar, openCreateMenu } from '../components/Actions';
 import { Cover } from '../components/Cover';
-import { IconHeart, IconHome, IconLibrary, IconPlus, IconSearch, IconSettings } from '../components/Icons';
+import { IconHeart, IconHome, IconLibrary, IconPin, IconPlus, IconSearch, IconSettings } from '../components/Icons';
 import { navigate, parse, sectionOf, useHash } from '../router';
 import { useClient, useAuth } from '../../state/auth';
 import { useQuery } from '../../state/cache';
+import { usePins, useSettings } from '../../state/settings';
+import { libraryItems, LIBRARY_KEY, loadMyLibrary, sortItems, type Item } from '../libraryItems';
 import { t } from '../../i18n';
 
-type Filter = 'playlists' | 'albums' | 'artists';
-
-interface Entry {
-  key: string;
-  path: string;
-  title: string;
-  subtitle: string;
-  image?: string;
-  round?: boolean;
-  liked?: boolean;
-}
+type Filter = 'all' | 'playlists' | 'albums' | 'artists';
+const KINDS: Record<Filter, Item['kind'][]> = {
+  all: ['liked', 'playlist', 'album', 'artist'],
+  playlists: ['liked', 'playlist'],
+  albums: ['album'],
+  artists: ['artist'],
+};
+const PATH: Record<Item['kind'], string> = {
+  liked: '/liked',
+  playlist: '/playlist/',
+  album: '/album/',
+  artist: '/artist/',
+};
 
 /**
  * Colonne de gauche de Pulse pour Windows : navigation et bibliothèque toujours visibles.
- * Même requête (et même cache) que la page Bibliothèque.
+ * Même contenu, même cache et mêmes épingles que la page Bibliothèque : épinglés en premier,
+ * filtres Playlists / Albums / Artistes (un second clic revient à tout afficher), comme Spotify.
  */
 export function Sidebar() {
   const client = useClient();
@@ -30,56 +35,20 @@ export function Sidebar() {
   const hash = useHash();
   const route = parse(hash);
   const section = sectionOf(route.name);
-  const [filter, setFilter] = useState<Filter>('playlists');
+  const [filter, setFilter] = useState<Filter>('all');
+  const pins = usePins();
+  const settings = useSettings();
+  const { data } = useQuery(LIBRARY_KEY, () => loadMyLibrary(client));
 
-  const { data } = useQuery('library', async () => {
-    const [playlists, albums, artists, liked] = await Promise.all([
-      client.playlists(),
-      client.albums({ favorites: true, sort: 'name', limit: 1000 }),
-      client.favoriteArtists(),
-      client.tracks({ favorites: true, limit: 1 }),
-    ]);
-    return { playlists, albums: albums.items, artists, likedCount: liked.total };
-  });
-
-  const entries = useMemo<Entry[]>(() => {
+  const entries = useMemo(() => {
     if (!data) return [];
-    if (filter === 'albums') {
-      return data.albums.map((a) => ({
-        key: a.id,
-        path: `/album/${a.id}`,
-        title: a.name,
-        subtitle: `${t('common.album')} · ${a.artist}`,
-        image: client.imageUrl(a.id, a.imageTag, 96),
-      }));
-    }
-    if (filter === 'artists') {
-      return data.artists.map((a) => ({
-        key: a.id,
-        path: `/artist/${a.id}`,
-        title: a.name,
-        subtitle: t('common.artist'),
-        image: a.imageTag ? client.imageUrl(a.id, a.imageTag, 96) : undefined,
-        round: true,
-      }));
-    }
-    return [
-      {
-        key: 'liked',
-        path: '/liked',
-        title: t('liked.title'),
-        subtitle: `${t('common.playlist')} · ${t('common.tracks', { n: data.likedCount })}`,
-        liked: true,
-      },
-      ...data.playlists.map((p) => ({
-        key: p.id,
-        path: `/playlist/${p.id}`,
-        title: p.name,
-        subtitle: `${t('common.playlist')}${p.trackCount ? ` · ${t('common.tracks', { n: p.trackCount })}` : ''}`,
-        image: p.imageTag ? client.imageUrl(p.id, p.imageTag, 96) : undefined,
-      })),
-    ];
-  }, [data, filter, client]);
+    const kinds = KINDS[filter];
+    return sortItems(
+      libraryItems(data, client).filter((it) => kinds.includes(it.kind)),
+      settings.librarySort,
+      pins,
+    ).map((it) => ({ ...it, path: it.kind === 'liked' ? PATH.liked : PATH[it.kind] + it.id }));
+  }, [data, filter, client, pins, settings.librarySort]);
 
   const currentPath = '/' + hash.replace(/^#?\/?/, '');
   const go = (path: string) => {
@@ -119,7 +88,7 @@ export function Sidebar() {
             role="tab"
             aria-selected={filter === f}
             className={`chip ${filter === f ? 'is-active' : ''}`}
-            onClick={() => setFilter(f)}
+            onClick={() => setFilter(filter === f ? 'all' : f)}
           >
             {t(`library.${f}`)}
           </button>
@@ -132,16 +101,19 @@ export function Sidebar() {
             className={`sidebar__item ${currentPath === e.path ? 'is-active' : ''}`}
             onClick={() => go(e.path)}
           >
-            {e.liked ? (
+            {e.kind === 'liked' ? (
               <span className="sidebar__liked">
                 <IconHeart filled size={18} />
               </span>
             ) : (
-              <Cover src={e.image} className={`cover--side ${e.round ? 'cover--round' : ''}`} />
+              <Cover src={e.image} className={`cover--side ${e.round ? 'cover--round' : ''}`} round={e.round} />
             )}
             <span className="sidebar__text">
               <span className="sidebar__title">{e.title}</span>
-              <span className="sidebar__sub">{e.subtitle}</span>
+              <span className="sidebar__sub">
+                {pins.includes(e.key) && <IconPin size={12} className="accent" />}
+                {e.subtitle}
+              </span>
             </span>
           </button>
         ))}

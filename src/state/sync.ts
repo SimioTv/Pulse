@@ -1,30 +1,19 @@
 import { useSyncExternalStore } from 'react';
 import type { JellyfinClient } from '../core/jellyfin/client';
-import { b64, generateDeviceKeys, newRecoveryCode, remoteKey, unb64, type DeviceKeys } from '../core/sync/crypto';
+import { remoteKey, unb64 } from '../core/sync/crypto';
 import { LEDGER, newerEntries, type Payload } from '../core/sync/merge';
+import { docOf, type PrefsStore } from '../core/sync/protocol';
 import {
-  announce,
-  approve,
-  checkPending,
-  createProfile,
-  deny,
-  docOf,
-  joinWithRecovery,
-  listDevices,
-  pull,
-  push,
-  readIndex,
-  removeDevice,
-  scanRequests,
-  setRecovery,
-  type Card,
-  type Me,
-  type Pin,
-  type PrefsStore,
-  type Request,
-} from '../core/sync/protocol';
+  collect,
+  forgetDevice,
+  joinProfile,
+  profileDocOf,
+  publish,
+  readProfile,
+  type Profile,
+} from '../core/sync/profile';
 import { deviceInfo } from '../platform/deviceInfo';
-import { canNotify, configureWatch, requestNotify } from '../platform/syncWatch';
+import { configureWatch } from '../platform/syncWatch';
 import { vaultGet, vaultReady, vaultRemove, vaultSet } from '../platform/vault';
 import { exportJournal, onJournalChange, setRemoteJournal } from './journal';
 import { allHidden, excludedIds, setExcluded, setHidden } from './likes';
@@ -40,9 +29,10 @@ import {
 import { applyRemote, onLedgerChange, readLedger, seedLedger, SHARED_SETTINGS } from './syncLedger';
 
 /**
- * Synchronisation chiffrée de bout en bout entre les appareils Pulse d'un même compte Jellyfin
- * (réglages communs, goûts, épingles, historique d'écoute). Les données passent par les préférences
- * Jellyfin de l'utilisateur, toujours chiffrées : voir src/core/sync.
+ * Synchronisation du profil Pulse entre les appareils d'un même compte Jellyfin (réglages communs, goûts,
+ * épingles, historique d'écoute). Le profil est rangé dans les préférences Jellyfin du compte, sans
+ * chiffrement de bout en bout : tout appareil connecté au compte le rejoint, sans autorisation à donner.
+ * Format : voir src/core/sync/profile.ts.
  */
 
 /* ------------------------------------------------------------------ stockage : préférences Jellyfin */
@@ -81,35 +71,18 @@ class JellyfinPrefs implements PrefsStore {
 
 /* ------------------------------------------------------------------ état exposé à l'interface */
 
-export type SyncStatus = 'off' | 'starting' | 'linked' | 'pending' | 'denied' | 'error';
-
-export interface UIRequest {
-  doc: string;
-  card: Card;
-  code?: string;
-  /** L'appareil apparaît dans les sessions Pulse récentes de ce compte Jellyfin. */
-  known: boolean | null;
-}
+export type SyncStatus = 'off' | 'starting' | 'linked' | 'error';
 
 export interface SyncState {
   status: SyncStatus;
-  /** Nouvel appareil : code à comparer, nom de l'appareil qui a répondu. */
-  code?: string;
-  approver?: string;
-  requests: UIRequest[];
   lastSync?: number;
-  hasRecovery: boolean;
-  /** Le bandeau « Récupère ton profil » a été fermé (jusqu'au prochain lancement). */
-  bannerClosed: boolean;
 }
 
-let state: SyncState = { status: 'off', requests: [], hasRecovery: false, bannerClosed: false };
+let state: SyncState = { status: 'off' };
 const subs = new Set<() => void>();
 function set(patch: Partial<SyncState>) {
-  const before = state.status;
   state = { ...state, ...patch };
   subs.forEach((s) => s());
-  if (state.status !== before) void updateWatch();
 }
 
 export function useSync() {
@@ -137,118 +110,62 @@ export function getSyncState() {
 const V = {
   enabled: 'sync.enabled',
   account: 'sync.account',
-  device: 'sync.device',
-  link: 'sync.link',
-  pending: 'sync.pending',
-  nonces: 'sync.nonces',
   seeded: 'sync.seeded',
-  notify: 'sync.notify',
+  seen: 'sync.seen',
+  // Ancienne synchronisation chiffrée (0.9.0 à 0.9.2), nettoyée au premier lancement.
+  oldLink: 'sync.link',
+  oldPending: 'sync.pending',
+  oldNonces: 'sync.nonces',
+  oldDevice: 'sync.device',
+  oldNotify: 'sync.notify',
 } as const;
-
-interface Link {
-  profileId: string;
-  key: string;
-}
-
-interface PendingMem {
-  nonce: string;
-  pin?: Pin;
-}
-
-/* ------------------------------------------------------------------ Android : notification en arrière-plan */
-
-/** Option « Prévenir quand un appareil demande à rejoindre » (activée par défaut, si Android l'autorise). */
-export function syncNotifyEnabled() {
-  return vaultReady() && vaultGet<boolean>(V.notify) !== false;
-}
-
-async function updateWatch() {
-  if (state.status === 'linked' && me && syncNotifyEnabled() && (await canNotify())) {
-    await configureWatch(true, await docOf(me.deviceId));
-  } else if (state.status !== 'starting' && state.status !== 'error') {
-    await configureWatch(false);
-  }
-}
-
-/** Renvoie l'état effectif : activée et autorisée par Android. */
-export async function setSyncNotify(on: boolean): Promise<boolean> {
-  await vaultSet(V.notify, on);
-  const granted = on ? await requestNotify() : false;
-  await updateWatch();
-  return on && granted;
-}
-
-export async function syncNotifyActive() {
-  return syncNotifyEnabled() && (await canNotify());
-}
 
 export function syncEnabled() {
   return vaultGet<boolean>(V.enabled) !== false;
 }
 
-function link(): { profileId: string; key: Uint8Array<ArrayBuffer> } | null {
-  const l = vaultGet<Link>(V.link);
-  if (!l || typeof l.profileId !== 'string' || typeof l.key !== 'string') return null;
-  try {
-    return { profileId: l.profileId, key: unb64(l.key) };
-  } catch {
-    return null;
-  }
-}
-
-function setLink(profileId: string, key: Uint8Array<ArrayBuffer>) {
-  vaultSet(V.link, { profileId, key: b64(key) });
-  vaultRemove(V.pending);
-}
-
-function dropLink() {
-  vaultRemove(V.link);
-  vaultRemove(V.pending);
-  vaultRemove(V.nonces);
-}
-
 /* ------------------------------------------------------------------ moteur */
 
-let client: JellyfinClient | null = null;
+/** Relecture du profil : toutes les 15 s quand Pulse est affiché, toutes les 2 min sinon. */
+const PULL_VISIBLE_MS = 15_000;
+const PULL_HIDDEN_MS = 120_000;
+/** Un changement local part 2 s plus tard (plusieurs changements rapprochés partent ensemble). */
+const PUSH_DELAY_MS = 2_000;
+
 let store: PrefsStore | null = null;
-let me: Me | null = null;
+let myDoc = '';
+let myId = '';
+let myName = '';
+let profile: Profile | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let running = false;
 let dirty = true;
-let lastPull = 0;
 let lastPush = 0;
 let failures = 0;
-const known = new Map<string, boolean>();
 let unsubs: (() => void)[] = [];
-
-async function deviceKeys(): Promise<DeviceKeys> {
-  const k = vaultGet<DeviceKeys>(V.device);
-  if (k?.publicJwk && k.privateJwk) return k;
-  const fresh = await generateDeviceKeys();
-  vaultSet(V.device, fresh);
-  return fresh;
-}
 
 /** Démarre (ou redémarre) la synchronisation pour ce compte. */
 export async function startSync(c: JellyfinClient, accountKey: string) {
   stopSync();
   if (!vaultReady()) return;
-  client = c;
   store = new JellyfinPrefs(c);
   if (vaultGet<string>(V.account) !== accountKey) {
     // Autre compte ou autre serveur : on repart de zéro (le registre local, lui, est conservé).
-    dropLink();
     vaultRemove(V.seeded);
+    vaultRemove(V.seen);
     vaultSet(V.account, accountKey);
   }
-  me = { deviceId: c.session.deviceId, keys: await deviceKeys(), info: await deviceInfo() };
+  myId = c.session.deviceId;
+  myDoc = await profileDocOf(myId);
+  myName = (await deviceInfo()).name;
+  void cleanupOldSync(c.session.deviceId);
   unsubs = [
     onLedgerChange(() => markDirty()),
     onJournalChange(() => markDirty()),
     () => document.removeEventListener('visibilitychange', onVisible),
   ];
   document.addEventListener('visibilitychange', onVisible);
-  set({ status: syncEnabled() ? 'starting' : 'off', requests: [] });
+  set({ status: syncEnabled() ? 'starting' : 'off' });
   schedule(0);
 }
 
@@ -257,10 +174,21 @@ export function stopSync() {
   timer = undefined;
   unsubs.forEach((u) => u());
   unsubs = [];
-  client = null;
   store = null;
-  me = null;
-  set({ status: 'off', requests: [], code: undefined, approver: undefined });
+  profile = null;
+  set({ status: 'off' });
+}
+
+/** Ancienne synchronisation chiffrée : on vide le document de cet appareil et on oublie les clés locales. */
+async function cleanupOldSync(deviceId: string) {
+  if (!vaultGet(V.oldLink) && !vaultGet(V.oldPending) && !vaultGet(V.oldDevice)) return;
+  try {
+    await store?.write(await docOf(deviceId), {});
+  } catch {
+    return; // hors ligne : on réessaiera au prochain lancement
+  }
+  for (const k of [V.oldLink, V.oldPending, V.oldNonces, V.oldDevice, V.oldNotify]) vaultRemove(k);
+  void configureWatch(false).catch(() => undefined);
 }
 
 function onVisible() {
@@ -269,36 +197,45 @@ function onVisible() {
 
 function markDirty() {
   dirty = true;
-  if (state.status === 'linked') schedule(8_000, true);
+  if (state.status === 'linked') schedule(PUSH_DELAY_MS, true);
 }
 
-function schedule(ms: number, onlyIfLater = false) {
+let due = 0;
+/** Programme la prochaine synchronisation ; `onlyIfSooner` : ne recule jamais une échéance plus proche. */
+function schedule(ms: number, onlyIfSooner = false) {
   if (!store) return;
-  if (onlyIfLater && timer) return;
+  const at = Date.now() + ms;
+  if (onlyIfSooner && timer && due <= at) return;
   clearTimeout(timer);
+  due = at;
   timer = setTimeout(() => void tick(), ms);
 }
 
 function nextDelay() {
-  const visible = document.visibilityState === 'visible';
-  // Une demande est en cours (des deux côtés) : on vérifie souvent, le temps que l'utilisateur compare le code.
-  const busy = state.status === 'pending' || state.requests.length > 0;
-  const base = busy ? (visible ? 3_000 : 60_000) : state.status === 'linked' ? (visible ? 20_000 : 120_000) : 60_000;
+  const base = document.visibilityState === 'visible' ? PULL_VISIBLE_MS : PULL_HIDDEN_MS;
   return Math.min(base * 2 ** Math.min(failures, 4), 10 * 60_000);
 }
 
 async function tick() {
   timer = undefined;
-  if (!store || !me || running) return;
+  if (!store || running) return;
   if (!syncEnabled()) {
     set({ status: 'off' });
     return;
   }
   running = true;
   try {
-    const l = link();
-    if (l) await linkedTick(l);
-    else await pendingTick();
+    const info = await deviceInfo();
+    profile = await joinProfile(store, myDoc, {
+      id: myId,
+      name: info.name,
+      os: info.os,
+      app: info.app,
+      at: Date.now(),
+    });
+    seed();
+    if (state.status !== 'linked') set({ status: 'linked' });
+    await syncData();
     failures = 0;
   } catch (e) {
     failures++;
@@ -306,90 +243,26 @@ async function tick() {
     if (state.status === 'starting') set({ status: 'error' });
   } finally {
     running = false;
-    if (store) schedule(nextDelay(), true);
+    if (store) schedule(nextDelay());
   }
 }
 
-async function pendingTick() {
+async function syncData() {
   const s = store!;
-  const m = me!;
-  let mem = vaultGet<PendingMem>(V.pending);
-  if (!mem?.nonce) {
-    const idx = await readIndex(s);
-    if (!idx.profile || !Object.values(idx.devices).some((d) => d.s === 'ok')) {
-      // Aucun profil sur ce compte : cet appareil le crée, sans rien demander.
-      const { profileId, key } = await createProfile(s, m);
-      setLink(profileId, key);
-      seed();
-      set({ status: 'linked', code: undefined, approver: undefined });
-      await syncData({ profileId, key }, true);
-      return;
-    }
-    mem = { nonce: await announce(s, m) };
-    vaultSet(V.pending, mem);
+  const p = profile!;
+  const seen = vaultGet<Record<string, number>>(V.seen) ?? {};
+  const others = await collect(s, p, myDoc, seen);
+  for (const { deviceId, doc, at, payload } of others) {
+    applyPayload(payload);
+    await setRemoteJournal(deviceId, payload.journal);
+    seen[doc] = at;
   }
-  const res = await checkPending(s, m, mem.nonce, mem.pin);
-  switch (res.state) {
-    case 'waiting':
-      set({ status: 'pending', code: undefined, approver: undefined });
-      break;
-    case 'code':
-      if (!mem.pin) vaultSet(V.pending, { ...mem, pin: res.pin });
-      set({ status: 'pending', code: res.code, approver: res.pin.card.name });
-      break;
-    case 'approved':
-      setLink(res.profileId, res.key);
-      seed();
-      set({ status: 'linked', code: undefined, approver: undefined });
-      await syncData({ profileId: res.profileId, key: res.key }, true);
-      break;
-    case 'denied':
-      vaultRemove(V.pending);
-      set({ status: 'denied', code: undefined });
-      break;
-    case 'gone':
-      // Demande disparue (profil recréé, demande retirée) : on la refait.
-      vaultRemove(V.pending);
-      set({ status: 'pending', code: undefined });
-      break;
-  }
-}
-
-async function linkedTick(l: { profileId: string; key: Uint8Array<ArrayBuffer> }) {
-  const s = store!;
-  const m = me!;
-  const idx = await readIndex(s);
-  const mine = idx.devices[await docOf(m.deviceId)];
-  if (idx.profile !== l.profileId || mine?.s !== 'ok') {
-    // Profil recréé ailleurs ou appareil retiré : il faut une nouvelle approbation (données locales gardées).
-    dropLink();
-    set({ status: 'pending', requests: [] });
-    return;
-  }
-  set({ hasRecovery: !!idx.recovery });
-  const nonces = vaultGet<Record<string, string>>(V.nonces) ?? {};
-  const reqs = await scanRequests(s, m, nonces);
-  vaultSet(V.nonces, nonces);
-  set({ status: 'linked', requests: await withKnown(reqs) });
-  await syncData(l, false);
-}
-
-async function syncData(l: { profileId: string; key: Uint8Array<ArrayBuffer> }, force: boolean) {
-  const s = store!;
-  const m = me!;
+  if (others.length) vaultSet(V.seen, seen);
   const now = Date.now();
-  if (force || now - lastPull > 60_000) {
-    const payloads = await pull(s, m, l.key, l.profileId);
-    for (const { deviceId, payload } of payloads) {
-      applyPayload(payload);
-      await setRemoteJournal(deviceId, payload.journal);
-    }
-    lastPull = now;
-  }
-  if (force || (dirty && now - lastPush > 5_000) || now - lastPush > 30 * 60_000) {
+  if (dirty || now - lastPush > 30 * 60_000) {
     dirty = false;
     const payload: Payload = { v: 1, at: now, ledger: readLedger(), journal: await exportJournal() };
-    await push(s, m, l.key, l.profileId, payload);
+    await publish(s, myDoc, payload);
     lastPush = now;
   }
   set({ lastSync: Date.now() });
@@ -434,50 +307,10 @@ function applyPayload(p: Payload) {
   });
 }
 
-async function withKnown(reqs: Request[]): Promise<UIRequest[]> {
-  const ids = reqs.map((r) => r.card.id).filter((id) => !known.has(id));
-  if (ids.length && client) {
-    try {
-      const sessions = await client.get<{ DeviceId?: string; Client?: string }[]>('/Sessions', {
-        activeWithinSeconds: 7 * 86400,
-      });
-      const seen = new Set(
-        (Array.isArray(sessions) ? sessions : []).filter((x) => x.Client === 'Pulse').map((x) => x.DeviceId),
-      );
-      for (const id of ids) known.set(id, seen.has(id));
-    } catch {
-      /* vérification impossible : affichée comme inconnue */
-    }
-  }
-  return reqs.map((r) => ({ ...r, known: known.has(r.card.id) ? known.get(r.card.id)! : null }));
-}
-
 /* ------------------------------------------------------------------ actions de l'interface */
 
-export async function approveRequest(doc: string) {
-  const l = link();
-  const req = state.requests.find((r) => r.doc === doc);
-  if (!l || !req?.code || !store || !me) return;
-  await approve(store, me, l.key, l.profileId, req);
-  set({ requests: state.requests.filter((r) => r.doc !== doc) });
-  dirty = true;
-  schedule(500);
-}
-
-export async function denyRequest(doc: string) {
-  if (!store || !me) return;
-  await deny(store, me, { doc });
-  set({ requests: state.requests.filter((r) => r.doc !== doc) });
-}
-
-export function closeBanner() {
-  set({ bannerClosed: true });
-}
-
-/** Réessaie après un refus. */
-export function retryPending() {
-  vaultRemove(V.pending);
-  set({ status: 'pending', code: undefined });
+/** Relance une synchronisation tout de suite (ouverture de la bibliothèque, retour au premier plan…). */
+export function syncNow() {
   schedule(0);
 }
 
@@ -488,65 +321,30 @@ export async function setSyncEnabled(on: boolean) {
     schedule(0);
     return;
   }
-  // Désactivation : cet appareil quitte la synchronisation (ses données sur le serveur sont retirées).
-  if (store && me) {
+  // Désactivation : cet appareil quitte le profil (ses données sur le serveur sont retirées).
+  if (store) {
     try {
-      const doc = await docOf(me.deviceId);
-      await removeDevice(store, me, doc);
-      await store.write(doc, {});
+      await forgetDevice(store, myDoc);
     } catch {
       /* hors ligne : l'appareil restera listé, sans données à jour */
     }
   }
-  dropLink();
-  set({ status: 'off', requests: [], code: undefined });
+  set({ status: 'off' });
 }
 
 export async function devices() {
-  if (!store || !me) return [];
-  const myDoc = await docOf(me.deviceId);
-  return (await listDevices(store)).map((d) => ({ ...d, me: d.doc === myDoc }));
+  if (!store) return [];
+  const p = await readProfile(store);
+  if (!p) return [];
+  return Object.entries(p.devices)
+    .map(([doc, d]) => ({ doc, ...d, me: doc === myDoc }))
+    .sort((a, b) => Number(b.me) - Number(a.me) || b.at - a.at);
 }
 
+/** Retire un autre appareil du profil (il y revient s'il se reconnecte avec la synchronisation activée). */
 export async function removeOtherDevice(doc: string) {
-  if (!store || !me) return;
-  await removeDevice(store, me, doc);
-}
-
-/** Crée (ou remplace) le code de secours ; renvoie le code à afficher une seule fois. */
-export async function createRecoveryCode(): Promise<string> {
-  const l = link();
-  if (!l || !store) throw new Error('non synchronisé');
-  const code = newRecoveryCode();
-  await setRecovery(store, l.key, l.profileId, code);
-  set({ hasRecovery: true });
-  return code;
-}
-
-export async function deleteRecoveryCode() {
-  const l = link();
-  if (!l || !store) return;
-  await setRecovery(store, l.key, l.profileId, null);
-  set({ hasRecovery: false });
-}
-
-export async function joinWithCode(code: string) {
-  if (!store || !me) throw new Error('hors ligne');
-  const { key, profileId } = await joinWithRecovery(store, me, code);
-  setLink(profileId, key);
-  seed();
-  set({ status: 'linked', code: undefined });
-  await syncData({ profileId, key }, true);
-}
-
-/** Recrée un profil vide (clé neuve) : les autres appareils devront être approuvés de nouveau. */
-export async function recreateProfile() {
-  if (!store || !me) throw new Error('hors ligne');
-  const { profileId, key } = await createProfile(store, me);
-  vaultRemove(V.nonces);
-  setLink(profileId, key);
-  set({ status: 'linked', requests: [], hasRecovery: false });
-  await syncData({ profileId, key }, true);
+  if (!store || doc === myDoc) return;
+  await forgetDevice(store, doc);
 }
 
 /* ------------------------------------------------------------------ télécommande */
@@ -554,8 +352,8 @@ export async function recreateProfile() {
 let remoteCache: { profileId: string; key: CryptoKey; raw: string } | null = null;
 
 /**
- * Ce qu'il faut à la télécommande : la clé dérivée du profil (jamais la clé du profil),
- * l'identifiant et le nom de cet appareil. `null` tant que cet appareil n'est pas dans le profil.
+ * Ce qu'il faut à la télécommande : la clé de commande du profil (dérivée), l'identifiant et le nom
+ * de cet appareil. `null` tant que la synchronisation n'est pas active.
  */
 export async function remoteContext(): Promise<{
   profileId: string;
@@ -563,18 +361,20 @@ export async function remoteContext(): Promise<{
   deviceId: string;
   name: string;
 } | null> {
-  const l = link();
-  if (!l || !me || state.status !== 'linked') return null;
-  const raw = b64(l.key);
-  if (!remoteCache || remoteCache.profileId !== l.profileId || remoteCache.raw !== raw) {
-    remoteCache = { profileId: l.profileId, key: await remoteKey(l.key, l.profileId), raw };
+  const p = profile;
+  if (!p || state.status !== 'linked') return null;
+  if (!remoteCache || remoteCache.profileId !== p.id || remoteCache.raw !== p.remote) {
+    remoteCache = { profileId: p.id, key: await remoteKey(unb64(p.remote), p.id), raw: p.remote };
   }
-  return { profileId: l.profileId, key: remoteCache.key, deviceId: me.deviceId, name: me.info.name };
+  return { profileId: p.id, key: remoteCache.key, deviceId: myId, name: myName };
 }
 
-/** Identifiants Jellyfin des autres appareils approuvés du profil, avec leur fiche. */
+/** Autres appareils du profil, avec leur fiche (pour la télécommande). */
 export async function approvedDevices() {
-  if (!store || !me || state.status !== 'linked') return [];
-  const myId = me.deviceId;
-  return (await listDevices(store)).filter((d) => d.s === 'ok' && d.id !== myId && d.card);
+  if (!store || state.status !== 'linked') return [];
+  const p = profile ?? (await readProfile(store));
+  if (!p) return [];
+  return Object.entries(p.devices)
+    .filter(([, d]) => d.id !== myId)
+    .map(([doc, d]) => ({ doc, id: d.id, card: { name: d.name, os: d.os, app: d.app } }));
 }
