@@ -195,6 +195,11 @@ export const DE: Translation = {
   'car.player': 'Player',
   'car.screenOn': 'Bildschirm bleibt an',
   'car.dislike': 'Gefällt mir nicht',
+  'car.exitHold': 'Automodus verlassen (2 Sekunden halten)',
+  'car.exitHint': 'Zum Verlassen halten',
+  'car.pausedToast':
+    'Automodus bis zur nächsten Verbindung pausiert. Das Auto-Symbol auf der Startseite öffnet ihn wieder.',
+  'car.back': 'Zurück zum Automodus',
   'car.tracks': { one: '{n} Titel', other: '{n} Titel' },
   'car.albums': { one: '{n} Album', other: '{n} Alben' },
   'settings.carDevices': 'Geräte im Auto',

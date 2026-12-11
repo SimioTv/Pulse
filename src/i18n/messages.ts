@@ -282,6 +282,13 @@ export const MESSAGES = {
   'car.player': ['Lecteur', 'Player'],
   'car.screenOn': ['écran allumé', 'screen on'],
   'car.dislike': ["Je n'aime pas", 'Dislike'],
+  'car.exitHold': ['Quitter le mode voiture (maintenir 2 secondes)', 'Leave car mode (hold for 2 seconds)'],
+  'car.exitHint': ['Maintiens pour quitter', 'Hold to leave'],
+  'car.pausedToast': [
+    "Mode voiture en pause jusqu'à la prochaine connexion. L'icône voiture de l'Accueil le rouvre.",
+    'Car mode paused until the next connection. The car icon on Home brings it back.',
+  ],
+  'car.back': ['Revenir au mode voiture', 'Back to car mode'],
   'car.tracks': [
     { one: '{n} titre', other: '{n} titres' },
     { one: '{n} track', other: '{n} tracks' },

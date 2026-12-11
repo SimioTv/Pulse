@@ -3449,6 +3449,117 @@ html[data-keyboard] .content {
   padding: 0 10px;
 }
 
+/* Sortie du mode voiture (appui long) et pastille de retour sur l'Accueil */
+.car__exit-wrap {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+}
+.car .car__exit {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid #3a4458;
+  background: transparent;
+  color: #8a91a3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.car__exit.is-holding {
+  color: var(--car-accent);
+}
+.car__exit-ring {
+  position: absolute;
+  inset: -1px;
+  width: 44px;
+  height: 44px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.car__exit-ring circle {
+  fill: none;
+  stroke: var(--car-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 125.7;
+  stroke-dashoffset: 125.7;
+}
+.car__exit.is-holding .car__exit-ring circle {
+  animation: car-hold 2s linear forwards;
+}
+@keyframes car-hold {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.car__exit-hint {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 2;
+  white-space: nowrap;
+  background: #f7f4f5;
+  color: #141a24;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.car__tabs.is-vertical .car__exit-wrap {
+  justify-content: center;
+  margin-top: auto;
+}
+.car__tabs.is-vertical .car__exit-hint {
+  top: auto;
+  bottom: 0;
+  right: auto;
+  left: calc(100% + 10px);
+}
+.car__full .car__head {
+  gap: 10px;
+}
+.car__full .car__label {
+  white-space: nowrap;
+  margin-right: auto;
+}
+.car__full .car__chip {
+  display: block;
+  line-height: 40px;
+  flex-shrink: 1;
+  font-size: 14px;
+  padding: 0 12px;
+}
+.car__half .car__row .car__pill {
+  flex: 1;
+}
+.car-back {
+  flex-shrink: 0;
+  height: 34px;
+  max-width: 140px;
+  margin-right: 16px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(13px * var(--fs));
+  font-weight: 700;
+}
+.car-back span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Titre masqué dans cet album / cette playlist : grisé, barré, sauté à la lecture. */
 .track.is-hidden .track__title {
   color: var(--faint);

@@ -4,7 +4,8 @@ import { vaultGet, vaultSet } from '../platform/vault';
 
 /**
  * Mode voiture : il s'ouvre quand un appareil Bluetooth déclaré « voiture » dans les réglages se connecte,
- * et reste ouvert jusqu'à sa déconnexion (pas de bouton pour le quitter : on ne le ferme pas en roulant).
+ * et reste ouvert jusqu'à sa déconnexion. On peut le mettre en pause (appui long de 2 s, difficile à faire
+ * par mégarde en roulant) : la pause ne change aucun réglage et prend fin à la déconnexion de l'appareil.
  * La liste des appareils choisis (adresse + nom) est rangée dans le coffre chiffré.
  */
 
@@ -16,7 +17,8 @@ export interface SavedCarDevice {
 const VAULT_NAME = 'carDevices';
 const POLL_MS = 20_000;
 const connected = new Set<string>();
-let state = { active: false, device: null as string | null, version: 0 };
+let state = { active: false, paused: false, device: null as string | null, version: 0 };
+let paused = false;
 const subs = new Set<() => void>();
 
 function chosen(): SavedCarDevice[] {
@@ -27,8 +29,11 @@ function chosen(): SavedCarDevice[] {
 function update(force = false) {
   const linked = chosen().find((d) => connected.has(d.id));
   const device = linked?.name ?? null;
-  if (!force && state.version > 0 && state.active === !!linked && state.device === device) return;
-  state = { active: !!linked, device, version: state.version + 1 };
+  if (!linked) paused = false;
+  const active = !!linked && !paused;
+  if (!force && state.version > 0 && state.active === active && state.paused === paused && state.device === device)
+    return;
+  state = { active, paused, device, version: state.version + 1 };
   subs.forEach((s) => s());
 }
 
@@ -73,6 +78,29 @@ export function useCarMode() {
     },
     () => state,
   ).active;
+}
+
+/** Met le mode voiture en pause jusqu'à la déconnexion de l'appareil (aucun réglage modifié). */
+export function pauseCarMode() {
+  paused = true;
+  update(true);
+}
+
+export function resumeCarMode() {
+  paused = false;
+  update(true);
+}
+
+/** Nom de l'appareil quand le mode voiture est en pause (pour proposer d'y revenir), sinon null. */
+export function useCarPaused() {
+  const s = useSyncExternalStore(
+    (cb) => {
+      subs.add(cb);
+      return () => subs.delete(cb);
+    },
+    () => state,
+  );
+  return s.paused ? s.device : null;
 }
 
 /** Nom de l'appareil « voiture » connecté (affiché dans le mode voiture). */

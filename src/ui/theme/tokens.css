@@ -181,6 +181,23 @@
   color-scheme: dark;
 }
 
+/* Mode voiture : toujours sombre (moins d'éblouissement la nuit), quel que soit le thème.
+   L'accent du texte est recalculé pour ce fond, même en thème clair. */
+.car {
+  --bg: #141a24;
+  --bg-elev: #1a2130;
+  --surface: #212a3a;
+  --surface-2: #2c3648;
+  --sheet: #1d2433;
+  --text: #f7f4f5;
+  --muted: #a7acba;
+  --faint: #6e7587;
+  --ink: 255 255 255;
+  --accent-text: var(--accent-text-dark);
+  --car-accent: var(--accent-text-dark);
+  color-scheme: dark;
+}
+
 /* Animations réduites (réglage Pulse ou réglage système) */
 [data-motion='reduced'] *,
 [data-motion='reduced'] *::before,

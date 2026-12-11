@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useClient } from '../../state/auth';
-import { useCarDevice } from '../../state/car';
+import { pauseCarMode, useCarDevice } from '../../state/car';
 import { useOfflineLibrary } from '../../state/downloads';
 import { setFavoriteOverride, useFavorite } from '../../state/favorites';
 import { usePlayer, usePosition, type QueueSource } from '../../state/player';
@@ -13,6 +13,7 @@ import { pushOverlay } from '../overlays';
 import { Cover } from './Cover';
 import {
   IconDownload,
+  IconExit,
   IconHeart,
   IconHome,
   IconLibrary,
@@ -120,7 +121,75 @@ function CarTabs({ tab, onTab, vertical }: { tab: Tab; onTab: (t: Tab) => void; 
           {it.label}
         </button>
       ))}
+      {vertical && <CarExit />}
     </nav>
+  );
+}
+
+/**
+ * Sortie du mode voiture : petite icône discrète qu'il faut maintenir 2 s (un anneau se remplit).
+ * Un simple appui n'affiche qu'une bulle d'aide. Met le mode en pause jusqu'à la déconnexion, sans toucher aux réglages.
+ */
+const HOLD_MS = 2000;
+
+function CarExit() {
+  const [holding, setHolding] = useState(false);
+  const [hint, setHint] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hintTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      clearTimeout(hintTimer.current);
+    },
+    [],
+  );
+  const start = () => {
+    clearTimeout(timer.current);
+    setHolding(true);
+    setHint(true);
+    clearTimeout(hintTimer.current);
+    timer.current = setTimeout(() => {
+      setHolding(false);
+      setHint(false);
+      pauseCarMode();
+      toast(t('car.pausedToast'));
+    }, HOLD_MS);
+  };
+  const cancel = () => {
+    clearTimeout(timer.current);
+    setHolding(false);
+    clearTimeout(hintTimer.current);
+    hintTimer.current = setTimeout(() => setHint(false), 2500);
+  };
+  return (
+    <span className="car__exit-wrap">
+      <button
+        className={`car__exit ${holding ? 'is-holding' : ''}`}
+        aria-label={t('car.exitHold')}
+        onPointerDown={start}
+        onPointerUp={cancel}
+        onPointerLeave={cancel}
+        onPointerCancel={cancel}
+        onContextMenu={(e) => e.preventDefault()}
+        onKeyDown={(e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) start();
+        }}
+        onKeyUp={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') cancel();
+        }}
+      >
+        <svg className="car__exit-ring" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="20" />
+        </svg>
+        <IconExit size={20} />
+      </button>
+      {hint && (
+        <span className="car__exit-hint" role="status">
+          {t('car.exitHint')}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -189,10 +258,13 @@ function CarPlayer({ layout, onHome }: { layout: Layout; onHome: () => void }) {
         </div>
         <CarProgress />
         {controls}
-        <button className="car__pill" onClick={onHome}>
-          <IconLibrary size={24} />
-          {t('car.browse')}
-        </button>
+        <div className="car__row">
+          <button className="car__pill" onClick={onHome}>
+            <IconLibrary size={24} />
+            {t('car.browse')}
+          </button>
+          <CarExit />
+        </div>
       </div>
     );
   }
@@ -222,6 +294,7 @@ function CarPlayer({ layout, onHome }: { layout: Layout; onHome: () => void }) {
       <div className="car__head">
         <span className="car__label">{t('car.title').toUpperCase()}</span>
         <CarChip />
+        <CarExit />
       </div>
       <Cover src={art} className="car__art" eager />
       {title}

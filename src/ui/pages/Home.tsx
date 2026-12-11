@@ -7,7 +7,9 @@ import type { Artist, Track } from '../../core/jellyfin/types';
 import { Avatar } from '../components/Actions';
 import { AlbumCard, ArtistCard, HScroll, PlaylistCard, Shelf, SkeletonRow } from '../components/Cards';
 import { Cover } from '../components/Cover';
-import { IconHeart, IconMore, IconOffline, IconChart, IconShuffle } from '../components/Icons';
+import { IconCar, IconHeart, IconMore, IconOffline, IconChart, IconShuffle } from '../components/Icons';
+import { resumeCarMode, useCarPaused } from '../../state/car';
+import { FEATURES } from '../../platform/features';
 import { useRefreshHandler } from '../elastic';
 import { openTrackMenu } from '../components/TrackMenu';
 import { useNetwork } from '../../platform/network';
@@ -61,10 +63,23 @@ export function HomePage() {
             </button>
           ))}
         </div>
+        <CarBack />
       </header>
       <SyncBanner />
       {net.connected ? <OnlineHome key={round} filter={filter} /> : <OfflineHome />}
     </div>
+  );
+}
+
+/** Mode voiture en pause : pastille discrète pour y revenir. */
+function CarBack() {
+  const device = useCarPaused();
+  if (!device || !FEATURES.car) return null;
+  return (
+    <button className="car-back" onClick={resumeCarMode} aria-label={t('car.back')} title={t('car.back')}>
+      <IconCar size={18} />
+      <span>{device}</span>
+    </button>
   );
 }
 
