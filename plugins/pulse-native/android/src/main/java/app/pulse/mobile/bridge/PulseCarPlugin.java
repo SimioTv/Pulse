@@ -36,8 +36,8 @@ import java.util.Set;
  *  - Autorisation « Appareils à proximité » (BLUETOOTH_CONNECT, Android 12+), demandée seulement depuis
  *    le réglage « Appareils de la voiture ». Aucune recherche d'appareils (pas de BLUETOOTH_SCAN), aucune localisation.
  *  - Seuls l'adresse, le nom et le type (audio de voiture ou non) des appareils déjà appairés sont lus.
- *  - Événement « change » quand un appareil se connecte ou se déconnecte (récepteur non exporté,
- *    actif seulement tant que l'app tourne).
+ *  - Événement « change » quand un appareil se connecte ou se déconnecte (diffusions protégées du système,
+ *    récepteur actif seulement tant que l'app tourne).
  */
 @CapacitorPlugin(
         name = "PulseCar",
@@ -207,8 +207,11 @@ public class PulseCarPlugin extends Plugin {
         f.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
         f.addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED);
         f.addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED);
-        // Diffusions du système uniquement : récepteur non exporté, aucune autre app ne peut lui écrire.
-        ContextCompat.registerReceiver(getContext(), receiver, f, ContextCompat.RECEIVER_NOT_EXPORTED);
+        // Ces diffusions viennent du module Bluetooth du système, qui tourne sous son propre identifiant :
+        // un récepteur « non exporté » ne les reçoit pas sur les Android récents. Elles sont protégées
+        // (seul le système peut les envoyer, une autre app ne peut pas les imiter) ; l'adresse reçue n'est
+        // de toute façon comparée qu'aux appareils choisis dans les réglages.
+        ContextCompat.registerReceiver(getContext(), receiver, f, ContextCompat.RECEIVER_EXPORTED);
     }
 
     private synchronized void stopListening() {

@@ -14,6 +14,7 @@ export interface SavedCarDevice {
 }
 
 const VAULT_NAME = 'carDevices';
+const POLL_MS = 20_000;
 const connected = new Set<string>();
 let state = { active: false, device: null as string | null, version: 0 };
 const subs = new Set<() => void>();
@@ -23,9 +24,11 @@ function chosen(): SavedCarDevice[] {
   return Array.isArray(v) ? v.filter((d) => d && typeof d.id === 'string' && typeof d.name === 'string') : [];
 }
 
-function update() {
+function update(force = false) {
   const linked = chosen().find((d) => connected.has(d.id));
-  state = { active: !!linked, device: linked?.name ?? null, version: state.version + 1 };
+  const device = linked?.name ?? null;
+  if (!force && state.version > 0 && state.active === !!linked && state.device === device) return;
+  state = { active: !!linked, device, version: state.version + 1 };
   subs.forEach((s) => s());
 }
 
@@ -43,6 +46,11 @@ export async function initCarMode() {
   } catch {
     /* module indisponible */
   }
+  // Filet de sécurité : relecture toutes les 20 s tant que Pulse est affiché et qu'un appareil est choisi
+  // (un événement Bluetooth peut être manqué, par exemple pendant que l'app était en pause).
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && chosen().length) void refreshConnected();
+  }, POLL_MS);
 }
 
 /** Relit les connexions (au retour au premier plan : l'app a pu manquer un événement). */
@@ -95,6 +103,7 @@ export function toggleCarDevice(device: CarDevice) {
     ? list.filter((d) => d.id !== device.id)
     : [...list, { id: device.id, name: device.name }];
   vaultSet(VAULT_NAME, next);
+  update(true);
   void refreshConnected();
 }
 
