@@ -17,6 +17,40 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.9.1',
+    date: '2026-12-11',
+    fr: [
+      'Mode voiture : l’écran reste allumé, un bouton « Je n’aime pas », et les onglets Lecteur, Accueil et Bibliothèque (en bas en portrait, à gauche en paysage). Il reste ouvert tant que la voiture est connectée.',
+      'Une écoute ne compte plus dès le lancement : il faut écouter la moitié du titre ou 4 minutes (au moins 30 s). Le récap, l’historique et les plus écoutés sont plus justes.',
+      'Le mix aléatoire démarre presque immédiatement : il est préparé à l’avance.',
+    ],
+    en: [
+      'Car mode: the screen stays on, a “Dislike” button, and Player, Home and Library tabs (at the bottom in portrait, on the left in landscape). It stays open while the car is connected.',
+      'A listen no longer counts as soon as a track starts: you need to hear half of it or 4 minutes (at least 30 s). Your recap, history and most played are more accurate.',
+      'The random mix starts almost instantly: it is prepared in advance.',
+    ],
+    es: [
+      'Modo coche: la pantalla se queda encendida, un botón «No me gusta» y las pestañas Reproductor, Inicio y Biblioteca (abajo en vertical, a la izquierda en horizontal). Sigue abierto mientras el coche esté conectado.',
+      'Una escucha ya no cuenta nada más empezar: hay que escuchar la mitad de la canción o 4 minutos (al menos 30 s). Tu resumen, el historial y lo más escuchado son más precisos.',
+      'El mix aleatorio empieza casi al instante: se prepara de antemano.',
+    ],
+    de: [
+      'Automodus: Der Bildschirm bleibt an, es gibt eine „Gefällt mir nicht“-Taste und die Tabs Player, Start und Mediathek (unten im Hochformat, links im Querformat). Er bleibt offen, solange das Auto verbunden ist.',
+      'Ein Titel zählt nicht mehr sofort beim Start als gehört: Du musst die Hälfte oder 4 Minuten hören (mindestens 30 s). Rückblick, Verlauf und meistgehörte Titel sind genauer.',
+      'Der Zufallsmix startet fast sofort: Er wird im Voraus vorbereitet.',
+    ],
+    pt: [
+      'Modo carro: o ecrã fica ligado, um botão «Não gosto» e os separadores Leitor, Início e Biblioteca (em baixo na vertical, à esquerda na horizontal). Fica aberto enquanto o carro estiver ligado.',
+      'Uma audição já não conta logo ao início: é preciso ouvir metade da faixa ou 4 minutos (pelo menos 30 s). O resumo, o histórico e as mais ouvidas ficam mais exatos.',
+      'O mix aleatório começa quase de imediato: é preparado com antecedência.',
+    ],
+    it: [
+      'Modalità auto: lo schermo resta acceso, un pulsante «Non mi piace» e le schede Lettore, Home e Libreria (in basso in verticale, a sinistra in orizzontale). Resta aperta finché l’auto è collegata.',
+      'Un ascolto non conta più appena parte il brano: bisogna ascoltarne metà o 4 minuti (almeno 30 s). Riepilogo, cronologia e più ascoltati sono più precisi.',
+      'Il mix casuale parte quasi subito: viene preparato in anticipo.',
+    ],
+  },
+  {
     version: '0.9.0',
     date: '2026-12-05',
     fr: [

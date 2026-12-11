@@ -2,7 +2,7 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
-## [0.9.1] — en cours
+## [0.9.1] — pré-version en test
 
 ### Modifié
 
@@ -13,6 +13,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
   - plus de bouton pour quitter : le mode reste ouvert tant que l'appareil est connecté et se ferme à sa déconnexion. Retour ramène au lecteur.
 - **Écoutes comptées seulement si le titre est vraiment écouté** : la moitié du titre ou 4 minutes, et au moins 30 s de lecture réelle (les sauts dans le titre ne comptent pas). Vaut pour le récap, l'historique, « Écoutés récemment », les plus écoutés et le nombre d'écoutes dans Jellyfin. Avant le seuil, Pulse signale le titre en cours à Jellyfin sans sa position ; un titre passé avant le seuil n'est ni compté ni marqué comme écouté. La télécommande estime alors la position du PC.
 - **Mix aléatoire plus rapide** : le prochain mix est préparé en arrière-plan une fois l'Accueil chargé (et en mode voiture), il démarre donc sans attendre le serveur ; les titres « je n'aime pas » ou exclus entre-temps sont retirés au lancement. Le profil de goûts est demandé en même temps que les titres, avec des réponses allégées (sans images ni détails de flux).
+### Sécurité
+
+- Mode voiture, écoutes comptées et mix préparé : aucune nouvelle requête, aucune nouvelle donnée enregistrée, aucune permission Android ajoutée. Audit dans `docs/SECURITY.md`.
 
 ## [0.9.0] — pré-version en test
 

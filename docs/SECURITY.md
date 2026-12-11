@@ -211,6 +211,15 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Côté téléphone** : seuls les PC qui sont à la fois des sessions Pulse de ton compte et des appareils approuvés du profil sont proposés.
 - **Tests** : `src/core/remote/remote.test.ts` (rejeu, autre clé, autre profil, autre PC, commande trop ancienne ou altérée, formes, nettoyage du nom) et un essai téléphone + PC dans un navigateur (transfert, suivant, volume, retour sur le téléphone ; commandes standard ou falsifiées sans effet).
 
+## Audit de la 0.9.1 — mode voiture, écoutes comptées, mix préparé
+
+- **Écran allumé (mode voiture)** : drapeau `FLAG_KEEP_SCREEN_ON` de la fenêtre de Pulse (Android) ou verrou d'écran standard (Windows, une seule demande à la fois). Aucune permission, aucun verrou de veille ; il cesse dès que Pulse passe en arrière-plan et est retiré à la fermeture du mode. Le nom de l'appareil Bluetooth n'est qu'affiché, jamais envoyé.
+- **Pas de bouton pour quitter le mode voiture** : choix assumé (on ne le ferme pas en roulant) ; il se ferme à la déconnexion de l'appareil choisi dans les réglages.
+- **Écoutes comptées** : mêmes requêtes qu'avant vers le seul serveur configuré (`/Sessions/Playing…`, HTTPS, sans redirection) ; seule change la présence de la position. Le temps écouté n'est calculé que sur l'appareil ; le journal du récap reste chiffré dans le coffre.
+- **Télécommande** : la position estimée ne sert qu'à l'affichage sur le téléphone ; aucune commande n'en dépend.
+- **Mix préparé** : gardé en mémoire seulement (10 minutes au plus, effacé à la déconnexion du compte), jamais écrit sur le disque ; titres « je n'aime pas » ou exclus retirés au lancement. Requêtes du profil de goûts allégées (`Fields=Genres`, sans images) : moins de données reçues.
+- **Tests** : `src/core/listen.test.ts` (seuil) et `src/platform/webReporter.test.ts` (titre passé, titre écouté, saut, titre long, répétition).
+
 ## Risques acceptés
 
 - **Télécommande** : comme le client web officiel de Jellyfin, le jeton est transmis dans l'adresse de la connexion temps réel (les navigateurs ne permettent pas d'en-tête sur un WebSocket) ; la connexion est chiffrée et ne va qu'au serveur configuré, mais l'adresse peut apparaître dans les journaux du serveur.
