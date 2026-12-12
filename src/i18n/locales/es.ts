@@ -220,6 +220,7 @@ export const ES: Translation = {
   'car.empty': 'No hay nada que reproducir',
   'car.player': 'Reproductor',
   'car.screenOn': 'pantalla encendida',
+  'car.wake': 'Toca la pantalla para iluminarla',
   'car.dislike': 'No me gusta',
   'car.all': 'Todo',
   'car.exitHold': 'Salir del modo coche (mantener 2 segundos)',

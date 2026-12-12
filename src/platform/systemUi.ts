@@ -17,6 +17,7 @@ interface PulseSystemPlugin {
   getInfo(): Promise<SystemInfo>;
   setWindowColor(opts: { color: string }): Promise<void>;
   keepScreenOn(opts: { on: boolean }): Promise<void>;
+  setWindowBrightness(opts: { value: number }): Promise<void>;
   addListener(event: 'change', cb: (info: SystemInfo) => void): Promise<PluginListenerHandle>;
 }
 
@@ -35,6 +36,9 @@ class PulseSystemWeb implements PulseSystemPlugin {
   private lock: { release(): Promise<void> } | null = null;
   private want = false;
   private busy = false;
+  async setWindowBrightness() {
+    /* pas d'équivalent sur Windows ni dans le navigateur : le voile sombre de l'interface suffit */
+  }
   async keepScreenOn({ on }: { on: boolean }) {
     this.want = on;
     if (this.busy) return;
@@ -114,6 +118,11 @@ export function applySystemBars(light: boolean, background: string) {
 }
 
 /** Garde l'écran allumé tant que Pulse est affiché (mode voiture). */
+/** Luminosité de la fenêtre de Pulse (0.01 à 1) ; valeur négative : celle du téléphone. Android seulement. */
+export function setWindowBrightness(value: number) {
+  void PulseSystem.setWindowBrightness({ value }).catch(() => undefined);
+}
+
 export function keepScreenOn(on: boolean) {
   void PulseSystem.keepScreenOn({ on }).catch(() => undefined);
 }

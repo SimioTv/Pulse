@@ -53,6 +53,24 @@ public class PulseSystemPlugin extends Plugin {
         call.resolve();
     }
 
+    /**
+     * Luminosité de la fenêtre de Pulse seulement (0.01 à 1), ou celle du téléphone si « value » est négatif.
+     * Aucun réglage du téléphone n'est modifié ; Android rétablit tout dès que Pulse n'est plus affiché.
+     */
+    @PluginMethod
+    public void setWindowBrightness(PluginCall call) {
+        Double v = call.getDouble("value", -1.0);
+        final float value = v == null || v < 0
+                ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                : (float) Math.max(0.01, Math.min(1.0, v));
+        getActivity().runOnUiThread(() -> {
+            WindowManager.LayoutParams lp = getActivity().getWindow().getAttributes();
+            lp.screenBrightness = value;
+            getActivity().getWindow().setAttributes(lp);
+        });
+        call.resolve();
+    }
+
     @PluginMethod
     public void keepScreenOn(PluginCall call) {
         final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));

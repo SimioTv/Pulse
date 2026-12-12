@@ -319,6 +319,7 @@ export const MESSAGES = {
   'car.empty': ['Rien à lire ici', 'Nothing to play here'],
   'car.player': ['Lecteur', 'Player'],
   'car.screenOn': ['écran allumé', 'screen on'],
+  'car.wake': ['Touche l’écran pour rallumer', 'Tap the screen to brighten'],
   'car.dislike': ["Je n'aime pas", 'Dislike'],
   'car.all': ['Tout', 'All'],
   'car.exitHold': ['Quitter le mode voiture (maintenir 2 secondes)', 'Leave car mode (hold for 2 seconds)'],

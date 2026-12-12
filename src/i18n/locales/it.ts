@@ -214,6 +214,7 @@ export const IT: Translation = {
   'car.empty': 'Niente da riprodurre qui',
   'car.player': 'Lettore',
   'car.screenOn': 'schermo acceso',
+  'car.wake': 'Tocca lo schermo per riaccenderlo',
   'car.dislike': 'Non mi piace',
   'car.all': 'Tutto',
   'car.exitHold': 'Esci dalla modalità auto (tieni premuto 2 secondi)',

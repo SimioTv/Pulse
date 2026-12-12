@@ -217,6 +217,7 @@ export const DE: Translation = {
   'car.empty': 'Hier gibt es nichts abzuspielen',
   'car.player': 'Player',
   'car.screenOn': 'Bildschirm bleibt an',
+  'car.wake': 'Zum Aufhellen tippen',
   'car.dislike': 'Gefällt mir nicht',
   'car.all': 'Alle',
   'car.exitHold': 'Automodus verlassen (2 Sekunden halten)',
