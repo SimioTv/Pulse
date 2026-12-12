@@ -37,7 +37,7 @@ Avec **Smart App Control** activé (Windows 11), un programme non signé est blo
 
 Aucun plugin Jellyfin n'est nécessaire. Pulse utilise ce que Jellyfin fournit de base : bibliothèque, favoris et « je n'aime pas », paroles (Jellyfin 10.9+), signalement de lecture et contrôle à distance. Playback Reporting peut rester installé, Pulse ne s'en sert pas pour l'instant.
 
-La synchronisation du profil utilise les préférences d'affichage de Jellyfin (`/DisplayPreferences`, client `pulse`) : rien à installer ni à configurer, et le serveur ne reçoit que des données chiffrées.
+La synchronisation du profil utilise les préférences d'affichage de Jellyfin (`/DisplayPreferences`, client `pulse`) : rien à installer ni à configurer. Le profil y est rangé sans chiffrement de bout en bout (choix assumé, voir [docs/SECURITY.md](docs/SECURITY.md)) : il reste protégé par HTTPS et par le compte Jellyfin.
 
 ## Développer
 
