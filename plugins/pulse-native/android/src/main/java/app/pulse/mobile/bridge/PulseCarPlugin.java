@@ -13,7 +13,11 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.app.UiModeManager;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Build;
 
 import androidx.core.content.ContextCompat;
@@ -38,6 +42,9 @@ import java.util.Set;
  *  - Seuls l'adresse, le nom et le type (audio de voiture ou non) des appareils déjà appairés sont lus.
  *  - Événement « change » quand un appareil se connecte ou se déconnecte (diffusions protégées du système,
  *    récepteur actif seulement tant que l'app tourne).
+ *  - Android Auto : « projection » indique si le téléphone affiche sur l'écran de la voiture (état publié par
+ *    Android Auto, lu en lecture seule ; sinon le mode voiture du système). Le mode voiture de Pulse reste
+ *    alors fermé : l'écran du téléphone ne sert pas.
  */
 @CapacitorPlugin(
         name = "PulseCar",
@@ -45,15 +52,31 @@ import java.util.Set;
 public class PulseCarPlugin extends Plugin {
 
     private BroadcastReceiver receiver;
+    private BroadcastReceiver projectionReceiver;
+    private Boolean lastProjection;
+
+    /** État publié par Android Auto (même source que CarConnection d'androidx.car.app). */
+    private static final Uri CAR_CONNECTION = new Uri.Builder().scheme("content").authority("androidx.car.app.connection").build();
+    private static final String CAR_CONNECTION_STATE = "CarConnectionState";
+    private static final String CAR_CONNECTION_UPDATED = "androidx.car.app.connection.action.CAR_CONNECTION_UPDATED";
+    private static final int CONNECTION_TYPE_PROJECTION = 2;
 
     @Override
     public void load() {
         if (hasAccess()) listen();
+        listenProjection();
     }
 
     @Override
     protected void handleOnDestroy() {
         stopListening();
+        if (projectionReceiver != null) {
+            try {
+                getContext().unregisterReceiver(projectionReceiver);
+            } catch (IllegalArgumentException ignored) {
+            }
+            projectionReceiver = null;
+        }
         super.handleOnDestroy();
     }
 
@@ -119,6 +142,50 @@ public class PulseCarPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("devices", arr);
         call.resolve(r);
+    }
+
+    /** Android Auto affiche-t-il sur l'écran de la voiture en ce moment ? */
+    @PluginMethod
+    public void projection(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("active", projectionActive());
+        call.resolve(r);
+    }
+
+    private boolean projectionActive() {
+        try (Cursor c = getContext().getContentResolver().query(CAR_CONNECTION, new String[] {CAR_CONNECTION_STATE}, null, null, null)) {
+            if (c != null && c.moveToNext()) {
+                int i = c.getColumnIndex(CAR_CONNECTION_STATE);
+                if (i >= 0 && c.getInt(i) == CONNECTION_TYPE_PROJECTION) return true;
+            }
+        } catch (Exception ignored) {
+            // Android Auto absent ou ancien : on se rabat sur le mode voiture du système.
+        }
+        UiModeManager u = (UiModeManager) getContext().getSystemService(Context.UI_MODE_SERVICE);
+        return u != null && u.getCurrentModeType() == Configuration.UI_MODE_TYPE_CAR;
+    }
+
+    private synchronized void listenProjection() {
+        if (projectionReceiver != null) return;
+        projectionReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context ctx, Intent intent) {
+                // L'intention ne sert que de signal : l'état est toujours relu à la source.
+                boolean on = projectionActive();
+                if (lastProjection != null && lastProjection == on) return;
+                lastProjection = on;
+                JSObject o = new JSObject();
+                o.put("active", on);
+                notifyListeners("projection", o);
+            }
+        };
+        IntentFilter f = new IntentFilter();
+        f.addAction(UiModeManager.ACTION_ENTER_CAR_MODE);
+        f.addAction(UiModeManager.ACTION_EXIT_CAR_MODE);
+        f.addAction(CAR_CONNECTION_UPDATED);
+        // Exporté : la mise à jour vient de l'app Android Auto. Une diffusion imitée ne ferait que déclencher
+        // une relecture de l'état réel, sans autre effet.
+        ContextCompat.registerReceiver(getContext(), projectionReceiver, f, ContextCompat.RECEIVER_EXPORTED);
     }
 
     /** Appareils audio connectés en ce moment (A2DP et mains libres). */

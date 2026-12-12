@@ -17,7 +17,10 @@ export interface PulseCarPlugin {
   requestAccess(): Promise<{ granted: boolean }>;
   devices(): Promise<{ devices: CarDevice[] }>;
   connected(): Promise<{ ids: string[] }>;
+  /** Android Auto affiche sur l'écran de la voiture (le téléphone n'est alors pas utilisé). */
+  projection(): Promise<{ active: boolean }>;
   addListener(event: 'change', cb: (e: { id: string; connected: boolean }) => void): Promise<PluginListenerHandle>;
+  addListener(event: 'projection', cb: (e: { active: boolean }) => void): Promise<PluginListenerHandle>;
 }
 
 /**
@@ -28,12 +31,18 @@ class PulseCarWeb implements PulseCarPlugin {
   private granted = false;
   private on = new Set<string>();
   private cbs = new Set<(e: { id: string; connected: boolean }) => void>();
+  private proj = false;
+  private pcbs = new Set<(e: { active: boolean }) => void>();
   constructor() {
     if (typeof window !== 'undefined') {
       (window as unknown as { __pulseCar?: (id: string, c: boolean) => void }).__pulseCar = (id, c) => {
         if (c) this.on.add(id);
         else this.on.delete(id);
         this.cbs.forEach((cb) => cb({ id, connected: c }));
+      };
+      (window as unknown as { __pulseAuto?: (on: boolean) => void }).__pulseAuto = (on) => {
+        this.proj = on;
+        this.pcbs.forEach((cb) => cb({ active: on }));
       };
     }
   }
@@ -57,9 +66,15 @@ class PulseCarWeb implements PulseCarPlugin {
   async connected() {
     return { ids: [...this.on] };
   }
-  async addListener(_e: 'change', cb: (e: { id: string; connected: boolean }) => void): Promise<PluginListenerHandle> {
-    this.cbs.add(cb);
-    return { remove: async () => void this.cbs.delete(cb) };
+  async projection() {
+    return { active: this.proj };
+  }
+  addListener(event: 'change', cb: (e: { id: string; connected: boolean }) => void): Promise<PluginListenerHandle>;
+  addListener(event: 'projection', cb: (e: { active: boolean }) => void): Promise<PluginListenerHandle>;
+  async addListener(event: string, cb: (e: never) => void): Promise<PluginListenerHandle> {
+    const set = (event === 'projection' ? this.pcbs : this.cbs) as Set<(e: never) => void>;
+    set.add(cb);
+    return { remove: async () => void set.delete(cb) };
   }
 }
 

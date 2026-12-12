@@ -6,6 +6,8 @@ import { vaultGet, vaultSet } from '../platform/vault';
  * Mode voiture : il s'ouvre quand un appareil Bluetooth déclaré « voiture » dans les réglages se connecte,
  * et reste ouvert jusqu'à sa déconnexion. On peut le mettre en pause (appui long de 2 s, difficile à faire
  * par mégarde en roulant) : la pause ne change aucun réglage et prend fin à la déconnexion de l'appareil.
+ * Pendant qu'Android Auto affiche sur l'écran de la voiture, le mode voiture reste fermé (le téléphone
+ * ne sert pas) ; il s'ouvre de nouveau avec le Bluetooth seul.
  * La liste des appareils choisis (adresse + nom) est rangée dans le coffre chiffré.
  */
 
@@ -19,6 +21,7 @@ const POLL_MS = 20_000;
 const connected = new Set<string>();
 let state = { active: false, paused: false, device: null as string | null, version: 0 };
 let paused = false;
+let projection = false;
 const subs = new Set<() => void>();
 
 function chosen(): SavedCarDevice[] {
@@ -30,10 +33,11 @@ function update(force = false) {
   const linked = chosen().find((d) => connected.has(d.id));
   const device = linked?.name ?? null;
   if (!linked) paused = false;
-  const active = !!linked && !paused;
-  if (!force && state.version > 0 && state.active === active && state.paused === paused && state.device === device)
+  const active = !!linked && !paused && !projection;
+  const shownPaused = paused && !projection;
+  if (!force && state.version > 0 && state.active === active && state.paused === shownPaused && state.device === device)
     return;
-  state = { active, paused, device, version: state.version + 1 };
+  state = { active, paused: shownPaused, device, version: state.version + 1 };
   subs.forEach((s) => s());
 }
 
@@ -45,6 +49,10 @@ export async function initCarMode() {
     await PulseCar.addListener('change', (e) => {
       if (e.connected) connected.add(e.id);
       else connected.delete(e.id);
+      update();
+    });
+    await PulseCar.addListener('projection', (e) => {
+      projection = e.active === true;
       update();
     });
     await refreshConnected();
@@ -66,6 +74,11 @@ export async function refreshConnected() {
     ids.forEach((id) => connected.add(id));
   } catch {
     /* ignore */
+  }
+  try {
+    projection = (await PulseCar.projection()).active === true;
+  } catch {
+    /* module ancien : pas d'information Android Auto */
   }
   update();
 }
