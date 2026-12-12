@@ -272,6 +272,16 @@ export const MESSAGES = {
     'On launch, restores your queue and position, paused',
   ],
   'settings.autoplay': ['Lecture continue', 'Autoplay'],
+  'settings.ahead': ['Lecture d’avance', 'Play ahead'],
+  'settings.aheadHint': [
+    'Garde les prochains titres en mémoire pour continuer pendant une courte coupure de réseau.',
+    'Keeps the next songs in memory so music continues through a short network drop.',
+  ],
+  'settings.aheadWifi': ['Lecture d’avance en Wi-Fi uniquement', 'Play ahead on Wi-Fi only'],
+  'settings.aheadWifiHint': [
+    'En données mobiles, le lecteur ne charge que les 50 secondes habituelles.',
+    'On mobile data, the player only loads the usual 50 seconds ahead.',
+  ],
   'settings.autoplayHint': [
     'À la fin de la file, Pulse enchaîne sur des titres similaires',
     'When the queue ends, Pulse keeps playing similar tracks',

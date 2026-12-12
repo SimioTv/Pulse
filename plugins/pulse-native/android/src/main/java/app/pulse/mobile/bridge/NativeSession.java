@@ -77,6 +77,18 @@ final class NativeSession {
     }
 
     /** Fondu entre les titres, en secondes (0 = désactivé), pour la lecture lancée sans l'interface. */
+    static void setAhead(Context ctx, boolean on, boolean wifiOnly) {
+        prefs(ctx).edit().putBoolean("ahead", on).putBoolean("aheadWifiOnly", wifiOnly).apply();
+    }
+
+    static boolean ahead(Context ctx) {
+        return prefs(ctx).getBoolean("ahead", true);
+    }
+
+    static boolean aheadWifiOnly(Context ctx) {
+        return prefs(ctx).getBoolean("aheadWifiOnly", false);
+    }
+
     static void setFadeSeconds(Context ctx, int seconds) {
         prefs(ctx).edit().putInt(KEY_FADE, Math.max(0, Math.min(12, seconds))).apply();
     }

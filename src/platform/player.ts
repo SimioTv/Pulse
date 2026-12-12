@@ -71,6 +71,9 @@ export interface NativePlayerPlugin {
     streamQuality?: string;
     language?: Lang;
     fadeSeconds?: number;
+    /** Lecture d'avance contre les petites coupures (Android : 12 min en mémoire ; Windows : titre suivant). */
+    ahead?: boolean;
+    aheadWifiOnly?: boolean;
   }): Promise<void>;
   setSleepTimer(opts: { minutes?: number; endOfTrack?: boolean; finishTrack?: boolean }): Promise<void>;
   openEqualizer(): Promise<void>;
@@ -114,6 +117,7 @@ class NativePlayerWeb implements NativePlayerPlugin {
         this.reporter.tick(posMs(), Number.isFinite(d) ? Math.round(d * 1000) : 0);
       }
       this.updatePosition();
+      this.maybePrefetch();
     });
     this.setupMediaSession();
     // Fichier illisible par Windows (format d'origine non pris en charge) : une seule relance en MP3 transcodé,
@@ -214,7 +218,7 @@ class NativePlayerWeb implements NativePlayerPlugin {
     if (!item) return;
     this.retried = false;
     this.error = undefined;
-    this.audio.src = item.url;
+    this.audio.src = this.takePrefetched(item.url) ?? item.url;
     this.audio.currentTime = pos / 1000;
     this.applyGain();
     this.reporter.track(item.id, !play);
@@ -351,11 +355,69 @@ class NativePlayerWeb implements NativePlayerPlugin {
   private sleepEnds = 0;
   private sleepEnd = false;
   private sleepTimer: ReturnType<typeof setTimeout> | undefined;
-  async setOptions(opts: { normalize?: boolean }) {
+  async setOptions(opts: { normalize?: boolean; ahead?: boolean }) {
     if (opts.normalize !== undefined) {
       this.normalize = opts.normalize;
       this.applyGain();
     }
+    if (opts.ahead !== undefined) {
+      this.ahead = opts.ahead;
+      if (!opts.ahead) this.dropPrefetch();
+    }
+  }
+
+  /*
+   * Titre suivant gardé en mémoire (petites coupures de réseau) : téléchargé une fois le titre en cours
+   * lancé depuis 10 s, puis lu depuis la mémoire. Un seul titre d'avance, 80 Mo au plus, rien sur le disque.
+   */
+  private ahead = true;
+  private pre: { url: string; ctl: AbortController; blob?: string } | null = null;
+  private playingBlob: string | null = null;
+
+  private nextUrl(): string | null {
+    if (this.repeat === 'one') return null;
+    const next = this.index < this.items.length - 1 ? this.index + 1 : this.repeat === 'all' ? 0 : -1;
+    return next >= 0 && next !== this.index ? (this.items[next]?.url ?? null) : null;
+  }
+
+  private maybePrefetch() {
+    if (!this.ahead || this.audio.paused || this.audio.currentTime < 10) return;
+    const url = this.nextUrl();
+    if (!url || this.pre?.url === url) return;
+    this.dropPrefetch();
+    const ctl = new AbortController();
+    const entry: { url: string; ctl: AbortController; blob?: string } = { url, ctl };
+    this.pre = entry;
+    void (async () => {
+      try {
+        const res = await fetch(url, { signal: ctl.signal, redirect: 'error', credentials: 'omit' });
+        const len = Number(res.headers.get('Content-Length') ?? 0);
+        if (!res.ok || len > 80 * 1024 * 1024) return ctl.abort();
+        const blob = await res.blob();
+        if (blob.size > 80 * 1024 * 1024 || this.pre !== entry) return;
+        entry.blob = URL.createObjectURL(blob);
+      } catch {
+        /* coupure ou titre changé : il sera simplement lu depuis le réseau */
+      }
+    })();
+  }
+
+  private takePrefetched(url: string): string | null {
+    if (this.playingBlob) URL.revokeObjectURL(this.playingBlob);
+    this.playingBlob = null;
+    const p = this.pre;
+    if (!p || p.url !== url || !p.blob) return null;
+    this.pre = null;
+    this.playingBlob = p.blob;
+    return p.blob;
+  }
+
+  private dropPrefetch() {
+    const p = this.pre;
+    this.pre = null;
+    if (!p) return;
+    p.ctl.abort();
+    if (p.blob) URL.revokeObjectURL(p.blob);
   }
   async setSleepTimer({
     minutes,

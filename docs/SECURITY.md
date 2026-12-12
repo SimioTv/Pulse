@@ -211,6 +211,11 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Côté téléphone** : seuls les PC qui sont à la fois des sessions Pulse de ton compte et des appareils approuvés du profil sont proposés.
 - **Tests** : `src/core/remote/remote.test.ts` (rejeu, autre clé, autre profil, autre PC, commande trop ancienne ou altérée, formes, nettoyage du nom) et un essai téléphone + PC dans un navigateur (transfert, suivant, volume, retour sur le téléphone ; commandes standard ou falsifiées sans effet).
 
+## Audit de la 0.9.4 — lecture d'avance
+
+- **Android** : seule la taille du tampon mémoire du lecteur change (12 min, 96 Mo au plus) ; aucune nouvelle requête vers un autre hôte, rien d'écrit sur le stockage, aucune nouvelle autorisation (l'état du réseau était déjà lu pour les téléchargements).
+- **Windows** : le titre suivant est téléchargé depuis le serveur configuré, à l'adresse que le lecteur aurait utilisée de toute façon (`redirect: 'error'`, sans cookie), gardé en mémoire (80 Mo au plus) puis libéré au changement de titre. La politique de contenu autorisait déjà `blob:` pour l'audio.
+
 ## Audit de la 0.9.3 — synchronisation du profil sur le serveur (sans chiffrement de bout en bout)
 
 Décision de l'utilisateur (11/12/2026) : l'autorisation d'appareil à appareil de la 0.9.0 était trop fragile (un PC resté « en attente » ne recevait rien). Le profil est désormais rangé sur le serveur Jellyfin, comme chez Spotify ou Deezer. **Il n'est plus chiffré de bout en bout.**

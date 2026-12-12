@@ -22,6 +22,10 @@ export interface Settings {
   sleepFinishTrack: boolean;
   /** Lecture continue : à la fin de la file, enchaîner sur des titres similaires (mix instantané Jellyfin). */
   autoplay: boolean;
+  /** Lecture d'avance contre les petites coupures (titres suivants gardés en mémoire). */
+  aheadBuffer: boolean;
+  /** … seulement en Wi-Fi (réseau non facturé à l'usage). */
+  aheadWifiOnly: boolean;
   /** Fondu entre les titres, en secondes (0 = désactivé, par défaut). */
   crossfade: number;
   /** Proposer le récap du mois (et de l'année en janvier) à la première ouverture. */
@@ -56,6 +60,8 @@ const DEFAULTS: Settings = {
   downloadExtras: true,
   sleepFinishTrack: true,
   autoplay: true,
+  aheadBuffer: true,
+  aheadWifiOnly: false,
   crossfade: 0,
   recapPopup: 'year',
   downloadQuotaGb: 0,

@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.9.4] — en cours
+
+### Ajouté
+
+- **Lecture d'avance** (réglage, activé par défaut) : contre les petites coupures de réseau. Sur Android, le lecteur garde en mémoire jusqu'à 12 minutes au-delà de la position (la fin du titre en cours et, en général, les 1 à 2 suivants), dans la qualité en cours, transcodage compris ; option « Wi-Fi uniquement ». Sur Windows, le titre suivant est gardé en mémoire. Rien n'est écrit sur le stockage.
+
 ## [0.9.3] — pré-version en test
 
 ### Modifié

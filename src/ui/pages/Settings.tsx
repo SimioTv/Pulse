@@ -96,6 +96,8 @@ function Toggle({
     | 'dynamicColors'
     | 'sleepFinishTrack'
     | 'autoplay'
+    | 'aheadBuffer'
+    | 'aheadWifiOnly'
   >;
 }) {
   const settings = useSettings();
@@ -262,6 +264,10 @@ export function SettingsPage() {
             value={QUALITY_LABELS[settings.qualityMobile].label}
             onClick={() => pickQuality(t('settings.qualityMobile'), 'qualityMobile', settings.qualityMobile)}
           />
+        )}
+        <Toggle title={t('settings.ahead')} hint={t('settings.aheadHint')} setting="aheadBuffer" />
+        {FEATURES.mobileData && settings.aheadBuffer && (
+          <Toggle title={t('settings.aheadWifi')} hint={t('settings.aheadWifiHint')} setting="aheadWifiOnly" />
         )}
       </Group>
 

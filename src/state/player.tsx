@@ -324,17 +324,23 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       streamQuality: s.qualityMobile,
       language: getLang(),
       fadeSeconds: s.crossfade,
+      ahead: s.aheadBuffer,
+      aheadWifiOnly: s.aheadWifiOnly,
     }).catch(() => undefined);
     return onSettingsChange((next, prev) => {
       if (
         next.normalize !== prev.normalize ||
         next.qualityMobile !== prev.qualityMobile ||
-        next.crossfade !== prev.crossfade
+        next.crossfade !== prev.crossfade ||
+        next.aheadBuffer !== prev.aheadBuffer ||
+        next.aheadWifiOnly !== prev.aheadWifiOnly
       )
         void NativePlayer.setOptions({
           normalize: next.normalize,
           streamQuality: next.qualityMobile,
           fadeSeconds: next.crossfade,
+          ahead: next.aheadBuffer,
+          aheadWifiOnly: next.aheadWifiOnly,
         }).catch(() => undefined);
     });
   }, []);

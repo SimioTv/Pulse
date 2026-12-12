@@ -351,6 +351,15 @@ public class NativePlayerPlugin extends Plugin {
         final Integer fadeSeconds = call.getInt("fadeSeconds");
         final String streamQuality = call.getString("streamQuality");
         final String language = call.getString("language");
+        final Boolean ahead = call.getBoolean("ahead");
+        final Boolean aheadWifiOnly = call.getBoolean("aheadWifiOnly");
+        if (ahead != null || aheadWifiOnly != null) {
+            boolean on = ahead != null ? ahead : AheadLoadControl.enabled;
+            boolean wifi = aheadWifiOnly != null ? aheadWifiOnly : AheadLoadControl.wifiOnly;
+            AheadLoadControl.enabled = on;
+            AheadLoadControl.wifiOnly = wifi;
+            NativeSession.setAhead(getContext(), on, wifi);
+        }
         if (streamQuality != null) NativeSession.setStreamQuality(getContext(), streamQuality);
         if (language != null) {
             NativeSession.setLanguage(getContext(), language);

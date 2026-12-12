@@ -68,6 +68,8 @@ public class PlaybackService extends MediaLibraryService {
 
         ExoPlayer exo = new ExoPlayer.Builder(this)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory, extractors))
+                // Lecture d'avance (petites coupures de réseau) : voir AheadLoadControl.
+                .setLoadControl(new AheadLoadControl(this))
                 .setAudioAttributes(audioAttributes, /* handleAudioFocus= */ true)
                 .setHandleAudioBecomingNoisy(true) // pause si le casque est débranché
                 .setWakeMode(C.WAKE_MODE_NETWORK)
@@ -78,6 +80,8 @@ public class PlaybackService extends MediaLibraryService {
         reporter = new PlaybackReporter(exo);
         exo.addListener(reporter);
         Fader.fadeMs = NativeSession.fadeSeconds(this) * 1000;
+        AheadLoadControl.enabled = NativeSession.ahead(this);
+        AheadLoadControl.wifiOnly = NativeSession.aheadWifiOnly(this);
         fader = new Fader(exo);
         exo.addListener(fader);
         exo.addListener(new Player.Listener() {
