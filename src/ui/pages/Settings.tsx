@@ -3,7 +3,18 @@ import { FEATURES } from '../../platform/features';
 import { APP_VERSION, type Quality } from '../../core/jellyfin/client';
 import { Avatar, openSleepTimer } from '../components/Actions';
 import { TopBar } from '../components/Detail';
-import { IconChevronRight } from '../components/Icons';
+import {
+  IconChart,
+  IconChevronRight,
+  IconDevices,
+  IconDownload,
+  IconInfo,
+  IconPalette,
+  IconPlay,
+  IconUser,
+  IconWave,
+} from '../components/Icons';
+import { useWideLayout } from '../desktop/layout';
 import { ConfirmSheet, openSheet, PickerSheet } from '../components/Sheet';
 import { NativePlayer } from '../../platform/player';
 import { useNetwork } from '../../platform/network';
@@ -139,41 +150,188 @@ function languageLabel(v: LangSetting) {
   return v === 'auto' ? t('settings.languageAuto') : (LANGS.find((l) => l.value === v)?.label ?? v);
 }
 
-export function SettingsPage() {
-  const client = useClient();
-  const { logout } = useAuth();
-  const settings = useSettings();
-  const offline = useOfflineLibrary();
-  const sleep = useSleep();
-  const net = useNetwork();
-  const host = new URL(client.session.serverUrl).host;
-  const info = useQuery('server:info', () =>
-    client.get<{ Version: string; ServerName: string }>('/System/Info/Public'),
-  );
+/** Catégories des réglages (une page chacune sur le téléphone, volet de droite sur Windows). */
+export const SETTINGS_SECTIONS = [
+  'playback',
+  'quality',
+  'downloads',
+  'appearance',
+  'devices',
+  'recap',
+  'account',
+  'about',
+] as const;
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
-  const sleepActive = sleep.remainingMs > 0 || sleep.endOfTrack;
+const SECTION_ICONS: Record<SettingsSection, (p: { size?: number }) => ReactNode> = {
+  playback: IconPlay,
+  quality: IconWave,
+  downloads: IconDownload,
+  appearance: IconPalette,
+  devices: IconDevices,
+  recap: IconChart,
+  account: IconUser,
+  about: IconInfo,
+};
 
+const SECTION_TITLES: Record<SettingsSection, Parameters<typeof t>[0]> = {
+  playback: 'settings.secPlayback',
+  quality: 'settings.secQuality',
+  downloads: 'settings.downloads',
+  appearance: 'settings.secAppearance',
+  devices: 'settings.secDevices',
+  recap: 'settings.secRecap',
+  account: 'settings.secAccount',
+  about: 'settings.about',
+};
+
+function availableSections(): SettingsSection[] {
+  return SETTINGS_SECTIONS.filter((s) => s !== 'downloads' || FEATURES.downloads);
+}
+
+export function SettingsPage({ section }: { section?: string }) {
+  const wide = useWideLayout();
+  const sections = availableSections();
+  const current = sections.find((s) => s === section);
+  if (wide) {
+    const open = current ?? 'playback';
+    return (
+      <div className="page page--settings settings-split">
+        <aside className="settings-split__list">
+          <header className="page-head">
+            <h1>{t('settings.title')}</h1>
+          </header>
+          <ProfileCard />
+          <SectionList sections={sections} active={open} />
+        </aside>
+        <section className="settings-split__detail" key={open}>
+          <h1 className="settings-split__title">{t(SECTION_TITLES[open])}</h1>
+          <SectionContent section={open} />
+        </section>
+      </div>
+    );
+  }
+  if (current) {
+    return (
+      <div className="page page--settings">
+        <TopBar title={t(SECTION_TITLES[current])} color="var(--bg-elev)" onBack={() => navigate('/settings')} />
+        <header className="page-head page-head--spaced">
+          <h1>{t(SECTION_TITLES[current])}</h1>
+        </header>
+        <SectionContent section={current} />
+      </div>
+    );
+  }
   return (
     <div className="page page--settings">
       <TopBar title={t('settings.title')} color="var(--bg-elev)" onBack={leaveSettings} />
       <header className="page-head page-head--spaced">
         <h1>{t('settings.title')}</h1>
       </header>
+      <ProfileCard />
+      <SectionList sections={sections} />
+      <p className="footnote">{t('settings.batteryTip')}</p>
+    </div>
+  );
+}
 
-      <div className="profile-card">
-        <Avatar size={56} onClick={() => undefined} />
-        <div>
-          <strong>{client.session.userName}</strong>
-          <span>
-            {client.session.serverName} · <span className="secure">🔒 {host}</span>
-          </span>
-        </div>
+function ProfileCard() {
+  const client = useClient();
+  const host = new URL(client.session.serverUrl).host;
+  return (
+    <div className="profile-card">
+      <Avatar size={56} onClick={() => undefined} />
+      <div>
+        <strong>{client.session.userName}</strong>
+        <span>
+          {client.session.serverName} · <span className="secure">🔒 {host}</span>
+        </span>
       </div>
+    </div>
+  );
+}
 
-      <Group title={t('settings.playback')} note={t('settings.playbackNote')}>
-        <Toggle title={t('settings.normalize')} hint={t('settings.normalizeHint')} setting="normalize" />
-        <Toggle title={t('settings.resume')} hint={t('settings.resumeHint')} setting="resumeOnStart" />
+function SectionList({ sections, active }: { sections: SettingsSection[]; active?: SettingsSection }) {
+  const settings = useSettings();
+  const offline = useOfflineLibrary();
+  const sync = useSync();
+  const client = useClient();
+  const summary: Record<SettingsSection, string> = {
+    playback: FEATURES.equalizer ? t('settings.sumPlaybackEq') : t('settings.sumPlayback'),
+    quality: FEATURES.mobileData
+      ? t('settings.sumQuality', {
+          wifi: QUALITY_LABELS[settings.quality].label,
+          mobile: QUALITY_LABELS[settings.qualityMobile].label,
+        })
+      : QUALITY_LABELS[settings.quality].label,
+    downloads: t('settings.sumDownloads', { n: offline.count, size: formatBytes(offline.usedBytes) }),
+    appearance: `${THEMES.find((th) => th.id === settings.theme)?.name ?? ''} · ${languageLabel(settings.language)}`,
+    devices:
+      sync.status === 'linked'
+        ? t('settings.sumDevicesOn')
+        : sync.status === 'off'
+          ? t('settings.sumDevicesOff')
+          : t('sync.statusStarting'),
+    recap: t('settings.sumRecap'),
+    account: new URL(client.session.serverUrl).host,
+    about: `Pulse ${APP_VERSION}`,
+  };
+  return (
+    <nav className="settings-cats" aria-label={t('settings.title')}>
+      {sections.map((s) => {
+        const Icon = SECTION_ICONS[s];
+        return (
+          <button
+            key={s}
+            className={`settings-cat ${active === s ? 'is-active' : ''}`}
+            aria-current={active === s ? 'page' : undefined}
+            onClick={() => (active ? navigate(`/settings/${s}`, true) : navigate(`/settings/${s}`))}
+          >
+            <span className="settings-cat__icon">
+              <Icon size={20} />
+            </span>
+            <span className="settings-cat__text">
+              <span>{t(SECTION_TITLES[s])}</span>
+              <small>{summary[s]}</small>
+            </span>
+            <IconChevronRight size={18} className="srow__chev" />
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+function SectionContent({ section }: { section: SettingsSection }) {
+  switch (section) {
+    case 'playback':
+      return <PlaybackSection />;
+    case 'quality':
+      return <QualitySection />;
+    case 'downloads':
+      return <DownloadsSection />;
+    case 'appearance':
+      return <AppearanceSection />;
+    case 'devices':
+      return <DevicesSection />;
+    case 'recap':
+      return <RecapSection />;
+    case 'account':
+      return <AccountSection />;
+    case 'about':
+      return <AboutSection />;
+  }
+}
+
+function PlaybackSection() {
+  const settings = useSettings();
+  const sleep = useSleep();
+  const sleepActive = sleep.remainingMs > 0 || sleep.endOfTrack;
+  return (
+    <>
+      <Group title={t('settings.secChain')}>
         <Toggle title={t('settings.autoplay')} hint={t('settings.autoplayHint')} setting="autoplay" />
+        <Toggle title={t('settings.resume')} hint={t('settings.resumeHint')} setting="resumeOnStart" />
         <Row
           title={t('settings.crossfade')}
           hint={t('settings.crossfadeHint')}
@@ -193,6 +351,18 @@ export function SettingsPage() {
             ))
           }
         />
+      </Group>
+      <Group title={t('settings.secSound')}>
+        <Toggle title={t('settings.normalize')} hint={t('settings.normalizeHint')} setting="normalize" />
+        {FEATURES.equalizer && (
+          <Row
+            title={t('settings.equalizer')}
+            hint={t('settings.equalizerHint')}
+            onClick={() => void NativePlayer.openEqualizer().catch((e: Error) => toast(e.message))}
+          />
+        )}
+      </Group>
+      <Group title={t('settings.secTimer')}>
         <Row
           title={t('sleep.title')}
           hint={t('settings.sleepHint')}
@@ -202,16 +372,185 @@ export function SettingsPage() {
           onClick={openSleepTimer}
         />
         <Toggle title={t('settings.sleepFinish')} hint={t('settings.sleepFinishHint')} setting="sleepFinishTrack" />
-        {FEATURES.equalizer && (
+      </Group>
+    </>
+  );
+}
+
+function QualitySection() {
+  const settings = useSettings();
+  const net = useNetwork();
+  return (
+    <>
+      <Group
+        title={t('settings.streamQuality')}
+        note={t('settings.streamQualityNote', {
+          network: !net.connected
+            ? t('network.offline')
+            : net.type === 'cellular'
+              ? t('network.cellular')
+              : net.type === 'wifi'
+                ? 'Wi-Fi'
+                : t('network.unknown'),
+        })}
+      >
+        <Row
+          title={FEATURES.mobileData ? 'Wi-Fi' : t('settings.streamQuality')}
+          value={QUALITY_LABELS[settings.quality].label}
+          onClick={() => pickQuality(t('settings.qualityWifi'), 'quality', settings.quality)}
+        />
+        {FEATURES.mobileData && (
           <Row
-            title={t('settings.equalizer')}
-            hint={t('settings.equalizerHint')}
-            onClick={() => void NativePlayer.openEqualizer().catch((e: Error) => toast(e.message))}
+            title={t('network.cellularTitle')}
+            value={QUALITY_LABELS[settings.qualityMobile].label}
+            onClick={() => pickQuality(t('settings.qualityMobile'), 'qualityMobile', settings.qualityMobile)}
           />
         )}
       </Group>
+      <Group title={t('settings.secDrops')}>
+        <Toggle title={t('settings.ahead')} hint={t('settings.aheadHint')} setting="aheadBuffer" />
+        {FEATURES.mobileData && settings.aheadBuffer && (
+          <Toggle title={t('settings.aheadWifi')} hint={t('settings.aheadWifiHint')} setting="aheadWifiOnly" />
+        )}
+      </Group>
+    </>
+  );
+}
 
-      <Group title={t('settings.player')}>
+function DownloadsSection() {
+  const settings = useSettings();
+  const offline = useOfflineLibrary();
+  return (
+    <section className="settings-group">
+      <h2>{t('settings.downloads')}</h2>
+      <div className="storage-card">
+        <div className="storage-card__head">
+          <strong>{formatBytes(offline.usedBytes)}</strong>
+          <span>
+            {offline.quotaBytes > 0
+              ? t('settings.ofQuota', { quota: quotaLabel(settings.downloadQuotaGb) })
+              : t('settings.usedByPulse')}
+            {offline.freeBytes > 0 && ` · ${t('settings.freeOnPhone', { size: formatBytes(offline.freeBytes) })}`}
+          </span>
+        </div>
+        {offline.quotaBytes > 0 ? (
+          <div
+            className="storage-bar"
+            role="meter"
+            aria-label={t('settings.quotaUsed')}
+            aria-valuemin={0}
+            aria-valuemax={offline.quotaBytes}
+            aria-valuenow={offline.usedBytes}
+          >
+            <span
+              className={`storage-bar__app ${offline.usedBytes >= offline.quotaBytes * 0.9 ? 'is-full' : ''}`}
+              style={{ width: `${Math.min(100, Math.max(1, (offline.usedBytes / offline.quotaBytes) * 100))}%` }}
+            />
+          </div>
+        ) : (
+          offline.totalBytes > 0 && (
+            <div className="storage-bar">
+              <span
+                className="storage-bar__app"
+                style={{ width: `${Math.max(1, (offline.usedBytes / offline.totalBytes) * 100)}%` }}
+              />
+              <span
+                className="storage-bar__other"
+                style={{
+                  width: `${Math.max(0, ((offline.totalBytes - offline.freeBytes - offline.usedBytes) / offline.totalBytes) * 100)}%`,
+                }}
+              />
+            </div>
+          )
+        )}
+        <div className="storage-card__stats">
+          <div>
+            <strong>{offline.count}</strong>
+            <span>{t('settings.statTracks')}</span>
+          </div>
+          <div>
+            <strong>{offline.collections.filter((c) => c.type === 'album').length}</strong>
+            <span>{t('settings.statAlbums')}</span>
+          </div>
+          <div>
+            <strong>{offline.collections.filter((c) => c.type !== 'album').length}</strong>
+            <span>{t('settings.statPlaylists')}</span>
+          </div>
+        </div>
+        {offline.waitingForWifi && <p className="storage-card__warn">{t('settings.waitingWifi')}</p>}
+        {offline.quotaBytes > 0 && offline.usedBytes > offline.quotaBytes && (
+          <p className="storage-card__warn">{t('settings.quotaExceeded')}</p>
+        )}
+      </div>
+      <div className="settings-card">
+        <Row title={t('settings.manageDownloads')} onClick={() => navigate('/library/downloads')} />
+        <Toggle title={t('settings.wifiOnly')} hint={t('settings.wifiOnlyHint')} setting="downloadWifiOnly" />
+        <Toggle title={t('settings.extras')} hint={t('settings.extrasHint')} setting="downloadExtras" />
+        <Row
+          title={t('settings.downloadQuality')}
+          value={QUALITY_LABELS[settings.downloadQuality].label}
+          onClick={() => pickQuality(t('settings.downloadQuality'), 'downloadQuality', settings.downloadQuality)}
+        />
+        <Row
+          title={t('settings.quota')}
+          hint={t('settings.quotaHint')}
+          value={quotaLabel(settings.downloadQuotaGb)}
+          onClick={() =>
+            openSheet((close) => (
+              <PickerSheet
+                title={t('settings.quota')}
+                value={settings.downloadQuotaGb}
+                options={QUOTA_OPTIONS.map((gb) => ({
+                  value: gb,
+                  label: quotaLabel(gb),
+                  hint:
+                    gb === 0
+                      ? t('settings.quotaUnlimitedHint')
+                      : t('settings.quotaHours', { h: Math.round((gb * 1024) / 2.4 / 60) }),
+                }))}
+                onPick={(v) => updateSettings({ downloadQuotaGb: v })}
+                onClose={close}
+              />
+            ))
+          }
+        />
+        <Row
+          title={t('settings.removeAll')}
+          danger
+          onClick={() =>
+            openSheet((close) => (
+              <ConfirmSheet
+                title={t('settings.removeAllTitle')}
+                message={t('settings.removeAllMessage')}
+                confirm={t('common.delete')}
+                danger
+                onConfirm={() => void removeAllDownloads()}
+                onClose={close}
+              />
+            ))
+          }
+        />
+      </div>
+    </section>
+  );
+}
+
+function AppearanceSection() {
+  const settings = useSettings();
+  return (
+    <>
+      <Group title={t('appearance.title')}>
+        <Row
+          title={t('settings.appearanceRow')}
+          hint={t('settings.appearanceHint')}
+          value={
+            <span className="srow__swatch">
+              <span style={{ background: 'var(--accent)' }} />
+              {THEMES.find((th) => th.id === settings.theme)?.name}
+            </span>
+          }
+          onClick={() => navigate('/settings/appearance')}
+        />
         <Row
           title={t('settings.timeDisplay')}
           hint={t('settings.timeDisplayHint')}
@@ -240,160 +579,6 @@ export function SettingsPage() {
           }
         />
       </Group>
-
-      <Group
-        title={t('settings.streamQuality')}
-        note={t('settings.streamQualityNote', {
-          network: !net.connected
-            ? t('network.offline')
-            : net.type === 'cellular'
-              ? t('network.cellular')
-              : net.type === 'wifi'
-                ? 'Wi-Fi'
-                : t('network.unknown'),
-        })}
-      >
-        <Row
-          title={FEATURES.mobileData ? 'Wi-Fi' : t('settings.streamQuality')}
-          value={QUALITY_LABELS[settings.quality].label}
-          onClick={() => pickQuality(t('settings.qualityWifi'), 'quality', settings.quality)}
-        />
-        {FEATURES.mobileData && (
-          <Row
-            title={t('network.cellularTitle')}
-            value={QUALITY_LABELS[settings.qualityMobile].label}
-            onClick={() => pickQuality(t('settings.qualityMobile'), 'qualityMobile', settings.qualityMobile)}
-          />
-        )}
-        <Toggle title={t('settings.ahead')} hint={t('settings.aheadHint')} setting="aheadBuffer" />
-        {FEATURES.mobileData && settings.aheadBuffer && (
-          <Toggle title={t('settings.aheadWifi')} hint={t('settings.aheadWifiHint')} setting="aheadWifiOnly" />
-        )}
-      </Group>
-
-      {FEATURES.downloads && (
-        <section className="settings-group">
-          <h2>{t('settings.downloads')}</h2>
-          <div className="storage-card">
-            <div className="storage-card__head">
-              <strong>{formatBytes(offline.usedBytes)}</strong>
-              <span>
-                {offline.quotaBytes > 0
-                  ? t('settings.ofQuota', { quota: quotaLabel(settings.downloadQuotaGb) })
-                  : t('settings.usedByPulse')}
-                {offline.freeBytes > 0 && ` · ${t('settings.freeOnPhone', { size: formatBytes(offline.freeBytes) })}`}
-              </span>
-            </div>
-            {offline.quotaBytes > 0 ? (
-              <div
-                className="storage-bar"
-                role="meter"
-                aria-label={t('settings.quotaUsed')}
-                aria-valuemin={0}
-                aria-valuemax={offline.quotaBytes}
-                aria-valuenow={offline.usedBytes}
-              >
-                <span
-                  className={`storage-bar__app ${offline.usedBytes >= offline.quotaBytes * 0.9 ? 'is-full' : ''}`}
-                  style={{ width: `${Math.min(100, Math.max(1, (offline.usedBytes / offline.quotaBytes) * 100))}%` }}
-                />
-              </div>
-            ) : (
-              offline.totalBytes > 0 && (
-                <div className="storage-bar">
-                  <span
-                    className="storage-bar__app"
-                    style={{ width: `${Math.max(1, (offline.usedBytes / offline.totalBytes) * 100)}%` }}
-                  />
-                  <span
-                    className="storage-bar__other"
-                    style={{
-                      width: `${Math.max(0, ((offline.totalBytes - offline.freeBytes - offline.usedBytes) / offline.totalBytes) * 100)}%`,
-                    }}
-                  />
-                </div>
-              )
-            )}
-            <div className="storage-card__stats">
-              <div>
-                <strong>{offline.count}</strong>
-                <span>{t('settings.statTracks')}</span>
-              </div>
-              <div>
-                <strong>{offline.collections.filter((c) => c.type === 'album').length}</strong>
-                <span>{t('settings.statAlbums')}</span>
-              </div>
-              <div>
-                <strong>{offline.collections.filter((c) => c.type !== 'album').length}</strong>
-                <span>{t('settings.statPlaylists')}</span>
-              </div>
-            </div>
-            {offline.waitingForWifi && <p className="storage-card__warn">{t('settings.waitingWifi')}</p>}
-            {offline.quotaBytes > 0 && offline.usedBytes > offline.quotaBytes && (
-              <p className="storage-card__warn">{t('settings.quotaExceeded')}</p>
-            )}
-          </div>
-          <div className="settings-card">
-            <Row title={t('settings.manageDownloads')} onClick={() => navigate('/library/downloads')} />
-            <Toggle title={t('settings.wifiOnly')} hint={t('settings.wifiOnlyHint')} setting="downloadWifiOnly" />
-            <Toggle title={t('settings.extras')} hint={t('settings.extrasHint')} setting="downloadExtras" />
-            <Row
-              title={t('settings.downloadQuality')}
-              value={QUALITY_LABELS[settings.downloadQuality].label}
-              onClick={() => pickQuality(t('settings.downloadQuality'), 'downloadQuality', settings.downloadQuality)}
-            />
-            <Row
-              title={t('settings.quota')}
-              hint={t('settings.quotaHint')}
-              value={quotaLabel(settings.downloadQuotaGb)}
-              onClick={() =>
-                openSheet((close) => (
-                  <PickerSheet
-                    title={t('settings.quota')}
-                    value={settings.downloadQuotaGb}
-                    options={QUOTA_OPTIONS.map((gb) => ({
-                      value: gb,
-                      label: quotaLabel(gb),
-                      hint:
-                        gb === 0
-                          ? t('settings.quotaUnlimitedHint')
-                          : t('settings.quotaHours', { h: Math.round((gb * 1024) / 2.4 / 60) }),
-                    }))}
-                    onPick={(v) => updateSettings({ downloadQuotaGb: v })}
-                    onClose={close}
-                  />
-                ))
-              }
-            />
-            <Row
-              title={t('settings.removeAll')}
-              danger
-              onClick={() =>
-                openSheet((close) => (
-                  <ConfirmSheet
-                    title={t('settings.removeAllTitle')}
-                    message={t('settings.removeAllMessage')}
-                    confirm={t('common.delete')}
-                    danger
-                    onConfirm={() => void removeAllDownloads()}
-                    onClose={close}
-                  />
-                ))
-              }
-            />
-          </div>
-        </section>
-      )}
-
-      <SyncSettings />
-      {isDesktop() && <RemoteSettings />}
-
-      {FEATURES.car && (
-        <Group title={t('car.title')}>
-          <CarDevicesRow />
-        </Group>
-      )}
-
       <Group title={t('settings.language')}>
         <Row
           title={t('settings.languageRow')}
@@ -412,65 +597,74 @@ export function SettingsPage() {
           }
         />
       </Group>
+    </>
+  );
+}
 
-      <Group title={t('appearance.title')}>
-        <Row
-          title={t('settings.appearanceRow')}
-          hint={t('settings.appearanceHint')}
-          value={
-            <span className="srow__swatch">
-              <span style={{ background: 'var(--accent)' }} />
-              {THEMES.find((th) => th.id === settings.theme)?.name}
-            </span>
-          }
-          onClick={() => navigate('/settings/appearance')}
-        />
-      </Group>
+function DevicesSection() {
+  return (
+    <>
+      <SyncSettings />
+      {isDesktop() && <RemoteSettings />}
 
-      <Group title={t('settings.storage')}>
-        <Row
-          title={t('settings.clearCache')}
-          hint={t('settings.clearCacheHint')}
-          onClick={() => {
-            clearCache();
-            toast(t('settings.cacheCleared'));
-          }}
-        />
-        <Row
-          title={t('recap.popup')}
-          hint={t('recap.popupHint')}
-          value={t(RECAP_LABELS[settings.recapPopup])}
-          onClick={() =>
-            openSheet((close) => (
-              <PickerSheet
-                title={t('recap.popup')}
-                value={settings.recapPopup}
-                options={(['year', 'month', 'never'] as const).map((v) => ({ value: v, label: t(RECAP_LABELS[v]) }))}
-                onPick={(v) => updateSettings({ recapPopup: v })}
-                onClose={close}
-              />
-            ))
-          }
-        />
-        <Row
-          title={t('recap.clear')}
-          hint={t('recap.clearHint')}
-          danger
-          onClick={() =>
-            openSheet((close) => (
-              <ConfirmSheet
-                title={t('recap.clearTitle')}
-                message={t('recap.clearMessage')}
-                confirm={t('common.delete')}
-                danger
-                onConfirm={() => void clearJournal().then(() => toast(t('recap.cleared')))}
-                onClose={close}
-              />
-            ))
-          }
-        />
-      </Group>
+      {FEATURES.car && (
+        <Group title={t('car.title')}>
+          <CarDevicesRow />
+        </Group>
+      )}
+    </>
+  );
+}
 
+function RecapSection() {
+  const settings = useSettings();
+  return (
+    <Group title={t('recap.title')}>
+      <Row
+        title={t('recap.popup')}
+        hint={t('recap.popupHint')}
+        value={t(RECAP_LABELS[settings.recapPopup])}
+        onClick={() =>
+          openSheet((close) => (
+            <PickerSheet
+              title={t('recap.popup')}
+              value={settings.recapPopup}
+              options={(['year', 'month', 'never'] as const).map((v) => ({ value: v, label: t(RECAP_LABELS[v]) }))}
+              onPick={(v) => updateSettings({ recapPopup: v })}
+              onClose={close}
+            />
+          ))
+        }
+      />
+      <Row
+        title={t('recap.clear')}
+        hint={t('recap.clearHint')}
+        danger
+        onClick={() =>
+          openSheet((close) => (
+            <ConfirmSheet
+              title={t('recap.clearTitle')}
+              message={t('recap.clearMessage')}
+              confirm={t('common.delete')}
+              danger
+              onConfirm={() => void clearJournal().then(() => toast(t('recap.cleared')))}
+              onClose={close}
+            />
+          ))
+        }
+      />
+    </Group>
+  );
+}
+
+function AccountSection() {
+  const client = useClient();
+  const { logout } = useAuth();
+  const info = useQuery('server:info', () =>
+    client.get<{ Version: string; ServerName: string }>('/System/Info/Public'),
+  );
+  return (
+    <>
       <Group title={t('settings.account')}>
         <Row title={t('settings.server')} value={info.data ? `Jellyfin ${info.data.Version}` : '…'} />
         <Row title={t('settings.connection')} value={t('settings.connectionValue')} />
@@ -491,7 +685,23 @@ export function SettingsPage() {
           }
         />
       </Group>
+      <Group title={t('settings.storage')}>
+        <Row
+          title={t('settings.clearCache')}
+          hint={t('settings.clearCacheHint')}
+          onClick={() => {
+            clearCache();
+            toast(t('settings.cacheCleared'));
+          }}
+        />
+      </Group>
+    </>
+  );
+}
 
+function AboutSection() {
+  return (
+    <>
       <Group title={t('settings.about')}>
         <Row title={t('settings.version')} value={`Pulse ${APP_VERSION}`} />
         <Row title={t('whatsnew.row')} hint={t('whatsnew.rowHint')} onClick={openWhatsNew} />
@@ -501,9 +711,8 @@ export function SettingsPage() {
           onClick={() => navigate('/settings/licenses')}
         />
       </Group>
-
       <p className="footnote">{t('settings.batteryTip')}</p>
-    </div>
+    </>
   );
 }
 

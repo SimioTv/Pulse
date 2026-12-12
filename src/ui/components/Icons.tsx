@@ -329,3 +329,35 @@ export const IconRemove = (p: P) => (
     <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm-5 7h10v2H7v-2Z" />
   </Svg>
 );
+
+/* ---- 0.9.4 : catégories des réglages ---- */
+
+export const IconUser = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM4 21a8 8 0 0 1 16 0h-2a6 6 0 0 0-12 0H4Z" />
+  </Svg>
+);
+
+export const IconInfo = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm-1 6h2v7h-2v-7Zm0-3h2v2h-2V7Z" />
+  </Svg>
+);
+
+export const IconPalette = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 2c5.5 0 10 4 10 9 0 3.3-2.7 5-5 5h-1.8c-.7 0-1.2.6-1.2 1.2 0 .3.1.6.3.8.4.5.7 1.1.7 1.8 0 1.2-1 2.2-2.2 2.2C7 22 2 17.5 2 12 2 6.5 6.5 2 12 2Zm0 2a8 8 0 0 0-.4 16h.2c.1 0 .2-.1.2-.2 0-.2-.1-.4-.2-.5-.5-.6-.8-1.3-.8-2.1 0-1.8 1.4-3.2 3.2-3.2H17c1.3 0 3-1 3-3 0-3.8-3.6-7-8-7ZM7.5 10a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm3-4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z" />
+  </Svg>
+);
+
+export const IconDevices = (p: P) => (
+  <Svg {...p}>
+    <path d="M3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2h-2V5H5v9h8v2H9v2h4v2H6v-2h1v-2H5a2 2 0 0 1-2-2V5Zm13 4h4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Zm0 2v8h4v-8h-4Z" />
+  </Svg>
+);
+
+export const IconWave = (p: P) => (
+  <Svg {...p}>
+    <path d="M11 3h2v18h-2V3ZM7 7h2v10H7V7Zm8 2h2v6h-2V9ZM3 10h2v4H3v-4Zm16-1h2v6h-2V9Z" />
+  </Svg>
+);

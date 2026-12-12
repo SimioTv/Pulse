@@ -61,7 +61,7 @@ function Page({ route }: { route: Route }) {
     case 'playlistEdit':
       return <PlaylistEditPage id={route.id} />;
     case 'settings':
-      return <SettingsPage />;
+      return <SettingsPage section={route.section} />;
     case 'appearance':
       return <AppearancePage />;
     case 'licenses':

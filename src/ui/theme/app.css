@@ -4648,8 +4648,7 @@ html[data-keyboard] .content {
   background: rgba(0, 0, 0, 0.35);
   color: #fff;
 }
-[data-theme='clair'] .topbar__more,
-[data-theme='clair'] .topbar__back {
+[data-theme='clair'] .topbar__more {
   color: #fff;
 }
 .sheet__item-text {
@@ -4848,4 +4847,84 @@ html[data-keyboard] .content {
   margin-left: auto;
   color: var(--faint);
   touch-action: none;
+}
+
+/* --------------------------------------------------------------- réglages en catégories (0.9.4) */
+.settings-cats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 16px;
+}
+.settings-cat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: calc(14px * var(--radius-k));
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  width: 100%;
+}
+.settings-cat:hover,
+.settings-cat.is-active {
+  background: var(--bg-elev);
+}
+.settings-cat__icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: calc(12px * var(--radius-k));
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.settings-cat.is-active .settings-cat__icon {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  color: var(--accent-text);
+}
+.settings-cat__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.settings-cat__text > span {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.settings-cat__text small {
+  font-size: var(--text-body-sm);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Windows : catégories à gauche, détail à droite */
+.app--wide .settings-split {
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.settings-split__list {
+  position: sticky;
+  top: 16px;
+}
+.settings-split__detail {
+  max-width: 720px;
+  padding-top: 6px;
+}
+.settings-split__title {
+  margin: 0 0 8px;
+  font-size: var(--text-title-1);
+  font-weight: 800;
+}
+.settings-split .settings-cat .srow__chev {
+  display: none;
 }

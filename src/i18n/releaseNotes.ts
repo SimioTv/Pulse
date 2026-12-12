@@ -17,6 +17,34 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.9.4',
+    date: '2026-12-12',
+    fr: [
+      'Lecture d’avance : les prochains titres sont gardés en mémoire pour que la musique continue pendant une courte coupure de réseau (option « Wi-Fi uniquement » sur Android).',
+      'Réglages rangés en 8 catégories (Lecture, Qualité et réseau, Apparence et langue, Appareils…), avec un résumé de chacune. Sur Windows : catégories à gauche, détail à droite.',
+    ],
+    en: [
+      'Play ahead: the next songs are kept in memory so music keeps going through a short network drop (“Wi-Fi only” option on Android).',
+      'Settings sorted into 8 categories (Playback, Quality and network, Appearance and language, Devices…), each with a summary. On Windows: categories on the left, details on the right.',
+    ],
+    es: [
+      'Reproducción anticipada: las siguientes canciones se guardan en memoria para que la música siga durante un corte breve de red (opción «solo Wi-Fi» en Android).',
+      'Ajustes ordenados en 8 categorías (Reproducción, Calidad y red, Apariencia e idioma, Dispositivos…), cada una con un resumen. En Windows: categorías a la izquierda y detalle a la derecha.',
+    ],
+    de: [
+      'Vorausladen: Die nächsten Titel bleiben im Speicher, damit die Musik bei kurzen Netzaussetzern weiterläuft (Option „nur im WLAN“ unter Android).',
+      'Einstellungen in 8 Kategorien sortiert (Wiedergabe, Qualität und Netzwerk, Darstellung und Sprache, Geräte …), jeweils mit Zusammenfassung. Unter Windows: Kategorien links, Details rechts.',
+    ],
+    pt: [
+      'Reprodução antecipada: as próximas faixas ficam na memória para a música continuar durante uma falha curta de rede (opção «só Wi-Fi» no Android).',
+      'Definições organizadas em 8 categorias (Reprodução, Qualidade e rede, Aparência e idioma, Dispositivos…), cada uma com um resumo. No Windows: categorias à esquerda, detalhe à direita.',
+    ],
+    it: [
+      'Riproduzione anticipata: i brani successivi restano in memoria così la musica continua durante una breve interruzione di rete (opzione «solo Wi-Fi» su Android).',
+      'Impostazioni divise in 8 categorie (Riproduzione, Qualità e rete, Aspetto e lingua, Dispositivi…), ognuna con un riepilogo. Su Windows: categorie a sinistra, dettagli a destra.',
+    ],
+  },
+  {
     version: '0.9.3',
     date: '2026-12-11',
     fr: [

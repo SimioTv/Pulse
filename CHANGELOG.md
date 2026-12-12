@@ -2,11 +2,19 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
-## [0.9.4] — en cours
+## [0.9.4] — pré-version en test
 
 ### Ajouté
 
 - **Lecture d'avance** (réglage, activé par défaut) : contre les petites coupures de réseau. Sur Android, le lecteur garde en mémoire jusqu'à 12 minutes au-delà de la position (la fin du titre en cours et, en général, les 1 à 2 suivants), dans la qualité en cours, transcodage compris ; option « Wi-Fi uniquement ». Sur Windows, le titre suivant est gardé en mémoire. Rien n'est écrit sur le stockage.
+
+### Modifié
+
+- **Réglages regroupés en 8 catégories** : Lecture, Qualité et réseau, Téléchargements (Android), Apparence et langue, Appareils, Récap et historique, Compte et stockage, À propos. Chaque catégorie résume l'essentiel ; aucun réglage retiré. Sur Windows : catégories à gauche, détail à droite. Vérifié dans les 4 thèmes et les 6 langues.
+
+### Corrigé
+
+- Thème clair : le bouton retour des pages de réglages restait blanc sur fond clair.
 
 ## [0.9.3] — pré-version en test
 
