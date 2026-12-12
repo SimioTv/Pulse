@@ -2,6 +2,25 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.9.5] — pré-version en test
+
+### Ajouté
+
+- **Quick Connect depuis Pulse** : Réglages › Compte › « Autoriser un appareil », visible seulement si Quick Connect est activé sur le serveur. Code à 6 chiffres (chiffres seuls), avertissement « N’autorise que tes propres appareils », message clair si le code est faux ou expiré.
+- **Mode voiture, assombrissement de nuit** : entre le coucher et le lever du soleil (calculés depuis le fuseau horaire du téléphone, sans localisation), après 10 s sans toucher, la fenêtre de Pulse passe à environ 10 % de luminosité avec un voile et la bulle « Touche l’écran pour rallumer ». L’écran reste allumé ; le premier toucher rallume sans déclencher de bouton. Aucun réglage du téléphone modifié, aucune autorisation.
+
+### Modifié
+
+- **Mode voiture et Android Auto** : tant qu’Android Auto affiche sur l’écran de la voiture, le mode voiture reste fermé sur le téléphone (et la pastille « revenir » est masquée) ; il se rouvre dès qu’il ne reste que le Bluetooth.
+
+### Corrigé
+
+- Thème clair : les messages d’erreur (rouge) manquaient de contraste ; rouge plus foncé (≥ 4,5:1), inchangé dans les zones sombres.
+
+### Sécurité
+
+- Audit dans `docs/SECURITY.md` (autorisation Quick Connect, luminosité, détection d’Android Auto). Vérifié dans les 4 thèmes et les 6 langues.
+
 ## [0.9.4] — pré-version en test
 
 ### Ajouté

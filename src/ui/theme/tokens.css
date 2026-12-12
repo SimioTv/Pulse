@@ -156,6 +156,7 @@
   --search-icon: #565c6d;
   --toast-bg: #1d2433;
   --toast-fg: #f7f4f5;
+  --danger: #c62828; /* contraste ≥ 4.5:1 sur fond clair */
   --shadow-1: 0 4px 14px rgba(20, 26, 36, 0.1);
   --shadow-2: 0 8px 24px rgba(20, 26, 36, 0.14);
   --shadow-3: 0 20px 50px rgba(20, 26, 36, 0.2);
@@ -177,6 +178,7 @@
   --switch-off: #3a4457;
   --ink: 255 255 255;
   --accent-text: var(--accent-text-dark);
+  --danger: #ff6b6b;
   color: var(--text);
   color-scheme: dark;
 }

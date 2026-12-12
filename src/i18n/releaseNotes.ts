@@ -17,6 +17,40 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.9.5',
+    date: '2026-12-12',
+    fr: [
+      'Quick Connect depuis l’app : autorise la connexion d’un autre appareil (TV, navigateur…) avec son code à 6 chiffres, dans Réglages › Compte.',
+      'Mode voiture la nuit : après 10 secondes sans toucher, l’écran s’assombrit sans s’éteindre ; touche-le pour le rallumer.',
+      'Avec Android Auto, le mode voiture reste fermé sur le téléphone ; il revient avec le Bluetooth seul.',
+    ],
+    en: [
+      'Quick Connect from the app: approve another device (TV, browser…) with its 6-digit code, in Settings › Account.',
+      'Car mode at night: after 10 seconds without a touch, the screen dims without turning off; tap it to brighten.',
+      'With Android Auto, car mode stays closed on the phone; it comes back with Bluetooth alone.',
+    ],
+    es: [
+      'Quick Connect desde la app: autoriza otro dispositivo (TV, navegador…) con su código de 6 cifras, en Ajustes › Cuenta.',
+      'Modo coche de noche: tras 10 segundos sin tocarla, la pantalla se atenúa sin apagarse; tócala para iluminarla.',
+      'Con Android Auto, el modo coche permanece cerrado en el teléfono; vuelve solo con Bluetooth.',
+    ],
+    de: [
+      'Quick Connect in der App: Erlaube ein anderes Gerät (TV, Browser …) mit seinem 6-stelligen Code, unter Einstellungen › Konto.',
+      'Automodus bei Nacht: Nach 10 Sekunden ohne Berührung wird der Bildschirm dunkler, ohne auszugehen; tippen zum Aufhellen.',
+      'Mit Android Auto bleibt der Automodus auf dem Handy geschlossen; nur mit Bluetooth kommt er zurück.',
+    ],
+    pt: [
+      'Quick Connect na app: autoriza outro dispositivo (TV, navegador…) com o código de 6 dígitos, em Definições › Conta.',
+      'Modo carro à noite: após 10 segundos sem toque, o ecrã escurece sem se desligar; toca para o reacender.',
+      'Com o Android Auto, o modo carro fica fechado no telemóvel; volta só com Bluetooth.',
+    ],
+    it: [
+      'Quick Connect dall’app: autorizza un altro dispositivo (TV, browser…) con il suo codice a 6 cifre, in Impostazioni › Account.',
+      'Modalità auto di notte: dopo 10 secondi senza tocchi lo schermo si scurisce senza spegnersi; toccalo per riaccenderlo.',
+      'Con Android Auto la modalità auto resta chiusa sul telefono; torna con il solo Bluetooth.',
+    ],
+  },
+  {
     version: '0.9.4',
     date: '2026-12-12',
     fr: [

@@ -211,6 +211,13 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Côté téléphone** : seuls les PC qui sont à la fois des sessions Pulse de ton compte et des appareils approuvés du profil sont proposés.
 - **Tests** : `src/core/remote/remote.test.ts` (rejeu, autre clé, autre profil, autre PC, commande trop ancienne ou altérée, formes, nettoyage du nom) et un essai téléphone + PC dans un navigateur (transfert, suivant, volume, retour sur le téléphone ; commandes standard ou falsifiées sans effet).
 
+## Audit de la 0.9.5 — Quick Connect, assombrissement de nuit, Android Auto
+
+- **Autoriser un appareil (Quick Connect)** : donne à l’appareil qui affiche le code une session sur **ton** compte Jellyfin ; c’est le geste le plus sensible de la version. Garde-fous : action manuelle uniquement (aucun lien, aucune notification ne peut la déclencher), code de 6 chiffres vérifié avant envoi (`^\d{6}$`), requête `POST /QuickConnect/Authorize?code&userId` vers le seul serveur configuré avec le jeton habituel, sans redirection ; avertissement explicite contre les codes dictés par un tiers ; c’est le serveur qui vérifie le code et son expiration. La ligne n’apparaît que si `/QuickConnect/Enabled` répond `true`. L’appareil autorisé se retire depuis Jellyfin (Tableau de bord › Appareils), comme pour Jellyfin Web.
+- **Assombrissement de nuit** : seule la luminosité de la fenêtre de Pulse change (`WindowManager.LayoutParams.screenBrightness`), rétablie à la fermeture du mode voiture, à la sortie de l’app (Android le fait de lui-même) et au premier toucher. Aucun réglage système, aucune autorisation (`WRITE_SETTINGS` non demandé), aucune localisation : la nuit est calculée à partir du fuseau horaire et de la date.
+- **Android Auto** : lecture seule de l’état publié par Android Auto (fournisseur `androidx.car.app.connection`, déclaré dans `<queries>`), sinon du mode voiture du système. Récepteur « exporté » pour la mise à jour envoyée par Android Auto : une annonce imitée par une autre app ne fait que provoquer une relecture de l’état réel. Aucune nouvelle autorisation.
+- **Tests** : `src/core/sun.test.ts` (lever et coucher à Paris en été et en hiver, fuseau inconnu) ; essais dans un navigateur : code filtré, code faux refusé, bon code accepté ; assombrissement après 10 s de nuit seulement, premier toucher sans effet sur les boutons ; mode voiture fermé pendant Android Auto puis rouvert avec le Bluetooth seul.
+
 ## Audit de la 0.9.4 — lecture d'avance
 
 - **Android** : seule la taille du tampon mémoire du lecteur change (12 min, 96 Mo au plus) ; aucune nouvelle requête vers un autre hôte, rien d'écrit sur le stockage, aucune nouvelle autorisation (l'état du réseau était déjà lu pour les téléchargements).
