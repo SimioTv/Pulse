@@ -15,6 +15,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 
 ### Corrigé
 
+- Réglages et autres pages à simple titre : la barre du haut restait transparente, le contenu défilait dessous et se superposait au bouton retour. Elle devient opaque dès que le titre passe dessous.
 - Thème clair : les messages d’erreur (rouge) manquaient de contraste ; rouge plus foncé (≥ 4,5:1), inchangé dans les zones sombres.
 
 ### Sécurité

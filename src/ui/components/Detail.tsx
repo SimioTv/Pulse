@@ -29,9 +29,19 @@ export function TopBar({
     if (!el || !node) return;
     let frame = 0;
     let last = -1;
+    // Page à simple titre (.page-head) : la barre devient opaque pendant que ce titre passe dessous, pour
+    // que rien ne défile sous une barre transparente. Page avec grande image : après 180 px.
+    const head = node.parentElement?.querySelector<HTMLElement>(':scope > .page-head h1');
     const update = () => {
       frame = 0;
-      const solid = Math.min(1, Math.max(0, (el.scrollTop - 180) / 120));
+      let solid: number;
+      if (head) {
+        const h = head.getBoundingClientRect();
+        const barBottom = node.getBoundingClientRect().bottom;
+        solid = Math.min(1, Math.max(0, (barBottom - h.top) / Math.max(1, h.height)));
+      } else {
+        solid = Math.min(1, Math.max(0, (el.scrollTop - 180) / 120));
+      }
       if (solid === last) return;
       last = solid;
       node.style.setProperty('--topbar-o', String(solid));
