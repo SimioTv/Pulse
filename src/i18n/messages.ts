@@ -894,6 +894,28 @@ export const MESSAGES = {
   'whatsnew.rowHint': ['Ce qui a changé dans les dernières versions', 'What changed in recent versions'],
 
   // ---- Quick Connect
+  'quick.authorizeRow': ['Autoriser un appareil (Quick Connect)', 'Authorize a device (Quick Connect)'],
+  'quick.authorizeRowHint': [
+    'Connecte une télé ou une autre app Jellyfin avec le code qu’elle affiche',
+    'Sign in a TV or another Jellyfin app with the code it shows',
+  ],
+  'quick.authorizeTitle': ['Autoriser un appareil', 'Authorize a device'],
+  'quick.authorizeText': [
+    'Saisis le code à 6 chiffres affiché sur l’autre appareil.',
+    'Enter the 6-digit code shown on the other device.',
+  ],
+  'quick.authorizeCode': ['Code Quick Connect', 'Quick Connect code'],
+  'quick.authorizeWarn': [
+    'Cet appareil sera connecté à ton compte Jellyfin. N’autorise que tes propres appareils.',
+    'That device will be signed in to your Jellyfin account. Only authorize your own devices.',
+  ],
+  'quick.authorize': ['Autoriser', 'Authorize'],
+  'quick.authorizing': ['Autorisation…', 'Authorizing…'],
+  'quick.authorized': ['Appareil autorisé', 'Device authorized'],
+  'quick.authorizeFailed': [
+    'Code incorrect ou expiré. Vérifie le code sur l’autre appareil.',
+    'Wrong or expired code. Check the code on the other device.',
+  ],
   'quick.or': ['ou', 'or'],
   'quick.button': ['Se connecter avec Quick Connect', 'Sign in with Quick Connect'],
   'quick.title': ['Ton code Quick Connect', 'Your Quick Connect code'],

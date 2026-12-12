@@ -663,11 +663,19 @@ function AccountSection() {
   const info = useQuery('server:info', () =>
     client.get<{ Version: string; ServerName: string }>('/System/Info/Public'),
   );
+  const quick = useQuery('server:quickconnect', () => client.quickConnectAvailable());
   return (
     <>
       <Group title={t('settings.account')}>
         <Row title={t('settings.server')} value={info.data ? `Jellyfin ${info.data.Version}` : '…'} />
         <Row title={t('settings.connection')} value={t('settings.connectionValue')} />
+        {quick.data && (
+          <Row
+            title={t('quick.authorizeRow')}
+            hint={t('quick.authorizeRowHint')}
+            onClick={() => openSheet((close) => <QuickAuthorizeSheet onClose={close} />)}
+          />
+        )}
         <Row
           title={t('settings.signOut')}
           danger
@@ -696,6 +704,69 @@ function AccountSection() {
         />
       </Group>
     </>
+  );
+}
+
+/** Autoriser un autre appareil (télé, autre client Jellyfin…) avec le code Quick Connect qu'il affiche. */
+function QuickAuthorizeSheet({ onClose }: { onClose: () => void }) {
+  const client = useClient();
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const valid = /^\d{6}$/.test(code);
+
+  const submit = async () => {
+    if (!valid || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (await client.authorizeQuickConnect(code)) {
+        toast(t('quick.authorized'));
+        onClose();
+        return;
+      }
+      setError(t('quick.authorizeFailed'));
+    } catch {
+      setError(t('quick.authorizeFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Sheet title={t('quick.authorizeTitle')} onClose={onClose}>
+      <p className="sheet__message">{t('quick.authorizeText')}</p>
+      <input
+        className="quick-code-input"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="[0-9]*"
+        maxLength={6}
+        placeholder="000000"
+        aria-label={t('quick.authorizeCode')}
+        value={code}
+        onChange={(e) => {
+          setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+          setError(null);
+        }}
+        onKeyDown={(e) => e.key === 'Enter' && void submit()}
+        autoFocus
+      />
+      <p className="quick-code-warn">{t('quick.authorizeWarn')}</p>
+      {error && (
+        <p className="quick-code-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="sheet__actions">
+        <button className="pill" onClick={onClose}>
+          {t('common.cancel')}
+        </button>
+        <button className="pill pill--primary" disabled={!valid || busy} onClick={() => void submit()}>
+          {busy ? t('quick.authorizing') : t('quick.authorize')}
+        </button>
+      </div>
+    </Sheet>
   );
 }
 

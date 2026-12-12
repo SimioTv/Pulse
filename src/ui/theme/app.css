@@ -4928,3 +4928,40 @@ html[data-keyboard] .content {
 .settings-split .settings-cat .srow__chev {
   display: none;
 }
+
+/* Quick Connect : autoriser un autre appareil */
+.quick-code-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0 10px;
+  height: 64px;
+  border-radius: calc(14px * var(--radius-k));
+  border: 2px solid transparent;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 0.35em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.quick-code-input:focus {
+  border-color: var(--accent);
+}
+.quick-code-input::placeholder {
+  color: var(--faint);
+}
+.quick-code-warn {
+  margin: 0 4px 8px;
+  font-size: var(--text-body-sm);
+  color: var(--muted);
+  line-height: 1.45;
+}
+.quick-code-error {
+  margin: 0 4px 8px;
+  font-size: var(--text-body-sm);
+  color: var(--danger);
+}

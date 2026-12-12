@@ -700,6 +700,22 @@ export class JellyfinClient {
     return r.Id;
   }
 
+  /** Quick Connect activé sur le serveur (pour autoriser un autre appareil depuis Pulse). */
+  async quickConnectAvailable(): Promise<boolean> {
+    return (await this.get<boolean>('/QuickConnect/Enabled').catch(() => false)) === true;
+  }
+
+  /**
+   * Autorise l'appareil qui affiche ce code Quick Connect : il obtient une session sur ce compte.
+   * Code à 6 chiffres uniquement ; à n'appeler qu'après une saisie et une validation explicites.
+   */
+  async authorizeQuickConnect(code: string): Promise<boolean> {
+    if (!/^\d{6}$/.test(code)) return false;
+    return (
+      (await this.post<boolean>('/QuickConnect/Authorize', undefined, { code, userId: this.session.userId })) === true
+    );
+  }
+
   /**
    * Droits sur une playlist : modifiable si on en est le propriétaire ou si elle nous est partagée en écriture
    * (Jellyfin 10.9+). Publique = visible par tous les comptes du serveur.
