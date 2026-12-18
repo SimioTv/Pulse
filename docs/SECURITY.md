@@ -211,6 +211,13 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Côté téléphone** : seuls les PC qui sont à la fois des sessions Pulse de ton compte et des appareils approuvés du profil sont proposés.
 - **Tests** : `src/core/remote/remote.test.ts` (rejeu, autre clé, autre profil, autre PC, commande trop ancienne ou altérée, formes, nettoyage du nom) et un essai téléphone + PC dans un navigateur (transfert, suivant, volume, retour sur le téléphone ; commandes standard ou falsifiées sans effet).
 
+## Audit de la 0.11.0 — extraits, recherche
+
+- **Extraits** : lus par une balise `<audio>` qui ne peut pas envoyer d’en-tête, donc le jeton est dans l’adresse (`ApiKey`), comme pour la lecture sous Windows ; nouveau sur Android, limité aux extraits lancés à la main. Adresse vers le seul serveur configuré, en HTTPS, sans redirection ni média distant ; elle peut apparaître dans les journaux du serveur Jellyfin, jamais ailleurs. Rien n’est écrit sur l’appareil.
+- **Recherche** : deux requêtes de plus vers le serveur configuré (albums et titres des artistes trouvés) ; aucun nouvel envoi de données.
+- **Genres vides** : simple filtre sur les compteurs du serveur (`Fields=ItemCounts`).
+- **Tests** : essais dans un navigateur : extrait lancé, arrêté, passage d’un extrait à l’autre ; recherche d’un artiste ; recherche gardée après un résultat, vidée par un changement d’onglet.
+
 ## Audit de la 0.10.0 — playlists, mode voiture, lecture continue
 
 - **« Ne pas déranger » en mode voiture** : nouvelle autorisation `ACCESS_NOTIFICATION_POLICY`. Elle n’est pas accordée à l’installation : Android la demande à l’utilisateur dans ses propres réglages, seulement s’il active l’option (désactivée par défaut). Pulse ne fait que passer du mode « tout » au mode prioritaire à l’ouverture du mode voiture, et revient en arrière à la fermeture **seulement** s’il a fait le changement et si le mode est toujours celui qu’il a mis (une préférence privée retient ce seul drapeau). Il ne lit ni les notifications ni les contacts, et ne modifie pas les exceptions de l’utilisateur.
@@ -276,7 +283,7 @@ Décision de l'utilisateur (11/12/2026) : l'autorisation d'appareil à appareil 
 - **Liste d'apps autorisées figée** : si Google change la clé de signature d'Android Auto, la navigation dans la bibliothèque s'arrêtera jusqu'à une mise à jour de Pulse (la lecture et les commandes continuent de fonctionner).
 - **Fichiers audio téléchargés non chiffrés** (décision 0.8.0) : rangés dans l'espace privé de l'app, jamais sauvegardés ni transférés ; ils ne révèlent rien de plus que la liste des téléchargements, elle chiffrée. Les chiffrer imposerait de tout retélécharger et coûterait de la batterie à chaque écoute.
 - **Installateur Windows non signé** : un certificat de signature de code est payant ; Windows affiche SmartScreen à la première installation. Les installateurs viennent uniquement du PC ou de la CI du dépôt privé.
-- **Jeton dans l'adresse de lecture (Windows)** : imposé par la balise audio du navigateur ; il peut apparaître dans les journaux du serveur Jellyfin (comme avec Jellyfin Web), jamais ailleurs.
+- **Jeton dans l'adresse de lecture (Windows) et des extraits (toutes plateformes)** : imposé par la balise audio du navigateur ; il peut apparaître dans les journaux du serveur Jellyfin (comme avec Jellyfin Web), jamais ailleurs.
 - **Pas d'épinglage de certificat** : il casserait le renouvellement automatique Let's Encrypt. La validation par les autorités système est conservée.
 
 ## Bonnes pratiques côté serveur (recommandées)

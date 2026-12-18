@@ -17,6 +17,46 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.0',
+    date: '2026-12-18',
+    fr: [
+      'Ajouter des titres : touche une pochette pour écouter un extrait de 30 secondes.',
+      'Recherche plus complète : les albums et titres d’un artiste apparaissent quand tu le cherches.',
+      'Ouvrir un résultat de recherche puis revenir garde ta recherche.',
+      'Plus de genres vides dans l’onglet Recherche.',
+    ],
+    en: [
+      'Add songs: tap a cover to hear a 30-second preview.',
+      'Fuller search: an artist’s albums and songs show up when you search for them.',
+      'Opening a search result and coming back keeps your search.',
+      'No more empty genres in the Search tab.',
+    ],
+    es: [
+      'Añadir canciones: toca una portada para escuchar un fragmento de 30 segundos.',
+      'Búsqueda más completa: los álbumes y canciones de un artista aparecen al buscarlo.',
+      'Abrir un resultado de búsqueda y volver conserva tu búsqueda.',
+      'Ya no hay géneros vacíos en la pestaña Buscar.',
+    ],
+    de: [
+      'Titel hinzufügen: Tippe auf ein Cover für eine 30-Sekunden-Hörprobe.',
+      'Vollständigere Suche: Alben und Titel eines Künstlers erscheinen, wenn du ihn suchst.',
+      'Ein Suchergebnis öffnen und zurückkehren behält deine Suche.',
+      'Keine leeren Genres mehr im Tab Suche.',
+    ],
+    pt: [
+      'Adicionar faixas: toca numa capa para ouvir um excerto de 30 segundos.',
+      'Pesquisa mais completa: os álbuns e faixas de um artista aparecem quando o pesquisas.',
+      'Abrir um resultado da pesquisa e voltar mantém a tua pesquisa.',
+      'Sem géneros vazios no separador Pesquisar.',
+    ],
+    it: [
+      'Aggiungi brani: tocca una copertina per ascoltare un’anteprima di 30 secondi.',
+      'Ricerca più completa: album e brani di un artista compaiono quando lo cerchi.',
+      'Aprire un risultato di ricerca e tornare indietro mantiene la ricerca.',
+      'Niente più generi vuoti nella scheda Cerca.',
+    ],
+  },
+  {
     version: '0.10.0',
     date: '2026-12-18',
     fr: [

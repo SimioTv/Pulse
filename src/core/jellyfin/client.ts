@@ -341,6 +341,27 @@ export class JellyfinClient {
     });
   }
 
+  /**
+   * Extrait d'écoute (feuille d'ajout de titres) : MP3 léger qui commence à `startMs`, lu par une balise <audio>.
+   * Même compromis que la lecture sous Windows : le jeton est dans l'adresse, vers le seul serveur configuré.
+   */
+  previewUrl(trackId: string, startMs: number) {
+    return this.url(p`/Audio/${trackId}/universal`, {
+      UserId: this.session.userId,
+      DeviceId: this.session.deviceId,
+      MaxStreamingBitrate: 128_000,
+      Container: 'mp3',
+      TranscodingContainer: 'mp3',
+      TranscodingProtocol: 'http',
+      AudioCodec: 'mp3',
+      StartTimeTicks: Math.max(0, Math.round(startMs)) * 10_000,
+      EnableRedirection: false,
+      EnableRemoteMedia: false,
+      ApiKey: this.session.token,
+      api_key: this.session.token,
+    });
+  }
+
   private staticUrl(trackId: string) {
     return this.url(p`/Audio/${trackId}/stream`, {
       static: true,
@@ -587,15 +608,59 @@ export class JellyfinClient {
   }
 
   async search(term: string) {
-    const [tracks, albums, artists] = await Promise.all([
+    const [tracks, albums, artistRes] = await Promise.all([
       this.items({ searchTerm: term, IncludeItemTypes: 'Audio', Limit: 30, Fields: TRACK_FIELDS }),
       this.items({ searchTerm: term, IncludeItemTypes: 'MusicAlbum', Limit: 20, Fields: ALBUM_FIELDS }),
-      this.artists({ search: term, limit: 15 }),
+      // Tous les artistes (pas seulement ceux d'albums) : les invités (« Kik, Rubi ») comptent aussi.
+      this.get<{ Items: Raw[] }>('/Artists', {
+        userId: this.session.userId,
+        searchTerm: term,
+        Limit: 15,
+        Fields: 'ItemCounts',
+        EnableImageTypes: 'Primary,Backdrop',
+        ImageTypeLimit: 1,
+      }),
     ]);
+    const artists = artistRes.Items.filter(hasContent).map(mapArtist);
+    // Le serveur ne cherche que dans les noms : pour « KIK », on ajoute les albums et titres des artistes
+    // dont le nom commence par la recherche, après les résultats trouvés par nom.
+    const q = term.trim().toLowerCase();
+    const ids = artists
+      .filter((a) => a.name.toLowerCase().startsWith(q))
+      .slice(0, 3)
+      .map((a) => a.id);
+    const [byAlbums, byTracks] = ids.length
+      ? await Promise.all([
+          this.items({
+            IncludeItemTypes: 'MusicAlbum',
+            AlbumArtistIds: ids.join(','),
+            SortBy: 'ProductionYear,SortName',
+            SortOrder: 'Descending',
+            Limit: 20,
+            Fields: ALBUM_FIELDS,
+          }),
+          this.items({
+            IncludeItemTypes: 'Audio',
+            ArtistIds: ids.join(','),
+            SortBy: 'PlayCount,SortName',
+            SortOrder: 'Descending',
+            Limit: 30,
+            Fields: TRACK_FIELDS,
+          }),
+        ]).catch(() => [{ Items: [] }, { Items: [] }])
+      : [{ Items: [] }, { Items: [] }];
+    const uniq = <T extends { Id?: string }>(list: T[]) => {
+      const seen = new Set<string>();
+      return list.filter((i) => !!i.Id && !seen.has(i.Id) && !!seen.add(i.Id));
+    };
     return {
-      tracks: tracks.Items.map(mapTrack),
-      albums: albums.Items.map(mapAlbum),
-      artists: artists.items,
+      tracks: uniq([...tracks.Items, ...byTracks.Items])
+        .slice(0, 40)
+        .map(mapTrack),
+      albums: uniq([...albums.Items, ...byAlbums.Items])
+        .slice(0, 30)
+        .map(mapAlbum),
+      artists,
     };
   }
 
@@ -678,8 +743,11 @@ export class JellyfinClient {
       userId: this.session.userId,
       SortBy: 'SortName',
       Limit: 300,
+      Fields: 'ItemCounts',
     });
-    return cleanGenres(r.Items.map((g) => ({ id: g.Id, name: g.Name ?? '' }))).slice(0, limit);
+    // La page d'un genre montre ses albums : un genre sans album (tag orphelin) serait une page vide.
+    const filled = r.Items.filter((g) => g.AlbumCount !== 0);
+    return cleanGenres(filled.map((g) => ({ id: g.Id, name: g.Name ?? '' }))).slice(0, limit);
   }
 
   async albumsByGenre(genreId: string, opts: { limit?: number; random?: boolean } = {}) {

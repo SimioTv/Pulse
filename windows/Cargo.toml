@@ -1,7 +1,7 @@
 # Pulse pour Windows : coquille Tauri autour de l'interface commune (dossier ../src).
 [package]
 name = "pulse"
-version = "0.10.0"
+version = "0.11.0"
 description = "Pulse — lecteur de musique pour Jellyfin"
 authors = ["SimioTv"]
 license = "LicenseRef-Proprietary"

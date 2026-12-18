@@ -19,7 +19,9 @@ import {
   IconEdit,
   IconGlobe,
   IconLock,
+  IconPause,
   IconPin,
+  IconPlay,
   IconPlaylistAdd,
   IconPlayNext,
   IconPlus,
@@ -206,6 +208,50 @@ function AddTracks({ playlist, existing, onClose }: { playlist: Playlist; existi
   const [count, setCount] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const player = usePlayer();
+  const playerRef = useRef(player);
+  playerRef.current = player;
+
+  // Extrait de 30 s pris vers le tiers du titre ; la lecture en cours est mise en pause puis reprend.
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const preview = useRef<{ audio: HTMLAudioElement; timer: number; resume: boolean } | null>(null);
+  const stopPreview = () => {
+    const pv = preview.current;
+    if (!pv) return;
+    preview.current = null;
+    clearTimeout(pv.timer);
+    pv.audio.pause();
+    pv.audio.removeAttribute('src');
+    setPreviewId(null);
+    if (pv.resume && !playerRef.current.isPlaying) void playerRef.current.toggle();
+  };
+  const togglePreview = (tr: Track) => {
+    const same = preview.current && previewId === tr.id;
+    const resume = preview.current?.resume ?? false;
+    if (preview.current) {
+      preview.current.resume = false;
+      stopPreview();
+    }
+    if (same) {
+      if (resume && !playerRef.current.isPlaying) void playerRef.current.toggle();
+      return;
+    }
+    const wasPlaying = resume || playerRef.current.isPlaying;
+    if (playerRef.current.isPlaying) void playerRef.current.toggle();
+    const dur = tr.durationMs || 0;
+    const audio = new Audio(client.previewUrl(tr.id, dur > 60_000 ? dur * 0.3 : 0));
+    const pv = { audio, timer: window.setTimeout(stopPreview, 30_000), resume: wasPlaying };
+    preview.current = pv;
+    audio.addEventListener('ended', stopPreview);
+    audio.addEventListener('error', () => {
+      stopPreview();
+      toast(t('playlist.previewError'));
+    });
+    void audio.play().catch(() => undefined);
+    setPreviewId(tr.id);
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => stopPreview, []);
 
   useEffect(() => {
     const id = setTimeout(() => setQuery(term.trim()), 300);
@@ -395,7 +441,18 @@ function AddTracks({ playlist, existing, onClose }: { playlist: Playlist; existi
                 const done = added.has(tr.id);
                 return (
                   <div key={tr.id} className="add-tracks__row">
-                    <Cover src={client.imageUrl(tr.imageId, tr.imageTag, 120)} className="cover--sm" />
+                    <button
+                      className={`add-tracks__preview ${previewId === tr.id ? 'is-playing' : ''}`}
+                      onClick={() => togglePreview(tr)}
+                      aria-label={
+                        previewId === tr.id ? t('playlist.previewStop') : t('playlist.preview', { title: tr.title })
+                      }
+                    >
+                      <Cover src={client.imageUrl(tr.imageId, tr.imageTag, 120)} className="cover--sm" />
+                      <span className="add-tracks__preview-icon">
+                        {previewId === tr.id ? <IconPause size={18} /> : <IconPlay size={18} />}
+                      </span>
+                    </button>
                     <span className="sheet__titles">
                       <strong>{tr.title}</strong>
                       <span>{tr.artist}</span>

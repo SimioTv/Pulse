@@ -2,6 +2,26 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.11.0] — pré-version en test
+
+### Ajouté
+
+- **Extraits dans « Ajouter des titres »** : toucher la pochette d’un titre lance un extrait de 30 s pris vers le tiers du morceau (ou depuis le début s’il dure moins d’une minute). La musique en cours se met en pause puis reprend à la fin de l’extrait, quand on le coupe ou qu’on ferme la feuille.
+
+### Modifié
+
+- **Recherche plus complète** : en cherchant un artiste (« KIK »), ses albums et ses titres les plus écoutés s’ajoutent aux résultats trouvés par nom. Les artistes invités (« Kik, Rubi ») sont aussi trouvés.
+- **Recherche gardée en ouvrant un résultat** : ouvrir un album ou un artiste puis revenir garde la saisie ; passer par un autre onglet la vide.
+
+### Corrigé
+
+- Onglet Recherche : les genres sans aucun album (tags orphelins) n’apparaissent plus ; ils ouvraient une page vide.
+- Recherche : les artistes sans aucun album ni titre sont retirés des résultats.
+
+### Sécurité
+
+- Audit dans `docs/SECURITY.md` (adresse des extraits).
+
 ## [0.10.0] — pré-version en test
 
 ### Ajouté

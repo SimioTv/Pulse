@@ -4756,6 +4756,26 @@ html[data-keyboard] .content {
   flex: 1;
   min-width: 0;
 }
+.add-tracks__preview {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: calc(8px * var(--radius-k));
+  overflow: hidden;
+}
+.add-tracks__preview-icon {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0.85;
+}
+.add-tracks__preview.is-playing .add-tracks__preview-icon {
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 1;
+}
 .add-tracks__row--btn {
   width: 100%;
   text-align: start;
