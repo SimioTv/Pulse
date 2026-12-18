@@ -1,6 +1,6 @@
 import type { JellyfinClient } from '../core/jellyfin/client';
 import type { Album, Artist, Playlist } from '../core/jellyfin/types';
-import { openedAt } from '../state/settings';
+import { hiddenPlaylists, openedAt } from '../state/settings';
 import { locale, t } from '../i18n';
 
 /**
@@ -23,7 +23,13 @@ export async function loadMyLibrary(client: JellyfinClient): Promise<LibraryData
     client.favoriteArtists(),
     client.tracks({ favorites: true, limit: 1 }),
   ]);
-  return { playlists, albums: albums.items, artists, likedCount: liked.total };
+  const hidden = new Set(hiddenPlaylists());
+  return {
+    playlists: playlists.filter((p) => !hidden.has(p.id)),
+    albums: albums.items,
+    artists,
+    likedCount: liked.total,
+  };
 }
 
 /** Élément affiché dans la bibliothèque (liste ou grille). */

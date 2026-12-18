@@ -12,8 +12,12 @@ import { genreKey } from './jellyfin/client';
 export interface Taste {
   genres: Map<string, number>;
   albums: Map<string, number>;
+  /** Artistes des titres aimés ou très écoutés (jamais négatif : un « je n'aime pas » ne vise pas l'artiste). */
+  artists: Map<string, number>;
   disliked: Set<string>;
 }
+
+const artistKey = (tr: Track) => (tr.artistId ?? tr.artist ?? '').toLowerCase() || undefined;
 
 export interface TasteInput {
   liked: Track[];
@@ -34,6 +38,7 @@ function add(map: Map<string, number>, key: string | undefined, v: number) {
 export function buildTaste({ liked, disliked, played, excluded }: TasteInput): Taste {
   const genres = new Map<string, number>();
   const albums = new Map<string, number>();
+  const artists = new Map<string, number>();
   const dislikedIds = new Set<string>();
   for (const tr of played) {
     if (excluded.has(tr.id)) continue;
@@ -41,11 +46,13 @@ export function buildTaste({ liked, disliked, played, excluded }: TasteInput): T
     const w = Math.log2(1 + (tr.playCount ?? 0));
     for (const g of tr.genres ?? []) add(genres, genreKey(g), w / 2);
     add(albums, tr.albumId, w / 2);
+    add(artists, artistKey(tr), w / 4);
   }
   for (const tr of liked) {
     if (excluded.has(tr.id)) continue;
     for (const g of tr.genres ?? []) add(genres, genreKey(g), LIKE);
     add(albums, tr.albumId, LIKE);
+    add(artists, artistKey(tr), LIKE / 2);
   }
   for (const tr of disliked) {
     dislikedIds.add(tr.id);
@@ -53,7 +60,7 @@ export function buildTaste({ liked, disliked, played, excluded }: TasteInput): T
     for (const g of tr.genres ?? []) add(genres, genreKey(g), DISLIKE_GENRE);
     add(albums, tr.albumId, DISLIKE_ALBUM);
   }
-  return { genres, albums, disliked: dislikedIds };
+  return { genres, albums, artists, disliked: dislikedIds };
 }
 
 /** Note d'un titre : moyenne des genres + album. −∞ pour un titre « je n'aime pas ». */
@@ -62,7 +69,36 @@ export function scoreTrack(taste: Taste, tr: Track, isDisliked?: (tr: Track) => 
   if (isDisliked ? isDisliked(tr) : taste.disliked.has(tr.id) || tr.disliked) return -Infinity;
   const gs = (tr.genres ?? []).map((g) => taste.genres.get(genreKey(g)) ?? 0);
   const genre = gs.length ? gs.reduce((a, b) => a + b, 0) / gs.length : 0;
-  return genre + (tr.albumId ? (taste.albums.get(tr.albumId) ?? 0) : 0);
+  const artist = taste.artists?.get(artistKey(tr) ?? '') ?? 0;
+  return genre + (tr.albumId ? (taste.albums.get(tr.albumId) ?? 0) : 0) + artist / 2;
+}
+
+/**
+ * Ce qui a été lancé volontairement (album, playlist, titre) : sert de repère à la lecture continue,
+ * surtout quand l'historique est mince.
+ */
+export interface SessionContext {
+  /** Part de chaque genre dans ce qui a été lancé (0 à 1). */
+  genres: Map<string, number>;
+  artists: Set<string>;
+}
+
+export function sessionContext(tracks: Track[]): SessionContext {
+  const genres = new Map<string, number>();
+  const artists = new Set<string>();
+  for (const tr of tracks) {
+    for (const g of tr.genres ?? []) add(genres, genreKey(g), 1 / Math.max(1, tracks.length));
+    const a = artistKey(tr);
+    if (a) artists.add(a);
+  }
+  return { genres, artists };
+}
+
+/** Ressemblance avec ce qui a été lancé : genres partagés, puis même artiste. */
+export function contextScore(ctx: SessionContext, tr: Track): number {
+  const gs = (tr.genres ?? []).map((g) => ctx.genres.get(genreKey(g)) ?? 0);
+  const genre = gs.length ? gs.reduce((a, b) => a + b, 0) / gs.length : 0;
+  return genre * 4 + (ctx.artists.has(artistKey(tr) ?? '') ? 1.5 : 0);
 }
 
 /**
@@ -72,7 +108,14 @@ export function scoreTrack(taste: Taste, tr: Track, isDisliked?: (tr: Track) => 
 export function rankSuggestions(
   taste: Taste | null,
   tracks: Track[],
-  opts: { random?: () => number; perAlbum?: number; jitter?: number; isDisliked?: (tr: Track) => boolean } = {},
+  opts: {
+    random?: () => number;
+    perAlbum?: number;
+    jitter?: number;
+    isDisliked?: (tr: Track) => boolean;
+    /** Repère de la lecture continue (ce qui a été lancé). */
+    context?: SessionContext;
+  } = {},
 ): Track[] {
   const random = opts.random ?? Math.random;
   const jitter = opts.jitter ?? 2;
@@ -80,7 +123,8 @@ export function rankSuggestions(
   const scored = tracks
     .map((tr) => {
       const dis = opts.isDisliked ? opts.isDisliked(tr) : !!tr.disliked || !!taste?.disliked.has(tr.id);
-      return { tr, s: dis ? -Infinity : taste ? scoreTrack(taste, tr, () => false) : 0 };
+      const base = taste ? scoreTrack(taste, tr, () => false) : 0;
+      return { tr, s: dis ? -Infinity : base + (opts.context ? contextScore(opts.context, tr) : 0) };
     })
     .filter((x) => x.s !== -Infinity)
     .map((x) => ({ tr: x.tr, s: x.s + random() * jitter }))

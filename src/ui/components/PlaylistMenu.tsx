@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Playlist, Track } from '../../core/jellyfin/types';
+import type { Album, Playlist, Track } from '../../core/jellyfin/types';
 import { useClient } from '../../state/auth';
 import { refetch, useQuery } from '../../state/cache';
 import { isDisliked } from '../../state/likes';
 import { usePlayer } from '../../state/player';
 import { togglePin, usePins } from '../../state/settings';
 import { toast } from '../../state/toast';
-import { t } from '../../i18n';
+import { t, type MessageKey } from '../../i18n';
+import { usePaged } from '../usePaged';
 import { LIBRARY_KEY } from '../libraryItems';
 import { pushOverlay } from '../overlays';
 import { goBack, navigate } from '../router';
 import { Cover } from './Cover';
 import {
+  IconBack,
   IconCheck,
+  IconChevronRight,
   IconEdit,
   IconGlobe,
   IconLock,
@@ -129,7 +132,7 @@ function PlaylistMenu({ playlist, tracks, onClose }: { playlist: Playlist; track
         </button>
       )}
       {access?.canEdit && (
-        <button className="sheet__item sheet__item--danger" onClick={later(() => confirmDelete(playlist))}>
+        <button className="sheet__item sheet__item--danger" onClick={later(() => confirmDeletePlaylist(playlist))}>
           <IconTrash /> {t('playlist.delete')}
         </button>
       )}
@@ -137,11 +140,20 @@ function PlaylistMenu({ playlist, tracks, onClose }: { playlist: Playlist; track
   );
 }
 
-function confirmDelete(playlist: Playlist) {
-  openSheet((close) => <DeletePlaylist playlist={playlist} onClose={close} />);
+/** Confirmation, puis suppression ; `back` : revenir en arrière (depuis la page de la playlist). */
+export function confirmDeletePlaylist(playlist: Pick<Playlist, 'id' | 'name'>, back = true) {
+  openSheet((close) => <DeletePlaylist playlist={playlist} back={back} onClose={close} />);
 }
 
-function DeletePlaylist({ playlist, onClose }: { playlist: Playlist; onClose: () => void }) {
+function DeletePlaylist({
+  playlist,
+  back,
+  onClose,
+}: {
+  playlist: Pick<Playlist, 'id' | 'name'>;
+  back: boolean;
+  onClose: () => void;
+}) {
   const client = useClient();
   return (
     <ConfirmSheet
@@ -156,7 +168,7 @@ function DeletePlaylist({ playlist, onClose }: { playlist: Playlist; onClose: ()
             await client.deletePlaylist(playlist.id);
             refresh(playlist.id);
             toast(t('playlist.deleted'));
-            goBack();
+            if (back) goBack();
           } catch {
             toast(t('playlist.deleteError'));
           }
@@ -172,13 +184,28 @@ export function openAddTracks(playlist: Playlist, tracks: Track[]) {
   openSheet((close) => <AddTracks playlist={playlist} existing={tracks} onClose={close} />);
 }
 
+type AddSource = 'recent' | 'suggest' | 'liked' | 'albums';
+const ADD_SOURCES: { id: AddSource; label: MessageKey }[] = [
+  { id: 'recent', label: 'playlist.addRecent' },
+  { id: 'suggest', label: 'playlist.addSuggest' },
+  { id: 'liked', label: 'playlist.addLiked' },
+  { id: 'albums', label: 'playlist.addAlbums' },
+];
+
+/**
+ * Ajouter des titres à une playlist, façon Spotify : écoutés récemment (par défaut), suggestions, titres likés,
+ * albums (un album s'ajoute en entier ou titre par titre) ; défilement sans fin ; recherche par-dessus tout.
+ */
 function AddTracks({ playlist, existing, onClose }: { playlist: Playlist; existing: Track[]; onClose: () => void }) {
   const client = useClient();
   const [term, setTerm] = useState('');
   const [query, setQuery] = useState('');
-  const [added, setAdded] = useState<Set<string>>(() => new Set());
+  const [source, setSource] = useState<AddSource>('recent');
+  const [album, setAlbum] = useState<Album | null>(null);
+  const [added, setAdded] = useState<Set<string>>(() => new Set(existing.map((tr) => tr.id)));
+  const [count, setCount] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
-  const inPlaylist = useMemo(() => new Set(existing.map((tr) => tr.id)), [existing]);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const id = setTimeout(() => setQuery(term.trim()), 300);
@@ -186,28 +213,71 @@ function AddTracks({ playlist, existing, onClose }: { playlist: Playlist; existi
   }, [term]);
 
   // Suggestions : mix Jellyfin à partir de la playlist (ou de son premier titre), sans les titres « je n'aime pas ».
-  const suggestions = useQuery(`playlist-suggest:${playlist.id}`, async () => {
-    const seed = existing.length ? playlist.id : null;
-    const mix = seed
-      ? await client.instantMix(seed, 60).catch(() => client.instantMix(existing[0].id, 60))
-      : await client.randomTracks(40);
-    return mix.filter((tr) => !isDisliked(tr.id, tr.disliked));
-  });
+  const suggestions = useQuery(
+    source === 'suggest' ? `playlist-suggest:${playlist.id}` : 'playlist-suggest:',
+    async () => {
+      if (source !== 'suggest') return [];
+      const mix = existing.length
+        ? await client.instantMix(playlist.id, 80).catch(() => client.instantMix(existing[0].id, 80))
+        : await client.randomTracks(60);
+      return mix.filter((tr) => !isDisliked(tr.id, tr.disliked));
+    },
+  );
   const results = useQuery(query ? `playlist-search:${query}` : 'playlist-search:', async () =>
     query ? (await client.search(query)).tracks : [],
   );
+  // Même clé et même forme que la page Album : le cache est partagé.
+  const albumData = useQuery(album ? `album:${album.id}` : 'add-album:', async () =>
+    album ? client.album(album.id) : { album: null, tracks: [] as Track[] },
+  );
+  const albumTracks = { data: albumData.data?.tracks };
+  const root = () => listRef.current;
+  const recent = usePaged<Track>(
+    source === 'recent' && !query ? 'add:recent' : 'add:off',
+    (start) =>
+      source === 'recent' && !query
+        ? client.tracks({ sort: 'DatePlayed', order: 'Descending', played: true, start, limit: 50 })
+        : Promise.resolve({ items: [], total: 0 }),
+    root,
+  );
+  const liked = usePaged<Track>(
+    source === 'liked' && !query ? 'add:liked' : 'add:off',
+    (start) =>
+      source === 'liked' && !query
+        ? client.tracks({ favorites: true, sort: 'DateCreated', order: 'Descending', start, limit: 50 })
+        : Promise.resolve({ items: [], total: 0 }),
+    root,
+  );
+  const albums = usePaged<Album>(
+    source === 'albums' && !query ? 'add:albums' : 'add:off',
+    (start) =>
+      source === 'albums' && !query
+        ? client.albums({ sort: 'recent', start, limit: 40 })
+        : Promise.resolve({ items: [], total: 0 }),
+    root,
+  );
 
-  const list = useMemo(() => {
-    const src = query ? results.data : suggestions.data;
+  const tracks: Track[] | null = useMemo(() => {
+    const src = query
+      ? results.data
+      : album
+        ? albumTracks.data
+        : source === 'recent'
+          ? recent.items
+          : source === 'liked'
+            ? liked.items
+            : source === 'suggest'
+              ? suggestions.data
+              : [];
     if (!src) return null;
     const seen = new Set<string>();
-    return src.filter((tr) => !inPlaylist.has(tr.id) && !seen.has(tr.id) && seen.add(tr.id));
-  }, [query, results.data, suggestions.data, inPlaylist]);
+    return src.filter((tr) => !seen.has(tr.id) && !!seen.add(tr.id));
+  }, [query, results.data, album, albumTracks.data, source, recent.items, liked.items, suggestions.data]);
 
-  const addedRef = useRef(added);
-  addedRef.current = added;
+  const countRef = useRef(count);
+  countRef.current = count;
   const close = () => {
-    if (addedRef.current.size) {
+    if (countRef.current) {
       refetch(`playlist:${playlist.id}`);
       refetch(LIBRARY_KEY);
       refetch('playlists');
@@ -215,22 +285,44 @@ function AddTracks({ playlist, existing, onClose }: { playlist: Playlist; existi
     onClose();
   };
 
-  // Retour Android : ferme la feuille.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => pushOverlay(close), []);
 
-  const add = async (tr: Track) => {
-    if (added.has(tr.id) || busy) return;
-    setBusy(tr.id);
+  const add = async (list: Track[]) => {
+    const todo = list.filter((tr) => !added.has(tr.id) && !isDisliked(tr.id, tr.disliked));
+    if (!todo.length || busy) return;
+    setBusy(todo.length === 1 ? todo[0].id : 'all');
     try {
-      await client.addToPlaylist(playlist.id, [tr.id]);
-      setAdded((s) => new Set(s).add(tr.id));
+      await client.addToPlaylist(
+        playlist.id,
+        todo.map((tr) => tr.id),
+      );
+      setAdded((s) => {
+        const n = new Set(s);
+        todo.forEach((tr) => n.add(tr.id));
+        return n;
+      });
+      setCount((c) => c + todo.length);
+      if (todo.length > 1) toast(t('playlist.addedN', { n: todo.length }));
     } catch {
       toast(t('playlist.addError'));
     } finally {
       setBusy(null);
     }
   };
+
+  const paged =
+    !query && !album
+      ? source === 'recent'
+        ? recent
+        : source === 'liked'
+          ? liked
+          : source === 'albums'
+            ? albums
+            : null
+      : null;
+  const showAlbums = !query && !album && source === 'albums';
+  const left = album ? (albumTracks.data ?? []).filter((tr) => !added.has(tr.id)) : [];
 
   return (
     <div className="sheet-backdrop" onClick={close}>
@@ -257,32 +349,77 @@ function AddTracks({ playlist, existing, onClose }: { playlist: Playlist; existi
             enterKeyHint="search"
           />
         </label>
-        {!query && <span className="add-tracks__label">{t('playlist.suggestions')}</span>}
-        <div className="add-tracks__list">
-          {list === null && <span className="spinner" />}
-          {list?.length === 0 && (
-            <p className="sheet__message">{query ? t('search.noResults', { term: query }) : t('car.empty')}</p>
-          )}
-          {list?.map((tr) => {
-            const done = added.has(tr.id);
-            return (
-              <div key={tr.id} className="add-tracks__row">
-                <Cover src={client.imageUrl(tr.imageId, tr.imageTag, 120)} className="cover--sm" />
-                <span className="sheet__titles">
-                  <strong>{tr.title}</strong>
-                  <span>{tr.artist}</span>
-                </span>
-                <button
-                  className={`add-tracks__btn ${done ? 'is-done' : ''}`}
-                  onClick={() => void add(tr)}
-                  disabled={busy === tr.id}
-                  aria-label={done ? t('playlist.added', { title: tr.title }) : t('playlist.add', { title: tr.title })}
-                >
-                  {done ? <IconCheck size={18} /> : <IconPlus size={18} />}
+        {!query && !album && (
+          <div className="chips add-tracks__chips">
+            {ADD_SOURCES.map((s) => (
+              <button
+                key={s.id}
+                className={`chip ${source === s.id ? 'is-active' : ''}`}
+                onClick={() => {
+                  setSource(s.id);
+                  listRef.current?.scrollTo({ top: 0 });
+                }}
+              >
+                {t(s.label)}
+              </button>
+            ))}
+          </div>
+        )}
+        {album && !query && (
+          <div className="add-tracks__album">
+            <button className="icon-btn" onClick={() => setAlbum(null)} aria-label={t('common.back')}>
+              <IconBack size={22} />
+            </button>
+            <span className="sheet__titles">
+              <strong>{album.name}</strong>
+              <span>{album.artist}</span>
+            </span>
+            <button className="pill pill--small" disabled={!left.length || !!busy} onClick={() => void add(left)}>
+              {left.length ? t('playlist.addAll', { n: left.length }) : t('playlist.allAdded')}
+            </button>
+          </div>
+        )}
+        <div className="add-tracks__list" ref={listRef}>
+          {showAlbums
+            ? albums.items.map((al) => (
+                <button key={al.id} className="add-tracks__row add-tracks__row--btn" onClick={() => setAlbum(al)}>
+                  <Cover src={client.imageUrl(al.id, al.imageTag, 120)} className="cover--sm" />
+                  <span className="sheet__titles">
+                    <strong>{al.name}</strong>
+                    <span>{al.artist}</span>
+                  </span>
+                  <IconChevronRight size={20} />
                 </button>
-              </div>
-            );
-          })}
+              ))
+            : tracks?.map((tr) => {
+                const done = added.has(tr.id);
+                return (
+                  <div key={tr.id} className="add-tracks__row">
+                    <Cover src={client.imageUrl(tr.imageId, tr.imageTag, 120)} className="cover--sm" />
+                    <span className="sheet__titles">
+                      <strong>{tr.title}</strong>
+                      <span>{tr.artist}</span>
+                    </span>
+                    <button
+                      className={`add-tracks__btn ${done ? 'is-done' : ''}`}
+                      onClick={() => void add([tr])}
+                      disabled={done || busy === tr.id}
+                      aria-label={
+                        done ? t('playlist.added', { title: tr.title }) : t('playlist.add', { title: tr.title })
+                      }
+                    >
+                      {done ? <IconCheck size={18} /> : <IconPlus size={18} />}
+                    </button>
+                  </div>
+                );
+              })}
+          {(tracks === null || paged?.loading) && <span className="spinner" />}
+          {!paged?.loading && tracks?.length === 0 && !showAlbums && (
+            <p className="sheet__message">
+              {query ? t('search.noResults', { term: query }) : t('playlist.addNothing')}
+            </p>
+          )}
+          {paged && <div ref={paged.sentinel} className="sentinel" />}
         </div>
       </div>
     </div>

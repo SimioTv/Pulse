@@ -211,6 +211,15 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Côté téléphone** : seuls les PC qui sont à la fois des sessions Pulse de ton compte et des appareils approuvés du profil sont proposés.
 - **Tests** : `src/core/remote/remote.test.ts` (rejeu, autre clé, autre profil, autre PC, commande trop ancienne ou altérée, formes, nettoyage du nom) et un essai téléphone + PC dans un navigateur (transfert, suivant, volume, retour sur le téléphone ; commandes standard ou falsifiées sans effet).
 
+## Audit de la 0.10.0 — playlists, mode voiture, lecture continue
+
+- **« Ne pas déranger » en mode voiture** : nouvelle autorisation `ACCESS_NOTIFICATION_POLICY`. Elle n’est pas accordée à l’installation : Android la demande à l’utilisateur dans ses propres réglages, seulement s’il active l’option (désactivée par défaut). Pulse ne fait que passer du mode « tout » au mode prioritaire à l’ouverture du mode voiture, et revient en arrière à la fermeture **seulement** s’il a fait le changement et si le mode est toujours celui qu’il a mis (une préférence privée retient ce seul drapeau). Il ne lit ni les notifications ni les contacts, et ne modifie pas les exceptions de l’utilisateur.
+- **Playlists masquées** : liste d’identifiants Jellyfin rangée dans le coffre chiffré de l’appareil, jamais envoyée (ni au serveur ni dans le profil synchronisé). Masquer ne supprime rien. La suppression n’est proposée que si le serveur dit que la playlist est modifiable ; c’est lui qui vérifie les droits.
+- **Ajouter des titres** : requêtes habituelles vers le seul serveur configuré (`/Items` triés par date d’écoute, likés, albums), page par page ; rien n’est gardé hors du cache mémoire.
+- **Lecture continue** : calcul sur l’appareil uniquement, à partir du profil de goûts déjà chiffré ; requêtes `InstantMix` et `/Items?Ids=` vers le serveur configuré.
+- **Artistes sans contenu** : simple filtre côté app sur les compteurs renvoyés par le serveur (`Fields=ItemCounts`).
+- **Tests** : `src/core/taste.test.ts` (classement par contexte, artiste aimé) ; essais dans un navigateur : feuille d’ajout (4 sources, défilement, album entier), masquer puis réafficher une playlist, Réglages défilés, remise à zéro des onglets, dans les 4 thèmes et les 6 langues.
+
 ## Audit de la 0.9.5 — Quick Connect, assombrissement de nuit, Android Auto
 
 - **Autoriser un appareil (Quick Connect)** : donne à l’appareil qui affiche le code une session sur **ton** compte Jellyfin ; c’est le geste le plus sensible de la version. Garde-fous : action manuelle uniquement (aucun lien, aucune notification ne peut la déclencher), code de 6 chiffres vérifié avant envoi (`^\d{6}$`), requête `POST /QuickConnect/Authorize?code&userId` vers le seul serveur configuré avec le jeton habituel, sans redirection ; avertissement explicite contre les codes dictés par un tiers ; c’est le serveur qui vérifie le code et son expiration. La ligne n’apparaît que si `/QuickConnect/Enabled` répond `true`. L’appareil autorisé se retire depuis Jellyfin (Tableau de bord › Appareils), comme pour Jellyfin Web.

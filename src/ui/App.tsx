@@ -37,7 +37,7 @@ import { SearchPage } from './pages/Search';
 import { SettingsPage } from './pages/Settings';
 import { AppearancePage } from './pages/Appearance';
 import { LicensesPage } from './pages/Licenses';
-import { goBack, parse, useHash, type Route } from './router';
+import { goBack, parse, scrollPositions, useHash, type Route } from './router';
 import { AuthProvider, useAuth } from '../state/auth';
 import { initDownloads } from '../state/downloads';
 import { PlayerProvider, usePlayer } from '../state/player';
@@ -88,8 +88,6 @@ function Toast() {
     </div>
   );
 }
-
-const scrollPositions = new Map<string, number>();
 
 function Shell() {
   const hash = useHash();

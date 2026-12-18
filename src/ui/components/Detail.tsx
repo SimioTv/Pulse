@@ -32,6 +32,9 @@ export function TopBar({
     // Page à simple titre (.page-head) : la barre devient opaque pendant que ce titre passe dessous, pour
     // que rien ne défile sous une barre transparente. Page avec grande image : après 180 px.
     const head = node.parentElement?.querySelector<HTMLElement>(':scope > .page-head h1');
+    // Sur ces pages, la barre prend le fond de la page (pas celui des cartes) et un filet la sépare du contenu :
+    // sinon la première carte qui passe dessous se confond avec elle.
+    if (head) node.classList.add('topbar--head');
     const update = () => {
       frame = 0;
       let solid: number;

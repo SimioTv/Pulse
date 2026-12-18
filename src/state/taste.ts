@@ -1,6 +1,6 @@
-import type { JellyfinClient } from '../core/jellyfin/client';
+import { genreKey, type JellyfinClient } from '../core/jellyfin/client';
 import type { Track } from '../core/jellyfin/types';
-import { buildTaste, rankSuggestions, type Taste } from '../core/taste';
+import { buildTaste, rankSuggestions, sessionContext, type Taste } from '../core/taste';
 import { isFavorite } from './favorites';
 import { excludedIds, isDisliked, onLikesChange } from './likes';
 
@@ -107,6 +107,51 @@ export async function suggest(client: JellyfinClient, tracks: Track[], limit?: n
     isDisliked: (tr) => isDisliked(tr.id, tr.disliked || disliked.has(tr.id)),
   });
   return limit ? out.slice(0, limit) : out;
+}
+
+/**
+ * Lecture continue : titres à enchaîner après ce qui a été lancé volontairement (`launched`, dans l'ordre).
+ * Candidats : mix Jellyfin du dernier titre et d'un autre titre lancé, plus des titres aimés du même style.
+ * Classement : goûts (aimés, écoutes, artistes) + ressemblance avec ce qui a été lancé ; sans historique,
+ * seule la ressemblance compte. Jamais un titre « je n'aime pas », exclu ou déjà dans la file.
+ */
+export async function continuation(
+  client: JellyfinClient,
+  launched: Track[],
+  exclude: Set<string>,
+  limit = 20,
+): Promise<Track[]> {
+  const cur = launched[launched.length - 1];
+  if (!cur) return [];
+  const others = launched.slice(0, -1);
+  const seed2 = others.length ? others[Math.floor(Math.random() * others.length)] : undefined;
+  const [t, a, b] = await Promise.all([
+    ensureTaste(client),
+    client.instantMix(cur.id, 60),
+    seed2 ? client.instantMix(seed2.id, 40).catch(() => [] as Track[]) : Promise.resolve([] as Track[]),
+  ]);
+  const ctx = sessionContext(launched);
+  // Titres aimés qui partagent un genre ou l'artiste de ce qui a été lancé (complétés pour la lecture).
+  const likedIds = (sources?.liked ?? [])
+    .filter((tr) => !exclude.has(tr.id) && isFavorite(tr.id, true))
+    .filter(
+      (tr) =>
+        ctx.artists.has((tr.artistId ?? tr.artist ?? '').toLowerCase()) ||
+        (tr.genres ?? []).some((g) => ctx.genres.has(genreKey(g))),
+    )
+    .slice(0, 12)
+    .map((tr) => tr.id);
+  const liked = likedIds.length ? await client.tracksByIds(likedIds).catch(() => [] as Track[]) : [];
+  const excluded = excludedIds();
+  const seen = new Set<string>();
+  const pool = [...a, ...b, ...liked].filter(
+    (tr) => !exclude.has(tr.id) && !excluded.has(tr.id) && !seen.has(tr.id) && !!seen.add(tr.id),
+  );
+  const disliked = new Set(t?.disliked ?? []);
+  return rankSuggestions(t, pool, {
+    context: ctx,
+    isDisliked: (tr) => isDisliked(tr.id, tr.disliked || disliked.has(tr.id)),
+  }).slice(0, limit);
 }
 
 export function resetTaste() {

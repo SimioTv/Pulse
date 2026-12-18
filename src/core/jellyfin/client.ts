@@ -220,6 +220,9 @@ export function mapAlbum(i: Raw): Album {
   };
 }
 
+/** Artiste resté dans la base sans aucun album ni titre (albums supprimés, tag orphelin) : on ne l'affiche pas. */
+const hasContent = (i: Raw) => !(i.SongCount === 0 && i.AlbumCount === 0);
+
 export function mapArtist(i: Raw): Artist {
   return {
     id: i.Id,
@@ -473,11 +476,11 @@ export class JellyfinClient {
       StartIndex: opts.start ?? 0,
       Limit: opts.limit ?? 80,
       searchTerm: opts.search,
-      Fields: 'ChildCount',
+      Fields: 'ChildCount,ItemCounts',
       EnableImageTypes: 'Primary,Backdrop',
       ImageTypeLimit: 1,
     });
-    return { items: r.Items.map(mapArtist), total: r.TotalRecordCount };
+    return { items: r.Items.filter(hasContent).map(mapArtist), total: r.TotalRecordCount };
   }
 
   async artist(id: string) {
@@ -659,10 +662,13 @@ export class JellyfinClient {
       userId: this.session.userId,
       IsFavorite: true,
       SortBy: 'SortName',
+      Fields: 'ItemCounts',
       EnableImageTypes: 'Primary',
       ImageTypeLimit: 1,
     });
-    return r.Items.map(mapArtist).filter((a) => a.isFavorite !== false);
+    return r.Items.filter(hasContent)
+      .map(mapArtist)
+      .filter((a) => a.isFavorite !== false);
   }
 
   /* ------------------------------------------------------------ genres */

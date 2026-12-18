@@ -1,6 +1,7 @@
 import { useHiddenIn } from '../../state/likes';
 import { Fragment, useEffect } from 'react';
-import { CollectionDownloadButton } from '../components/Actions';
+import { CollectionDownloadButton, openAddToPlaylist } from '../components/Actions';
+import { IconPlaylistAdd } from '../components/Icons';
 import { ActionRow, DetailHero, ErrorPage, LoadingPage } from '../components/Detail';
 import { FavoriteButton } from '../components/TrackMenu';
 import { TrackRow } from '../components/TrackRow';
@@ -77,6 +78,14 @@ export function AlbumPage({ id }: { id: string }) {
               }}
               tracks={tracks}
             />
+            <button
+              className="icon-btn"
+              aria-label={t('album.addToPlaylist')}
+              title={t('album.addToPlaylist')}
+              onClick={() => openAddToPlaylist(tracks)}
+            >
+              <IconPlaylistAdd size={26} />
+            </button>
           </>
         }
       />

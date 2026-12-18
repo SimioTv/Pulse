@@ -18,6 +18,9 @@ interface PulseSystemPlugin {
   setWindowColor(opts: { color: string }): Promise<void>;
   keepScreenOn(opts: { on: boolean }): Promise<void>;
   setWindowBrightness(opts: { value: number }): Promise<void>;
+  focusAccess(): Promise<{ granted: boolean }>;
+  openFocusSettings(): Promise<void>;
+  carFocus(opts: { on: boolean }): Promise<{ granted: boolean }>;
   addListener(event: 'change', cb: (info: SystemInfo) => void): Promise<PluginListenerHandle>;
 }
 
@@ -38,6 +41,13 @@ class PulseSystemWeb implements PulseSystemPlugin {
   private busy = false;
   async setWindowBrightness() {
     /* pas d'équivalent sur Windows ni dans le navigateur : le voile sombre de l'interface suffit */
+  }
+  async focusAccess() {
+    return { granted: false };
+  }
+  async openFocusSettings() {}
+  async carFocus() {
+    return { granted: false };
   }
   async keepScreenOn({ on }: { on: boolean }) {
     this.want = on;
@@ -125,4 +135,19 @@ export function setWindowBrightness(value: number) {
 
 export function keepScreenOn(on: boolean) {
   void PulseSystem.keepScreenOn({ on }).catch(() => undefined);
+}
+
+/** Mode voiture : « Ne pas déranger » (Android). Sans l'accès donné par l'utilisateur, ne fait rien. */
+export function setCarFocus(on: boolean) {
+  void PulseSystem.carFocus({ on }).catch(() => undefined);
+}
+
+export function focusAccess(): Promise<boolean> {
+  return PulseSystem.focusAccess()
+    .then((r) => r.granted)
+    .catch(() => false);
+}
+
+export function openFocusSettings() {
+  void PulseSystem.openFocusSettings().catch(() => undefined);
 }

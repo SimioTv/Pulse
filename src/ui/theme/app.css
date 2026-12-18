@@ -722,6 +722,17 @@ h3 {
 .cover img.is-loaded {
   opacity: 1;
 }
+/* Pochette précédente, gardée dessous le temps que la nouvelle se charge. */
+.cover img {
+  position: relative;
+  z-index: 1;
+}
+.cover img.cover__under {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transition: none;
+}
 .cover--round {
   border-radius: 50%;
 }
@@ -1043,6 +1054,13 @@ h3 {
 }
 .topbar__back {
   background: rgba(0, 0, 0, 0.35);
+}
+.topbar.topbar--head {
+  --topbar-bg: var(--bg) !important;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--text) calc(var(--topbar-o) * 10%), transparent);
+}
+.topbar--head::before {
+  display: none;
 }
 .topbar__title {
   font-weight: 700;
@@ -4724,6 +4742,29 @@ html[data-keyboard] .content {
   margin: 24px auto;
   display: block;
 }
+.add-tracks__chips {
+  margin: 0 0 8px;
+  padding: 0 8px;
+}
+.add-tracks__album {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 8px;
+}
+.add-tracks__album .sheet__titles {
+  flex: 1;
+  min-width: 0;
+}
+.add-tracks__row--btn {
+  width: 100%;
+  text-align: start;
+  color: inherit;
+}
+.add-tracks__row--btn > svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
 .add-tracks__row {
   display: flex;
   align-items: center;
@@ -4972,24 +5013,15 @@ html[data-keyboard] .content {
   inset: 0;
   z-index: 20;
   background: rgba(0, 0, 0, 0.55);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: calc(var(--sat) + 76px);
   pointer-events: none;
   animation: fade 0.6s ease-out;
 }
-.car__veil-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  max-width: calc(100% - 32px);
-  padding: 8px 16px;
-  border-radius: 999px;
-  text-align: center;
-  background: rgba(33, 42, 58, 0.9);
-  color: #a7acba;
-  font-size: 15px;
-  font-weight: 600;
+
+/* Playlists masquées : lien discret pour les réafficher */
+.lib-unhide {
+  display: block;
+  margin: 8px auto 0;
+  padding: 10px 16px;
+  font-size: 14px;
+  color: var(--text-2);
 }

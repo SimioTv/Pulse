@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { FEATURES } from '../../platform/features';
 import type { Album, AlbumSort, Artist } from '../../core/jellyfin/types';
 import { Avatar, openCreateMenu } from '../components/Actions';
@@ -13,17 +13,29 @@ import {
   IconSearch,
   IconShuffle,
   IconSort,
+  IconTrash,
 } from '../components/Icons';
 import { openSheet, PickerSheet, Sheet } from '../components/Sheet';
 import { TrackRow } from '../components/TrackRow';
 import { navigate } from '../router';
 import { useClient } from '../../state/auth';
-import { invalidate, useQuery } from '../../state/cache';
+import { invalidate, refetch, useQuery } from '../../state/cache';
+import { toast } from '../../state/toast';
+import { confirmDeletePlaylist, usePlaylistAccess } from '../components/PlaylistMenu';
 import { useRefreshHandler } from '../elastic';
 import { formatBytes, removeCollection, useOfflineLibrary } from '../../state/downloads';
 import { usePlayer } from '../../state/player';
-import { togglePin, updateSettings, usePins, useSettings } from '../../state/settings';
+import {
+  setPlaylistHidden,
+  showHiddenPlaylists,
+  togglePin,
+  updateSettings,
+  useHiddenPlaylists,
+  usePins,
+  useSettings,
+} from '../../state/settings';
 import { t } from '../../i18n';
+import { usePaged } from '../usePaged';
 import { libraryItems, LIBRARY_KEY, loadMyLibrary, sortItems, type Item } from '../libraryItems';
 
 type Tab = 'playlists' | 'albums' | 'artists' | 'downloads';
@@ -134,6 +146,57 @@ export function LibraryPage({ tab: tabParam }: { tab?: string }) {
 
 /* ------------------------------------------------------------ rendu commun */
 
+/**
+ * Menu d'un élément de la bibliothèque : épingler ; pour une playlist, la supprimer si on en a le droit,
+ * sinon la masquer de ce téléphone (playlists .m3u du serveur ou d'un autre compte, qu'on ne peut pas supprimer).
+ */
+function ItemMenu({ it, pinned, onClose }: { it: Item; pinned: boolean; onClose: () => void }) {
+  const access = usePlaylistAccess(it.kind === 'playlist' ? it.id : '');
+  const playlist = it.kind === 'playlist';
+  return (
+    <Sheet title={it.title} onClose={onClose}>
+      <button
+        className="sheet__item"
+        onClick={() => {
+          togglePin(it.key);
+          onClose();
+        }}
+      >
+        <IconPin /> {pinned ? t('library.unpin') : t('library.pin')}
+      </button>
+      {playlist && access?.canEdit && (
+        <button
+          className="sheet__item sheet__item--danger"
+          onClick={() => {
+            onClose();
+            setTimeout(() => confirmDeletePlaylist({ id: it.id, name: it.title }, false), 60);
+          }}
+        >
+          <IconTrash /> {t('playlist.delete')}
+        </button>
+      )}
+      {playlist && access && !access.canEdit && (
+        <button
+          className="sheet__item"
+          onClick={() => {
+            setPlaylistHidden(it.id, true);
+            refetch(LIBRARY_KEY);
+            refetch('playlists');
+            toast(t('library.hidden'));
+            onClose();
+          }}
+        >
+          <IconClose />
+          <span className="sheet__item-text">
+            {t('library.hide')}
+            <small>{t('library.hideHint')}</small>
+          </span>
+        </button>
+      )}
+    </Sheet>
+  );
+}
+
 function ItemsView({ items, footer }: { items: Item[]; footer?: ReactNode }) {
   const { libraryView } = useSettings();
   const pins = usePins();
@@ -141,20 +204,7 @@ function ItemsView({ items, footer }: { items: Item[]; footer?: ReactNode }) {
     if (it.kind === 'liked') navigate('/liked');
     else navigate(`/${it.kind}/${it.id}`);
   };
-  const menu = (it: Item) =>
-    openSheet((close) => (
-      <Sheet title={it.title} onClose={close}>
-        <button
-          className="sheet__item"
-          onClick={() => {
-            togglePin(it.key);
-            close();
-          }}
-        >
-          <IconPin /> {pins.includes(it.key) ? t('library.unpin') : t('library.pin')}
-        </button>
-      </Sheet>
-    ));
+  const menu = (it: Item) => openSheet((close) => <ItemMenu it={it} pinned={pins.includes(it.key)} onClose={close} />);
 
   const media = (it: Item, big = false) =>
     it.kind === 'liked' ? (
@@ -239,6 +289,7 @@ function MyLibrary({ filter, only }: { filter: string; only?: 'playlist' }) {
   const client = useClient();
   const settings = useSettings();
   const pins = usePins();
+  const hidden = useHiddenPlaylists();
   const { data, error } = useQuery(LIBRARY_KEY, () => loadMyLibrary(client));
 
   const items = useMemo<Item[]>(() => {
@@ -284,6 +335,18 @@ function MyLibrary({ filter, only }: { filter: string; only?: 'playlist' }) {
                 <IconPlus size={28} />
               </span>
               <span className="list-row__title">{t('library.browseAlbums')}</span>
+            </button>
+          )}
+          {hidden.length > 0 && (
+            <button
+              className="link lib-unhide"
+              onClick={() => {
+                showHiddenPlaylists();
+                refetch(LIBRARY_KEY);
+                refetch('playlists');
+              }}
+            >
+              {t('library.showHidden', { n: hidden.length })}
             </button>
           )}
         </div>
@@ -332,67 +395,6 @@ function AlbumSortButton() {
 }
 
 /** Pagination infinie générique. */
-function usePaged<T>(key: string, fetchPage: (start: number) => Promise<{ items: T[]; total: number }>) {
-  const [items, setItems] = useState<T[]>([]);
-  const [total, setTotal] = useState<number | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const keyRef = useRef(key);
-  const inFlight = useRef<string | null>(null);
-  const fetchRef = useRef(fetchPage);
-  fetchRef.current = fetchPage;
-
-  const loadMore = useCallback(async () => {
-    const k = keyRef.current;
-    if (inFlight.current === k) return;
-    if (total !== null && items.length >= total) return;
-    inFlight.current = k;
-    setLoading(true);
-    try {
-      const r = await fetchRef.current(items.length);
-      if (k !== keyRef.current) return;
-      setItems((prev) => [...prev, ...r.items]);
-      setTotal(r.total);
-      setError(null);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      if (inFlight.current === k) inFlight.current = null;
-      if (k === keyRef.current) setLoading(false);
-    }
-  }, [items.length, total]);
-
-  useEffect(() => {
-    if (keyRef.current === key) return;
-    keyRef.current = key;
-    inFlight.current = null;
-    setItems([]);
-    setTotal(null);
-    setError(null);
-    setLoading(false);
-  }, [key]);
-
-  useEffect(() => {
-    if (total === null && items.length === 0 && !loading && !error) void loadMore();
-  }, [total, items.length, loading, error, loadMore]);
-
-  const sentinel = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) void loadMore();
-      },
-      { root: document.querySelector('.content'), rootMargin: '600px' },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [loadMore]);
-
-  return { items, total, loading, error, sentinel, retry: loadMore };
-}
-
 function AllAlbums({ filter }: { filter: string }) {
   const client = useClient();
   const [sort, setSort] = useState(albumSort);

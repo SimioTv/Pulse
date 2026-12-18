@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { useEffect, useState, type ReactNode } from 'react';
 import { FEATURES } from '../../platform/features';
 import { APP_VERSION, type Quality } from '../../core/jellyfin/client';
@@ -44,6 +45,7 @@ import { openWhatsNew } from '../components/WhatsNew';
 import { openRemoteConsent } from '../components/Remote';
 import { remoteAllowed, setRemoteAllowed, useRemoteHost } from '../../state/remoteHost';
 import { isDesktop } from '../../platform/desktop';
+import { focusAccess, openFocusSettings } from '../../platform/systemUi';
 import { devices as syncDevices, removeOtherDevice, setSyncEnabled, syncEnabled, useSync } from '../../state/sync';
 import { formatRelative } from '../../core/format';
 
@@ -95,6 +97,7 @@ function Toggle({
   title,
   hint,
   setting,
+  onToggle,
 }: {
   title: string;
   hint?: ReactNode;
@@ -109,14 +112,20 @@ function Toggle({
     | 'autoplay'
     | 'aheadBuffer'
     | 'aheadWifiOnly'
+    | 'carQuiet'
   >;
+  /** Appelé après le changement (ex. : demander une autorisation). */
+  onToggle?: (on: boolean) => void;
 }) {
   const settings = useSettings();
   const on = settings[setting];
   return (
     <button
       className="srow srow--btn"
-      onClick={() => updateSettings({ [setting]: !on } as Partial<Settings>)}
+      onClick={() => {
+        updateSettings({ [setting]: !on } as Partial<Settings>);
+        onToggle?.(!on);
+      }}
       role="switch"
       aria-checked={on}
     >
@@ -610,9 +619,31 @@ function DevicesSection() {
       {FEATURES.car && (
         <Group title={t('car.title')}>
           <CarDevicesRow />
+          <CarQuietRow />
         </Group>
       )}
     </>
+  );
+}
+
+/** « Ne pas déranger » en mode voiture : Android demande d'abord l'accès, donné par l'utilisateur lui-même. */
+function CarQuietRow() {
+  if (Capacitor.getPlatform() !== 'android') return null;
+  return (
+    <Toggle
+      title={t('car.quiet')}
+      hint={t('car.quietHint')}
+      setting="carQuiet"
+      onToggle={(on) => {
+        if (on)
+          void focusAccess().then((ok) => {
+            if (!ok) {
+              toast(t('car.quietAccess'));
+              openFocusSettings();
+            }
+          });
+      }}
+    />
   );
 }
 

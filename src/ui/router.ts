@@ -70,9 +70,25 @@ function depth(): number {
   return typeof d === 'number' && d > 0 ? d : 0;
 }
 
+/** Position de défilement mémorisée par page (hash). */
+export const scrollPositions = new Map<string, number>();
+/** Appelés quand on arrive sur un onglet depuis un autre : la page repart de zéro (hors Recherche). */
+export const tabResets = new Set<(tab: Tab) => void>();
+
 export function navigate(path: string, replace = false) {
   const target = '#' + (path.startsWith('/') ? path : `/${path}`);
   if (location.hash === target) return;
+  const to = parse(target);
+  const tab = sectionOf(to.name);
+  if (
+    tab &&
+    tab !== 'search' &&
+    (to.name === 'home' || isTabRoot(to)) &&
+    tab !== sectionOf(parse(location.hash).name)
+  ) {
+    for (const h of [...scrollPositions.keys()]) if (sectionOf(parse(h).name) === tab) scrollPositions.delete(h);
+    tabResets.forEach((fn) => fn(tab));
+  }
   if (replace) history.replaceState({ depth: depth() }, '', target);
   else history.pushState({ depth: depth() + 1 }, '', target);
   notify();

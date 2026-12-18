@@ -12,16 +12,20 @@ import { FEATURES } from '../../platform/features';
 import { useRefreshHandler } from '../elastic';
 import { openTrackMenu } from '../components/TrackMenu';
 import { useNetwork } from '../../platform/network';
-import { navigate } from '../router';
+import { navigate, tabResets } from '../router';
 import { useClient } from '../../state/auth';
 import { invalidate, useQuery } from '../../state/cache';
 import { useOfflineLibrary } from '../../state/downloads';
 import { usePlayer } from '../../state/player';
 import { toast } from '../../state/toast';
+import { hiddenPlaylists } from '../../state/settings';
 import { t } from '../../i18n';
 
 type Filter = 'all' | 'albums' | 'artists';
 let lastFilter: Filter = 'all';
+tabResets.add((tab) => {
+  if (tab === 'home') lastFilter = 'all';
+});
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: t('library.all') },
@@ -106,7 +110,11 @@ function OnlineHome({ filter }: { filter: Filter }) {
   }));
   const favAlbums = useQuery('home:favAlbums', () => client.albums({ favorites: true, sort: 'random', limit: 16 }));
   const topArtists = useQuery('home:topArtists', () => client.topArtists(12));
-  const playlists = useQuery('playlists', () => client.playlists());
+  // Playlists masquées dans la bibliothèque : masquées ici aussi.
+  const playlists = useQuery('playlists', async () => {
+    const hidden = new Set(hiddenPlaylists());
+    return (await client.playlists()).filter((p) => !hidden.has(p.id));
+  });
 
   // « Lancer la lecture » : tes titres les plus écoutés, complétés par des favoris au hasard.
   const quickTracks = useMemo(() => {

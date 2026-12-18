@@ -13,6 +13,8 @@
     <!-- Mode voiture : savoir quel appareil Bluetooth appairé se connecte (aucune recherche, aucune localisation). -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Mode voiture : « Ne pas déranger » pendant la conduite, si l'utilisateur le permet dans Android. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
     <!-- Android Auto : lire si le téléphone affiche sur l'écran de la voiture (état publié par Android Auto). -->
     <queries>

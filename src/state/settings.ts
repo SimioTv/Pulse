@@ -49,6 +49,8 @@ export interface Settings {
   librarySort: 'recent' | 'name';
   /** Langue de l'interface : celle du téléphone par défaut. */
   language: LangSetting;
+  /** Mode voiture : « Ne pas déranger » pendant la conduite (Android, accès à donner dans le téléphone). */
+  carQuiet: boolean;
 }
 
 const KEY = 'pulse.settings';
@@ -77,6 +79,7 @@ const DEFAULTS: Settings = {
   timeDisplay: 'total',
   librarySort: 'recent',
   language: 'auto',
+  carQuiet: false,
 };
 
 const QUALITIES = ['original', '320', '192', '128'];
@@ -238,4 +241,38 @@ export function usePins() {
     pinSubs.add(cb);
     return () => pinSubs.delete(cb);
   }, readPins);
+}
+
+/* ------------------------------------------------------------------ playlists masquées */
+// Playlists qu'on ne peut pas supprimer (fichiers .m3u du serveur, playlists d'un autre compte) : masquées
+// seulement sur ce téléphone, jamais supprimées du serveur.
+
+const NONE_HIDDEN: string[] = [];
+function readHidden(): string[] {
+  const v = vaultGet<string[]>('hiddenPlaylists');
+  return Array.isArray(v) && v.every((x) => typeof x === 'string') ? v : NONE_HIDDEN;
+}
+const hiddenSubs = new Set<() => void>();
+
+export function setPlaylistHidden(id: string, on: boolean) {
+  const list = readHidden();
+  if (list.includes(id) === on) return;
+  vaultSet('hiddenPlaylists', on ? [...list, id] : list.filter((x) => x !== id));
+  hiddenSubs.forEach((s) => s());
+}
+
+export function showHiddenPlaylists() {
+  vaultSet('hiddenPlaylists', []);
+  hiddenSubs.forEach((s) => s());
+}
+
+export function hiddenPlaylists(): string[] {
+  return readHidden();
+}
+
+export function useHiddenPlaylists() {
+  return useSyncExternalStore((cb) => {
+    hiddenSubs.add(cb);
+    return () => hiddenSubs.delete(cb);
+  }, readHidden);
 }

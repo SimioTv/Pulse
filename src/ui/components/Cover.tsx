@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { offlineImage } from '../../state/offlineExtras';
 import { IconAlbum, IconArtist } from './Icons';
 
@@ -10,12 +10,34 @@ type CoverProps = {
   eager?: boolean;
 };
 
-/** La clé force la remise à zéro quand l'image change. */
+/**
+ * La clé force la remise à zéro quand l'image change. L'image précédente reste dessous pendant que la
+ * nouvelle apparaît : deux pochettes identiques (titres d'un même album) s'enchaînent sans aucun effet.
+ */
 export function Cover(props: CoverProps) {
-  return <CoverInner key={props.src ?? 'none'} {...props} />;
+  const shown = useRef<string | undefined>(undefined);
+  const under = shown.current !== props.src ? shown.current : undefined;
+  return (
+    <CoverInner
+      key={props.src ?? 'none'}
+      {...props}
+      under={under}
+      onShown={() => {
+        shown.current = props.src;
+      }}
+    />
+  );
 }
 
-function CoverInner({ src, alt = '', round, className = '', eager }: CoverProps) {
+function CoverInner({
+  src,
+  alt = '',
+  round,
+  className = '',
+  eager,
+  under,
+  onShown,
+}: CoverProps & { under?: string; onShown: () => void }) {
   const [failed, setFailed] = useState(false);
   const [local, setLocal] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -25,6 +47,7 @@ function CoverInner({ src, alt = '', round, className = '', eager }: CoverProps)
   }
   return (
     <div className={cls}>
+      {under && !loaded && <img src={under} alt="" draggable={false} className="is-loaded cover__under" />}
       <img
         src={local ?? src}
         alt={alt}
@@ -32,7 +55,10 @@ function CoverInner({ src, alt = '', round, className = '', eager }: CoverProps)
         decoding="async"
         draggable={false}
         className={loaded ? 'is-loaded' : ''}
-        onLoad={() => setLoaded(true)}
+        onLoad={() => {
+          setLoaded(true);
+          onShown();
+        }}
         onError={() => {
           // Hors ligne : la pochette gardée avec les téléchargements, s'il y en a une.
           if (local || !src) return setFailed(true);

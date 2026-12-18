@@ -17,6 +17,46 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.10.0',
+    date: '2026-12-18',
+    fr: [
+      'Ajouter des titres à une playlist : tes écoutes récentes d’abord, puis suggestions, titres likés et albums entiers.',
+      'Les playlists du serveur qu’on ne peut pas supprimer peuvent être masquées.',
+      'Mode voiture : écran assombri sans écran en plus, option « Ne pas déranger », pas de fondu quand la pochette ne change pas.',
+      'La lecture continue attend la fin de tout ce que tu as lancé et suit mieux tes goûts.',
+    ],
+    en: [
+      'Add songs to a playlist: your recent plays first, then suggestions, liked songs and whole albums.',
+      'Server playlists that can’t be deleted can now be hidden.',
+      'Car mode: dimming without an extra screen, a “Do not disturb” option, no fade when the cover stays the same.',
+      'Autoplay waits until everything you started has ended, and follows your taste better.',
+    ],
+    es: [
+      'Añadir canciones a una playlist: primero lo que escuchaste hace poco, luego sugerencias, canciones que te gustan y álbumes enteros.',
+      'Las playlists del servidor que no se pueden borrar ahora se pueden ocultar.',
+      'Modo coche: pantalla atenuada sin pantalla extra, opción «No molestar», sin fundido si la portada no cambia.',
+      'La reproducción continua espera a que termine todo lo que lanzaste y sigue mejor tus gustos.',
+    ],
+    de: [
+      'Titel zu einer Playlist hinzufügen: zuerst zuletzt Gehörtes, dann Vorschläge, gelikte Titel und ganze Alben.',
+      'Server-Playlists, die sich nicht löschen lassen, können jetzt ausgeblendet werden.',
+      'Automodus: Abdunkeln ohne zusätzlichen Bildschirm, Option „Nicht stören“, kein Überblenden bei gleichem Cover.',
+      'Die automatische Wiedergabe wartet, bis alles Gestartete zu Ende ist, und folgt deinem Geschmack besser.',
+    ],
+    pt: [
+      'Adicionar faixas a uma playlist: primeiro o que ouviste recentemente, depois sugestões, faixas curtidas e álbuns inteiros.',
+      'As playlists do servidor que não podem ser apagadas podem agora ser ocultadas.',
+      'Modo carro: ecrã escurecido sem ecrã extra, opção «Não incomodar», sem transição quando a capa não muda.',
+      'A reprodução contínua espera pelo fim de tudo o que lançaste e segue melhor os teus gostos.',
+    ],
+    it: [
+      'Aggiungere brani a una playlist: prima gli ascolti recenti, poi suggerimenti, brani piaciuti e album interi.',
+      'Le playlist del server che non si possono eliminare ora si possono nascondere.',
+      'Modalità auto: schermo attenuato senza schermata in più, opzione «Non disturbare», nessuna dissolvenza se la copertina non cambia.',
+      'La riproduzione continua aspetta la fine di tutto ciò che hai avviato e segue meglio i tuoi gusti.',
+    ],
+  },
+  {
     version: '0.9.5',
     date: '2026-12-12',
     fr: [

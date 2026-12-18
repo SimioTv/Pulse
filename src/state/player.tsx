@@ -15,7 +15,7 @@ import { NativePlayer, type NativeQueueItem, type NativeState } from '../platfor
 import { isCellular, isOnline } from '../platform/network';
 import { useClient } from './auth';
 import { hiddenIn, isDisliked } from './likes';
-import { suggest } from './taste';
+import { continuation } from './taste';
 import { logListen, updateListen } from './journal';
 import { listenThresholdMs } from '../core/listen';
 import { vaultGet, vaultRemove, vaultSet } from '../platform/vault';
@@ -567,38 +567,56 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [guard, native, playTracks],
   );
 
-  // Lecture continue : dès que le dernier titre de la file démarre, on ajoute derrière des titres
-  // similaires (mix instantané Jellyfin à partir de ce titre), sans doublon. Désactivable dans les réglages.
+  // Lecture continue : uniquement quand tout ce qui a été lancé volontairement se termine (option activée,
+  // boucle désactivée). Les suggestions sont préparées dès que le dernier titre démarre, mais ajoutées
+  // seulement dans ses 15 dernières secondes, si la boucle n'a pas été activée entre-temps : passer en
+  // boucle à la fin d'un album boucle sur l'album seul, jamais sur des titres ajoutés.
   const extendedFor = useRef<string | null>(null);
+  const pending = useRef<{ forId: string; tracks: Promise<Track[]> } | null>(null);
   useEffect(() => {
     const cur = state.queue[state.index];
-    if (!cur || state.index !== state.queue.length - 1 || state.repeat !== 'off') return;
-    if (!getSettings().autoplay || !isOnline() || extendedFor.current === cur.id) return;
-    extendedFor.current = cur.id;
-    void (async () => {
-      try {
-        const known = new Set(stateRef.current.queue.map((tr) => tr.id));
-        // Classés selon les goûts, sans titre « je n'aime pas ».
-        const more = await suggest(
-          client,
-          (await client.instantMix(cur.id, 60)).filter((tr) => !known.has(tr.id)),
-          20,
-        );
-        // La file a pu changer pendant la requête : on n'ajoute que si ce titre est toujours le dernier.
-        const now = stateRef.current;
-        if (!more.length || now.queue[now.queue.length - 1]?.id !== cur.id) return;
-        await guard(async () => {
-          setState((p) => ({
-            ...p,
-            queue: [...p.queue, ...more],
-            original: p.original ? [...p.original, ...more] : null,
-          }));
-          await NativePlayer.addItems({ items: native(more) });
+    const isLast = !!cur && state.index === state.queue.length - 1;
+    if (!isLast || state.repeat !== 'off' || !getSettings().autoplay || extendedFor.current === cur.id) return;
+    if (pending.current?.forId !== cur.id && isOnline()) {
+      const queue = stateRef.current.queue;
+      const tracks = continuation(client, queue.slice(-30), new Set(queue.map((tr) => tr.id)));
+      tracks.catch(() => undefined);
+      pending.current = { forId: cur.id, tracks };
+    }
+    const check = () => {
+      const now = stateRef.current;
+      const last = now.queue[now.queue.length - 1];
+      const p = getPosition();
+      if (!last || last.id !== cur.id || now.index !== now.queue.length - 1) return;
+      if (now.repeat !== 'off' || !getSettings().autoplay || extendedFor.current === cur.id) return;
+      const remaining = (p.durationMs || last.durationMs) - p.positionMs;
+      if (remaining > 15_000 || pending.current?.forId !== cur.id) return;
+      extendedFor.current = cur.id;
+      void pending.current.tracks
+        .then(async (more) => {
+          const again = stateRef.current;
+          // La file ou la boucle ont pu changer pendant la requête.
+          if (!more.length || again.repeat !== 'off' || again.queue[again.queue.length - 1]?.id !== cur.id) return;
+          await guard(async () => {
+            setState((p) => ({
+              ...p,
+              queue: [...p.queue, ...more],
+              original: p.original ? [...p.original, ...more] : null,
+            }));
+            await NativePlayer.addItems({ items: native(more) });
+          });
+        })
+        .catch(() => {
+          // réseau : nouvel essai au prochain passage
+          extendedFor.current = null;
+          pending.current = null;
         });
-      } catch {
-        extendedFor.current = null; // réseau : nouvel essai au prochain changement d'état
-      }
-    })();
+    };
+    posSubs.add(check);
+    check();
+    return () => {
+      posSubs.delete(check);
+    };
   }, [state.index, state.queue, state.repeat, client, guard, native]);
 
   const removeAt = useCallback(

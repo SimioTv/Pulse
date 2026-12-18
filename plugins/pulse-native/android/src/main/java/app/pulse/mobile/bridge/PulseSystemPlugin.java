@@ -1,6 +1,10 @@
 package app.pulse.mobile.bridge;
 
+import android.app.NotificationManager;
 import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.provider.Settings;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
@@ -21,7 +25,9 @@ import java.util.Locale;
  *  - setWindowColor : fond de la fenêtre et de la WebView assorti au thème (pas d'éclair sombre en thème clair) ;
  *  - keepScreenOn : garde l'écran allumé tant que Pulse est affiché (mode voiture). Le drapeau ne vaut que pour
  *    la fenêtre de Pulse : il cesse dès que l'app passe en arrière-plan, sans permission ni verrou de veille.
- * Lecture seule des réglages du téléphone : aucune permission nécessaire.
+ *  - carFocus : mode voiture, « Ne pas déranger » (mode prioritaire) pour que les notifications des autres
+ *    applications ne passent plus par-dessus ; seulement si l'utilisateur a donné l'accès « Ne pas déranger »
+ *    à Pulse, seulement si ce mode était désactivé, et remis comme avant à la sortie.
  */
 @CapacitorPlugin(name = "PulseSystem")
 public class PulseSystemPlugin extends Plugin {
@@ -79,6 +85,60 @@ public class PulseSystemPlugin extends Plugin {
             else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         });
         call.resolve();
+    }
+
+    private static final String FOCUS_PREFS = "pulse_car_focus";
+
+    /** L'accès « Ne pas déranger » a-t-il été donné à Pulse ? */
+    @PluginMethod
+    public void focusAccess(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("granted", notifications().isNotificationPolicyAccessGranted());
+        call.resolve(o);
+    }
+
+    /** Ouvre la page d'Android où l'on donne l'accès « Ne pas déranger » (c'est l'utilisateur qui choisit). */
+    @PluginMethod
+    public void openFocusSettings(PluginCall call) {
+        Intent i = new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(i);
+        call.resolve();
+    }
+
+    /**
+     * Mode voiture : on → mode prioritaire (si « Ne pas déranger » était désactivé) ; off → remet le mode d'avant,
+     * seulement si c'est Pulse qui l'avait changé et que personne n'y a touché depuis.
+     */
+    @PluginMethod
+    public void carFocus(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        NotificationManager nm = notifications();
+        JSObject o = new JSObject();
+        boolean granted = nm.isNotificationPolicyAccessGranted();
+        o.put("granted", granted);
+        if (!granted) {
+            call.resolve(o);
+            return;
+        }
+        SharedPreferences sp = getContext().getSharedPreferences(FOCUS_PREFS, Context.MODE_PRIVATE);
+        int current = nm.getCurrentInterruptionFilter();
+        if (on) {
+            if (current == NotificationManager.INTERRUPTION_FILTER_ALL && !sp.getBoolean("set", false)) {
+                nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);
+                sp.edit().putBoolean("set", true).apply();
+            }
+        } else if (sp.getBoolean("set", false)) {
+            if (current == NotificationManager.INTERRUPTION_FILTER_PRIORITY) {
+                nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL);
+            }
+            sp.edit().remove("set").apply();
+        }
+        call.resolve(o);
+    }
+
+    private NotificationManager notifications() {
+        return (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
     }
 
     @Override

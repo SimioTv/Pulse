@@ -2,6 +2,32 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.10.0] — pré-version en test
+
+### Ajouté
+
+- **Ajouter des titres à une playlist, refait** : la feuille s’ouvre sur « Écoutés récemment » (ton historique, du plus récent au plus ancien, qui se charge au fil du défilement), avec « Suggestions », « Titres likés » et « Albums » à côté. Dans Albums, on ouvre un album et on ajoute ses titres un par un ou d’un coup (« Tout ajouter »). La recherche reste au-dessus.
+- **Page d’un album** : bouton « Ajouter à une playlist » à côté du cœur et du téléchargement (tout l’album en un geste).
+- **Playlists qu’on ne peut pas supprimer** (par exemple les fichiers `.m3u` du dossier de musique, gérés par le serveur) : menu ⋯ › « Masquer ». Elles disparaissent de la bibliothèque, de l’accueil et du choix de playlist ; « Réafficher les playlists masquées » en bas de la bibliothèque. Les playlists modifiables proposent désormais « Supprimer » directement depuis la bibliothèque.
+- **Mode voiture, « Ne pas déranger »** (Android, réglage désactivé par défaut) : les notifications ne passent plus par-dessus le mode voiture. Pulse active le mode prioritaire d’Android à l’ouverture et rétablit le mode précédent à la fermeture, seulement s’il l’avait changé lui-même. Demande une fois l’accès « Ne pas déranger » dans les réglages d’Android.
+
+### Modifié
+
+- **Lecture continue** : elle ne démarre qu’une fois tout ce que tu as lancé terminé, dans les 15 dernières secondes du dernier titre. Si tu actives la répétition avant, seul l’album (ou le titre) boucle, rien n’est ajouté.
+- **Choix des titres de la lecture continue** : mélange de deux mix Jellyfin (dernier titre et un autre titre lancé) et de tes titres likés proches (même genre ou même artiste), classés selon tes goûts (titres aimés, écoutes, artistes favoris) et la proximité avec ce que tu écoutais. Sans historique, c’est l’album ou le titre lancé qui sert de référence.
+- **Mode voiture, assombrissement** : ce n’est plus un écran en plus. L’écran est simplement plus sombre ; un toucher sur un bouton fait l’action tout de suite et l’écran se rallume en même temps. La bulle « Touche l’écran pour rallumer » est retirée.
+- **Changer d’onglet remet la page à zéro** : en revenant sur l’Accueil, la Bibliothèque ou les Réglages depuis un autre onglet, la page repart du haut, dans son état initial. La Recherche garde ta saisie et tes résultats ; revenir d’un album vers la page d’où on l’a ouvert garde toujours la position.
+
+### Corrigé
+
+- Mode voiture : plus de fondu inutile entre deux titres qui ont la même pochette.
+- Artistes sans aucun album ni titre (restes de la base du serveur) : ils n’apparaissent plus dans la bibliothèque ni en mode voiture.
+- Réglages et pages à simple titre : en défilant, la barre du haut avait la couleur des cartes et la carte du profil semblait passer à travers. La barre prend maintenant le fond de la page, avec un filet de séparation.
+
+### Sécurité
+
+- Audit dans `docs/SECURITY.md` (autorisation « Ne pas déranger », liste locale des playlists masquées). Vérifié dans les 4 thèmes et les 6 langues.
+
 ## [0.9.5] — pré-version en test
 
 ### Ajouté

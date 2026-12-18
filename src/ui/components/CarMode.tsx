@@ -8,7 +8,8 @@ import { toast } from '../../state/toast';
 import { prepareMix, suggest, takeMix } from '../../state/taste';
 import type { Track } from '../../core/jellyfin/types';
 import { t } from '../../i18n';
-import { keepScreenOn, setWindowBrightness } from '../../platform/systemUi';
+import { getSettings } from '../../state/settings';
+import { keepScreenOn, setCarFocus, setWindowBrightness } from '../../platform/systemUi';
 import { isNight } from '../../core/sun';
 import { pushOverlay } from '../overlays';
 import { useQuery } from '../../state/cache';
@@ -18,7 +19,6 @@ import { Cover } from './Cover';
 import {
   IconDownload,
   IconExit,
-  IconMoon,
   IconHeart,
   IconHome,
   IconLibrary,
@@ -67,9 +67,15 @@ export function CarMode() {
   const [tab, setTab] = useState<Tab>('player');
 
   // Écran allumé tant que le mode voiture est affiché (le drapeau tombe de lui-même en arrière-plan).
+  // « Ne pas déranger » pendant la conduite, si choisi dans les réglages (remis comme avant en sortant).
   useEffect(() => {
     keepScreenOn(true);
-    return () => keepScreenOn(false);
+    const quiet = getSettings().carQuiet;
+    if (quiet) setCarFocus(true);
+    return () => {
+      keepScreenOn(false);
+      if (quiet) setCarFocus(false);
+    };
   }, []);
 
   const dimmed = useNightDim();
@@ -117,9 +123,9 @@ export function CarMode() {
 }
 
 /*
- * Nuit : après 10 s sans toucher l'écran, la fenêtre de Pulse passe à environ 10 % de luminosité
- * (l'écran reste allumé, tout reste lisible) avec un voile sombre. Le premier toucher rallume sans
- * déclencher de bouton. Seulement entre le coucher et le lever du soleil (fuseau horaire du téléphone).
+ * Nuit : après 10 s sans toucher l'écran, tout l'écran s'assombrit (luminosité de la fenêtre vers 10 %,
+ * voile sombre qui laisse passer les touchers). Toucher un bouton fait l'action aussitôt et rallume.
+ * Seulement entre le coucher et le lever du soleil (fuseau horaire du téléphone).
  */
 const DIM_AFTER_MS = 10_000;
 const DIM_BRIGHTNESS = 0.1;
@@ -129,7 +135,6 @@ function useNightDim() {
   const dimmedRef = useRef(false);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let swallowClick = 0;
     const set = (on: boolean) => {
       if (dimmedRef.current === on) return;
       dimmedRef.current = on;
@@ -143,31 +148,17 @@ function useNightDim() {
         else arm();
       }, DIM_AFTER_MS);
     };
-    const onTouch = (e: Event) => {
-      if (dimmedRef.current) {
-        // Premier toucher : on rallume seulement, sans déclencher le bouton touché.
-        e.preventDefault();
-        e.stopPropagation();
-        swallowClick = Date.now();
-        set(false);
-      }
+    // Le toucher n'est pas intercepté : le bouton touché agit, l'écran se rallume en même temps.
+    const onTouch = () => {
+      set(false);
       arm();
     };
-    const onClick = (e: Event) => {
-      if (swallowClick && Date.now() - swallowClick < 400) {
-        swallowClick = 0;
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
     document.addEventListener('pointerdown', onTouch, true);
-    document.addEventListener('click', onClick, true);
     document.addEventListener('keydown', onTouch, true);
     arm();
     return () => {
       clearTimeout(timer);
       document.removeEventListener('pointerdown', onTouch, true);
-      document.removeEventListener('click', onClick, true);
       document.removeEventListener('keydown', onTouch, true);
       if (dimmedRef.current) setWindowBrightness(-1);
     };
@@ -176,14 +167,7 @@ function useNightDim() {
 }
 
 function NightVeil() {
-  return (
-    <div className="car__veil" aria-hidden="true">
-      <span className="car__veil-hint">
-        <IconMoon size={18} />
-        {t('car.wake')}
-      </span>
-    </div>
-  );
+  return <div className="car__veil" aria-hidden="true" />;
 }
 
 function CarTabs({ tab, onTab, vertical }: { tab: Tab; onTab: (t: Tab) => void; vertical?: boolean }) {

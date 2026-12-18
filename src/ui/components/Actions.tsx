@@ -17,6 +17,7 @@ import { formatTime } from '../../core/format';
 import { Cover } from './Cover';
 import { IconCheck, IconDownload, IconDownloaded, IconPlus } from './Icons';
 import { ConfirmSheet, openSheet, PromptSheet, Sheet } from './Sheet';
+import { hiddenPlaylists } from '../../state/settings';
 import { t } from '../../i18n';
 import { FEATURES } from '../../platform/features';
 
@@ -120,7 +121,10 @@ export function openAddToPlaylist(tracks: Track[]) {
 
 function AddToPlaylistSheet({ tracks, onClose }: { tracks: Track[]; onClose: () => void }) {
   const client = useClient();
-  const { data } = useQuery('playlists', () => client.playlists());
+  const { data } = useQuery('playlists', async () => {
+    const hidden = new Set(hiddenPlaylists());
+    return (await client.playlists()).filter((p) => !hidden.has(p.id));
+  });
   const [done, setDone] = useState<string | null>(null);
   return (
     <Sheet title={t('menu.addToPlaylist')} onClose={onClose}>
