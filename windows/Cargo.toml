@@ -14,7 +14,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 # Coffre : Gestionnaire d'identification Windows, chiffré par DPAPI pour la session de l'utilisateur.
-keyring = { version = "3", features = ["windows-native"] }
+keyring = { version = "4", features = ["windows-native"] }
 
 [profile.release]
 codegen-units = 1
