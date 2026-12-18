@@ -72,7 +72,7 @@ function depth(): number {
 
 /** Position de défilement mémorisée par page (hash). */
 export const scrollPositions = new Map<string, number>();
-/** Appelés quand on arrive sur un onglet depuis un autre : la page repart de zéro (hors Recherche). */
+/** Appelés quand on arrive sur un onglet depuis un autre : la page repart de zéro */
 export const tabResets = new Set<(tab: Tab) => void>();
 
 export function navigate(path: string, replace = false) {
@@ -80,12 +80,9 @@ export function navigate(path: string, replace = false) {
   if (location.hash === target) return;
   const to = parse(target);
   const tab = sectionOf(to.name);
-  if (
-    tab &&
-    tab !== 'search' &&
-    (to.name === 'home' || isTabRoot(to)) &&
-    tab !== sectionOf(parse(location.hash).name)
-  ) {
+  // Depuis une page de détail (album ouvert depuis la recherche…), on reste dans l'onglet d'où on l'a ouverte.
+  const from = sectionOf(parse(location.hash).name) ?? lastSection;
+  if (tab && (to.name === 'home' || isTabRoot(to)) && tab !== from) {
     for (const h of [...scrollPositions.keys()]) if (sectionOf(parse(h).name) === tab) scrollPositions.delete(h);
     tabResets.forEach((fn) => fn(tab));
   }
@@ -108,8 +105,11 @@ export function goBack(): boolean {
 
 // Dernier onglet principal visité (Accueil, Recherche ou Bibliothèque), pour quitter les Réglages.
 let lastTabHash = '#/home';
+// Onglet de la dernière page qui en avait un (les pages de détail n'en ont pas).
+let lastSection: Tab = 'home';
 function remember() {
   const route = parse(location.hash);
+  lastSection = sectionOf(route.name) ?? lastSection;
   if (route.name === 'home' || (isTabRoot(route) && route.name !== 'settings')) lastTabHash = location.hash || '#/home';
 }
 

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../components/Actions';
 import { AlbumCard, ArtistCard, Shelf } from '../components/Cards';
 import { Cover } from '../components/Cover';
-import { navigate } from '../router';
+import { navigate, tabResets } from '../router';
 import { IconClose, IconSearch } from '../components/Icons';
 import { TrackRow } from '../components/TrackRow';
 import { useClient } from '../../state/auth';
@@ -11,6 +11,11 @@ import { useQuery } from '../../state/cache';
 import { usePlayer } from '../../state/player';
 import { t } from '../../i18n';
 import { setSearchTerm, useSearchTerm } from '../../state/searchTerm';
+
+// Changer d'onglet vide la recherche ; ouvrir un résultat puis revenir la garde.
+tabResets.add((tab) => {
+  if (tab === 'search') setSearchTerm('');
+});
 
 export function SearchPage() {
   const client = useClient();
