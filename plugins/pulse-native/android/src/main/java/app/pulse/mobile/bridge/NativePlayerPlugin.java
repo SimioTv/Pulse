@@ -58,9 +58,34 @@ public class NativePlayerPlugin extends Plugin {
         public void onEvents(@NonNull Player player, @NonNull Player.Events events) {
             emitState();
             main.removeCallbacks(ticker);
-            if (player.isPlaying()) main.postDelayed(ticker, 500);
+            if (player.isPlaying()) main.postDelayed(ticker, tickMs());
         }
     };
+
+    /**
+     * Pulse affiché : position deux fois par seconde (barre de progression). En arrière-plan ou écran éteint,
+     * personne ne la regarde : une fois toutes les 5 s suffit (lecture continue, journal d'écoute), et le
+     * processeur se réveille dix fois moins.
+     */
+    private volatile boolean visible = true;
+
+    private long tickMs() {
+        return visible ? 500 : 5_000;
+    }
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        visible = true;
+        main.removeCallbacks(ticker);
+        main.post(ticker);
+    }
+
+    @Override
+    protected void handleOnPause() {
+        super.handleOnPause();
+        visible = false;
+    }
 
     private final Runnable ticker = new Runnable() {
         @Override
@@ -68,7 +93,7 @@ public class NativePlayerPlugin extends Plugin {
             MediaController c = controller;
             if (c == null || !c.isConnected()) return;
             emitState();
-            if (c.isPlaying()) main.postDelayed(this, 500);
+            if (c.isPlaying()) main.postDelayed(this, tickMs());
         }
     };
 
@@ -114,7 +139,7 @@ public class NativePlayerPlugin extends Plugin {
                 pending.clear();
                 for (Runnable r : toRun) r.run();
                 emitState();
-                if (c.isPlaying()) main.postDelayed(ticker, 500);
+                if (c.isPlaying()) main.postDelayed(ticker, tickMs());
             } catch (Exception e) {
                 future = null;
                 controller = null;

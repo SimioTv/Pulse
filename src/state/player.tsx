@@ -391,7 +391,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const delta = s.positionMs - l.lastPos;
     l.lastPos = s.positionMs;
     // Avance normale seulement (pas de saut dans le titre, pas de retour en arrière).
-    if (s.isPlaying && delta > 0 && delta < 5000) l.playedMs += delta;
+    // L'état arrive toutes les 0,5 s Pulse affiché, toutes les 5 s en arrière-plan : seuil au-dessus des deux.
+    if (s.isPlaying && delta > 0 && delta < 12_000) l.playedMs += delta;
     if (!l.ref && l.id) {
       const cur = stateRef.current.queue[s.index];
       if (cur && cur.id === l.id && l.playedMs >= listenThresholdMs(cur.durationMs || s.durationMs)) {
@@ -407,6 +408,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     let handle: { remove: () => Promise<void> } | undefined;
     let disposed = false;
     const onState = (s: NativeState) => {
+      const wasPlaying = lastEvent.current?.isPlaying ?? false;
       lastEvent.current = s;
       track(s);
       // Durée inconnue du lecteur (début de flux) : on prend celle annoncée par Jellyfin.
@@ -418,7 +420,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       });
       setSleep({ remainingMs: s.sleepRemainingMs ?? 0, endOfTrack: !!s.sleepEndOfTrack });
       const now = Date.now();
-      if (now - lastSave.current > 5000 || !s.isPlaying) {
+      // Position seule toutes les 30 s (la file entière est réécrite, chiffrée, à chaque fois) ; la file
+      // elle-même est sauvegardée dès qu'elle change, et la pause sauvegarde tout de suite.
+      if (now - lastSave.current > 30_000 || (wasPlaying && !s.isPlaying)) {
         lastSave.current = now;
         persist(stateRef.current, s.positionMs);
       }

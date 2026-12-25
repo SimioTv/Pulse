@@ -211,6 +211,10 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Côté téléphone** : seuls les PC qui sont à la fois des sessions Pulse de ton compte et des appareils approuvés du profil sont proposés.
 - **Tests** : `src/core/remote/remote.test.ts` (rejeu, autre clé, autre profil, autre PC, commande trop ancienne ou altérée, formes, nettoyage du nom) et un essai téléphone + PC dans un navigateur (transfert, suivant, volume, retour sur le téléphone ; commandes standard ou falsifiées sans effet).
 
+## Audit de la 0.11.1 — autonomie
+
+- Changements de rythme et d’affichage seulement (position envoyée moins souvent en arrière-plan, fondu, sauvegarde de la session toutes les 30 s, rendu par transformation). Aucune nouvelle donnée, requête, autorisation ni stockage. La session reste chiffrée dans le coffre ; au pire, après un arrêt brutal, la reprise se fait jusqu’à 30 s plus tôt.
+
 ## Audit de la 0.11.0 — extraits, recherche
 
 - **Extraits** : lus par une balise `<audio>` qui ne peut pas envoyer d’en-tête, donc le jeton est dans l’adresse (`ApiKey`), comme pour la lecture sous Windows ; nouveau sur Android, limité aux extraits lancés à la main. Adresse vers le seul serveur configuré, en HTTPS, sans redirection ni média distant ; elle peut apparaître dans les journaux du serveur Jellyfin, jamais ailleurs. Rien n’est écrit sur l’appareil.

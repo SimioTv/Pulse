@@ -2,6 +2,17 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.11.1] — pré-version en test
+
+### Corrigé (autonomie)
+
+- **La barre de progression du mini-lecteur faisait redessiner l’app en continu** : elle avançait en changeant sa largeur avec une transition d’une demi-seconde, relancée toutes les demi-secondes. Résultat : une mise en page et un dessin soixante fois par seconde dès qu’un titre jouait, flou de la barre du bas compris, même sous le mode voiture. Elle avance maintenant par transformation, sur la carte graphique. Mesuré dans un navigateur sur 10 s de lecture : 600 mises en page avant, 40 après ; temps de calcul divisé par plus de deux.
+- **Mode voiture** : l’app restée dessous (mini-lecteur, barre du bas, lecteur plein écran) n’est plus dessinée du tout tant que le mode voiture est ouvert ; elle garde son état. La barre de progression du mode voiture avance aussi par transformation. Mesuré : 13 mises en page en 10 s au lieu de 600 ; temps de calcul divisé par trois.
+- **Barres animées du titre en cours** : animées par transformation au lieu de leur hauteur.
+- **Écran éteint ou Pulse en arrière-plan** : le lecteur envoie la position à l’app toutes les 5 s au lieu de deux fois par seconde (personne ne la regarde) ; retour à deux fois par seconde dès que Pulse est affiché. La lecture continue et le journal d’écoute restent justes.
+- **Fondu enchaîné activé** : le réglage du volume passait dix fois par seconde pendant tout le titre ; il ne le fait plus que pendant les fondus, et une fois toutes les 2 s au plus entre les deux.
+- **Sauvegarde de la file** : la position était réenregistrée toutes les 5 s, en réécrivant et rechiffrant toute la file (jusqu’à 1 000 titres) ; c’est maintenant toutes les 30 s, en plus de chaque changement de file et de chaque pause.
+
 ## [0.11.0] — pré-version en test
 
 ### Ajouté

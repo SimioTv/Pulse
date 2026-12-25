@@ -182,7 +182,7 @@ export function RemoteMini({ onOpen }: { onOpen: () => void }) {
         {now && !now.paused ? <IconPause size={26} /> : <IconPlay size={26} />}
       </button>
       <div className="mini__progress">
-        <div style={{ width: `${pct}%` }} />
+        <div style={{ transform: `scaleX(${pct / 100})` }} />
       </div>
     </div>
   );

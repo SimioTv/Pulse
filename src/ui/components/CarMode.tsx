@@ -396,7 +396,7 @@ function CarProgress({ thin }: { thin?: boolean }) {
   return (
     <div className={`car__progress ${thin ? 'is-thin' : ''}`}>
       <div className="car__bar">
-        <div style={{ width: `${pct}%` }} />
+        <div style={{ transform: `scaleX(${pct / 100})` }} />
       </div>
       {!thin && (
         <div className="car__times">

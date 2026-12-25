@@ -17,6 +17,24 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.1',
+    date: '2026-12-25',
+    fr: [
+      'Autonomie nettement meilleure, surtout en mode voiture : l’app ne se redessine plus en continu pendant la lecture.',
+    ],
+    en: ['Much better battery life, especially in car mode: the app no longer redraws constantly during playback.'],
+    es: [
+      'Mucha mejor autonomía, sobre todo en modo coche: la app ya no se redibuja sin parar durante la reproducción.',
+    ],
+    de: [
+      'Deutlich bessere Akkulaufzeit, vor allem im Automodus: Die App zeichnet sich bei der Wiedergabe nicht mehr ständig neu.',
+    ],
+    pt: ['Autonomia bem melhor, sobretudo no modo carro: a app já não se redesenha sem parar durante a reprodução.'],
+    it: [
+      'Autonomia molto migliore, soprattutto in modalità auto: l’app non si ridisegna più di continuo durante la riproduzione.',
+    ],
+  },
+  {
     version: '0.11.0',
     date: '2026-12-18',
     fr: [

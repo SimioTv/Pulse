@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
@@ -25,6 +26,8 @@ final class Fader implements Player.Listener {
     static volatile int fadeMs = 0;
 
     private static final long TICK_MS = 100;
+    /** Entre deux fondus : un passage toutes les 2 s au plus (au lieu de dix par seconde). */
+    private static final long IDLE_MS = 2_000;
     private final ExoPlayer exo;
     private final Handler handler = new Handler(Looper.getMainLooper());
     /** Le titre précédent s'est terminé en fondu : le suivant démarre en fondu entrant. */
@@ -34,8 +37,8 @@ final class Fader implements Player.Listener {
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
-            apply();
-            if (exo.isPlaying() && fadeMs > 0) handler.postDelayed(this, TICK_MS);
+            long next = apply();
+            if (exo.isPlaying() && fadeMs > 0) handler.postDelayed(this, next);
         }
     };
 
@@ -66,37 +69,57 @@ final class Fader implements Player.Listener {
     }
 
     @Override
+    public void onPositionDiscontinuity(
+            @NonNull Player.PositionInfo oldPosition, @NonNull Player.PositionInfo newPosition, int reason) {
+        // Saut dans le titre (vers la fin par exemple) : on recalcule tout de suite au lieu d'attendre le délai.
+        handler.removeCallbacks(tick);
+        if (exo.isPlaying() && fadeMs > 0) handler.post(tick);
+    }
+
+    @Override
     public void onMediaItemTransition(@Nullable MediaItem item, int reason) {
         // Fondu entrant seulement après une fin de titre naturelle qui s'est faite en fondu.
         fadeIn = reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && fadingOut;
         fadingOut = false;
         apply();
+        // Nouveau titre : le prochain passage peut être un fondu entrant, on reprend le rythme court.
+        handler.removeCallbacks(tick);
+        if (exo.isPlaying() && fadeMs > 0) handler.post(tick);
     }
 
-    private void apply() {
+    /** Applique le volume ; renvoie le délai avant le prochain passage (court pendant un fondu seulement). */
+    private long apply() {
         int fade = fadeMs;
         MediaItem item = exo.getCurrentMediaItem();
         float base = PlaybackService.baseVolume(item);
         if (fade <= 0 || item == null) {
             exo.setVolume(base);
-            return;
+            return IDLE_MS;
         }
+        long next = IDLE_MS;
         long pos = exo.getCurrentPosition();
         long dur = exo.getDuration();
         float factor = 1f;
         if (fadeIn) {
             long half = Math.max(1, fade / 2);
-            if (pos < half) factor = Math.min(factor, Math.max(0.05f, pos / (float) half));
-            else fadeIn = false;
+            if (pos < half) {
+                factor = Math.min(factor, Math.max(0.05f, pos / (float) half));
+                next = TICK_MS;
+            } else fadeIn = false;
         }
         if (dur != C.TIME_UNSET && dur > fade * 2L && shouldFadeOut(item)) {
             long remaining = dur - pos;
             if (remaining < fade) {
                 fadingOut = true;
                 factor = Math.min(factor, Math.max(0f, remaining / (float) fade));
+                next = TICK_MS;
+            } else {
+                // Hors fondu : on se réveille juste avant qu'il commence (au plus tard dans IDLE_MS).
+                next = Math.max(TICK_MS, Math.min(IDLE_MS, remaining - fade));
             }
         }
         exo.setVolume(base * factor);
+        return next;
     }
 
     /** Pas de fondu en répétition d'un titre, en fin de file, ni entre deux titres du même album. */

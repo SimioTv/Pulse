@@ -167,7 +167,7 @@ function Shell() {
 
   return (
     <div
-      className={`app ${current ? 'has-player' : ''} ${wide ? 'app--wide' : ''} ${wide && panel && current ? 'has-panel' : ''} ${isDesktop() ? 'app--framed' : ''}`}
+      className={`app ${carMode ? 'is-car' : ''} ${current ? 'has-player' : ''} ${wide ? 'app--wide' : ''} ${wide && panel && current ? 'has-panel' : ''} ${isDesktop() ? 'app--framed' : ''}`}
     >
       {isDesktop() && <DesktopTopBar />}
       <main className="content" ref={contentRef}>

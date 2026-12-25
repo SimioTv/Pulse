@@ -93,7 +93,7 @@ function MiniProgress() {
   const pct = durationMs > 0 ? Math.min(100, (positionMs / durationMs) * 100) : 0;
   return (
     <div className="mini__progress">
-      <div style={{ width: `${pct}%` }} />
+      <div style={{ transform: `scaleX(${pct / 100})` }} />
     </div>
   );
 }
