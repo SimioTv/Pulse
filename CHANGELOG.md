@@ -2,11 +2,7 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
-## [0.12.0] — pré-version en test
-
-### Ajouté
-
-- **Lecteur à l’horizontale** : sur un téléphone tourné, la pochette occupe la hauteur à gauche et le titre, la barre de progression, les commandes et les boutons du bas sont à droite. Avant, la pochette prenait tout l’écran et passait sous les commandes.
+## [0.11.2] — pré-version en test
 
 ### Modifié
 
@@ -16,6 +12,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les
 
 ### Corrigé
 
+- **Lecteur à l’horizontale** : sur un téléphone tourné, la pochette occupe la hauteur à gauche et le titre, la barre de progression, les commandes et les boutons du bas sont à droite. Avant, la pochette prenait tout l’écran et passait sous les commandes.
 - **Pochette décalée et penchée** dans le lecteur jusqu’au redémarrage : arrivait quand un geste de balayage était repris par le système (barre de notifications, geste de retour). Elle se remet en place ; même correction pour le glissement vers le bas qui ferme le lecteur.
 
 ### Sécurité

@@ -211,7 +211,7 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Côté téléphone** : seuls les PC qui sont à la fois des sessions Pulse de ton compte et des appareils approuvés du profil sont proposés.
 - **Tests** : `src/core/remote/remote.test.ts` (rejeu, autre clé, autre profil, autre PC, commande trop ancienne ou altérée, formes, nettoyage du nom) et un essai téléphone + PC dans un navigateur (transfert, suivant, volume, retour sur le téléphone ; commandes standard ou falsifiées sans effet).
 
-## Audit de la 0.12.0 — playlists privées, lecteur à l’horizontale
+## Audit de la 0.11.2 — playlists privées, lecteur à l’horizontale
 
 - **Playlists privées par défaut** : `IsPublic: false` à la création. Avant, l’API Jellyfin les créait publiques (valeur par défaut du serveur) : le nom et le contenu d’une playlist étaient visibles par tous les comptes du serveur. Les playlists existantes ne changent pas d’elles-mêmes ; le menu ⋯ permet de les rendre privées (réglage déjà présent, vérifié par le serveur).
 - **Ajouter des titres** : filtre local sur la liste déjà chargée ; aucune nouvelle requête.

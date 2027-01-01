@@ -17,7 +17,7 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    version: '0.12.0',
+    version: '0.11.2',
     date: '2027-01-01',
     fr: [
       'Lecteur adapté au téléphone tourné à l’horizontale.',
