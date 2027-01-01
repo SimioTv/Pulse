@@ -217,7 +217,7 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Historique** : un mois illisible n’est ni mis en cache ni réécrit tant qu’il n’a pas été relu. Test : `src/state/journal.test.ts` (échoue sans la correction).
 - **CSP** : Windows applique une politique sans `'unsafe-inline'` pour les scripts (`tauri.conf.json`, la plus stricte des deux l’emporte) ; `ws://localhost` retiré du build final. Android garde `'unsafe-inline'` : sur un WebView ancien sans injection au démarrage du document, Capacitor insère son pont en script dans la page (limite notée dans `index.html`).
 - **Décodage délégué (offload)** : aucun effet sur les données ; volume, fondu et normalisation inchangés, transitions sans blanc exigées.
-- **Licences** : Windows : 214 composants Rust déclarés (liste générée, vérifiée en CI), MPL-2.0 utilisée sans modification avec l’adresse du code source (§3.2). Android : Licensee bloque toute licence hors Apache-2.0, MIT, BSD-3-Clause. JavaScript : React, react-dom, scheduler, Capacitor (MIT) déjà déclarés ; tslib (0BSD) sans obligation de mention.
+- **Licences** : Windows : 214 composants Rust déclarés (liste générée, vérifiée en CI), MPL-2.0 utilisée sans modification avec l’adresse du code source (§3.2). Android : Licensee bloque toute licence hors Apache-2.0 et MIT (première vérification : toutes les dépendances Maven sont sous Apache-2.0). JavaScript : React, react-dom, scheduler, Capacitor (MIT) déjà déclarés ; tslib (0BSD) sans obligation de mention.
 
 ## Audit de la 0.11.2 — playlists privées, lecteur à l’horizontale
 

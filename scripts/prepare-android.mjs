@@ -75,7 +75,6 @@ apply plugin: 'app.cash.licensee'
 licensee {
     allow('Apache-2.0')
     allow('MIT')
-    allow('BSD-3-Clause')
 }
 // Vérifié à chaque compilation (et pas seulement avec « gradlew check »).
 tasks.named('preBuild') { dependsOn 'licensee' }`,
