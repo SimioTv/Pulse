@@ -76,7 +76,9 @@ licensee {
     allow('Apache-2.0')
     allow('MIT')
     allow('BSD-3-Clause')
-}`,
+}
+// Vérifié à chaque compilation (et pas seulement avec « gradlew check »).
+tasks.named('preBuild') { dependsOn 'licensee' }`,
   );
   if (!appGradle.includes('app.cash.licensee')) fail('app/build.gradle : emplacement du plugin Licensee introuvable');
   writeFileSync(gradlePath, appGradle);
