@@ -204,7 +204,8 @@ function AddTracks({ playlist, existing, onClose }: { playlist: Playlist; existi
   const [query, setQuery] = useState('');
   const [source, setSource] = useState<AddSource>('recent');
   const [album, setAlbum] = useState<Album | null>(null);
-  const [added, setAdded] = useState<Set<string>>(() => new Set(existing.map((tr) => tr.id)));
+  const [inPlaylist] = useState(() => new Set(existing.map((tr) => tr.id)));
+  const [added, setAdded] = useState<Set<string>>(() => new Set(inPlaylist));
   const [count, setCount] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -250,7 +251,6 @@ function AddTracks({ playlist, existing, onClose }: { playlist: Playlist; existi
     void audio.play().catch(() => undefined);
     setPreviewId(tr.id);
   };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => stopPreview, []);
 
   useEffect(() => {
@@ -316,9 +316,10 @@ function AddTracks({ playlist, existing, onClose }: { playlist: Playlist; existi
               ? suggestions.data
               : [];
     if (!src) return null;
-    const seen = new Set<string>();
+    // Déjà dans la playlist : on ne le propose plus (ceux ajoutés depuis cette feuille restent, cochés).
+    const seen = new Set<string>(inPlaylist);
     return src.filter((tr) => !seen.has(tr.id) && !!seen.add(tr.id));
-  }, [query, results.data, album, albumTracks.data, source, recent.items, liked.items, suggestions.data]);
+  }, [query, results.data, album, albumTracks.data, source, recent.items, liked.items, suggestions.data, inPlaylist]);
 
   const countRef = useRef(count);
   countRef.current = count;

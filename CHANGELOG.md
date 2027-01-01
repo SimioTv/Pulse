@@ -2,6 +2,26 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.12.0] — pré-version en test
+
+### Ajouté
+
+- **Lecteur à l’horizontale** : sur un téléphone tourné, la pochette occupe la hauteur à gauche et le titre, la barre de progression, les commandes et les boutons du bas sont à droite. Avant, la pochette prenait tout l’écran et passait sous les commandes.
+
+### Modifié
+
+- **Playlists privées par défaut** : Jellyfin crée une playlist publique si on ne lui précise rien, elle apparaissait donc sur tous les comptes du serveur. Pulse crée maintenant les playlists en privé. Pour une playlist déjà créée (« Fav »), menu ⋯ › « Rendre privée ».
+- **Ajouter des titres** : les titres déjà dans la playlist ne sont plus proposés, ni dans les listes ni dans la recherche. Ceux qu’on vient d’ajouter depuis la feuille restent affichés, cochés.
+- **Bandeaux Récap et Mix** de l’accueil : ils suivent la couleur d’accent choisie au lieu du dégradé fixe de la marque.
+
+### Corrigé
+
+- **Pochette décalée et penchée** dans le lecteur jusqu’au redémarrage : arrivait quand un geste de balayage était repris par le système (barre de notifications, geste de retour). Elle se remet en place ; même correction pour le glissement vers le bas qui ferme le lecteur.
+
+### Sécurité
+
+- Audit dans `docs/SECURITY.md` (playlists privées par défaut).
+
 ## [0.11.1] — pré-version en test
 
 ### Corrigé (autonomie)

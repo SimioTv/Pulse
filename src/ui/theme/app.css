@@ -324,6 +324,47 @@ h3 {
   border-radius: calc(10px * var(--radius-k));
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
 }
+/* Téléphone à l'horizontale : pochette à gauche sur toute la hauteur, tout le reste à droite
+   (en colonne, la pochette prenait tout l'écran et passait sous les commandes). */
+@media (orientation: landscape) and (max-height: 560px) {
+  .full__inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto auto auto 1fr;
+    column-gap: 32px;
+    padding: calc(var(--sat) + 8px) calc(env(safe-area-inset-right, 0px) + 24px) calc(var(--sab) + 10px)
+      calc(env(safe-area-inset-left, 0px) + 24px);
+  }
+  .full__inner > * {
+    grid-column: 2;
+  }
+  .full__inner > .full__head {
+    grid-row: 1;
+  }
+  .full__inner > .full__art {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    padding: 0;
+  }
+  .full__inner > .full__meta {
+    grid-row: 3;
+  }
+  .full__inner > .seek {
+    grid-row: 4;
+    margin-top: 6px;
+  }
+  .full__inner > .full__controls {
+    grid-row: 5;
+  }
+  .full__inner > .full__footer {
+    grid-row: 6;
+    margin-top: 6px;
+  }
+  .full__art .cover--full {
+    width: auto;
+    height: min(calc(100vh - var(--sat) - var(--sab) - 24px), 46vw);
+  }
+}
 .full__meta {
   display: flex;
   align-items: center;
@@ -899,8 +940,9 @@ h3 {
   gap: 14px;
   padding: 16px;
   border-radius: calc(10px * var(--radius-k));
-  background: var(--brand-gradient);
-  color: #fff;
+  /* Suit la couleur d'accent choisie (et non le dégradé fixe de la marque). */
+  background: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 82%, #000));
+  color: var(--on-accent);
 }
 .mix-banner div {
   display: flex;

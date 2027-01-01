@@ -17,6 +17,46 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.12.0',
+    date: '2027-01-01',
+    fr: [
+      'Lecteur adapté au téléphone tourné à l’horizontale.',
+      'Les nouvelles playlists sont privées : elles n’apparaissent plus sur les autres comptes.',
+      'Ajouter des titres : ceux déjà dans la playlist ne sont plus proposés.',
+      'Bandeaux Récap et Mix aux couleurs de ton accent ; pochette qui ne reste plus décalée.',
+    ],
+    en: [
+      'Player adapted to a phone held sideways.',
+      'New playlists are private: they no longer show up on other accounts.',
+      'Add songs: songs already in the playlist are no longer suggested.',
+      'Recap and Mix banners use your accent color; the cover no longer gets stuck off-center.',
+    ],
+    es: [
+      'Reproductor adaptado al teléfono en horizontal.',
+      'Las nuevas playlists son privadas: ya no aparecen en otras cuentas.',
+      'Añadir canciones: las que ya están en la playlist ya no se proponen.',
+      'Banners Resumen y Mix con tu color de acento; la portada ya no se queda descolocada.',
+    ],
+    de: [
+      'Player für das quer gehaltene Handy angepasst.',
+      'Neue Playlists sind privat: Sie erscheinen nicht mehr bei anderen Konten.',
+      'Titel hinzufügen: Titel, die schon in der Playlist sind, werden nicht mehr vorgeschlagen.',
+      'Rückblick- und Mix-Banner in deiner Akzentfarbe; das Cover bleibt nicht mehr verschoben.',
+    ],
+    pt: [
+      'Leitor adaptado ao telemóvel na horizontal.',
+      'As novas playlists são privadas: já não aparecem noutras contas.',
+      'Adicionar faixas: as que já estão na playlist deixam de ser sugeridas.',
+      'Faixas Resumo e Mix na tua cor de destaque; a capa já não fica desalinhada.',
+    ],
+    it: [
+      'Lettore adattato al telefono in orizzontale.',
+      'Le nuove playlist sono private: non compaiono più sugli altri account.',
+      'Aggiungi brani: quelli già nella playlist non vengono più proposti.',
+      'Banner Riepilogo e Mix nel tuo colore d’accento; la copertina non resta più spostata.',
+    ],
+  },
+  {
     version: '0.11.1',
     date: '2026-12-25',
     fr: [

@@ -239,6 +239,10 @@ export function FullPlayer({ open, onClose, wide }: { open: boolean; onClose: ()
           if (dragY > 160 || fast) onClose();
           setDragY(0);
         }}
+        onTouchCancel={() => {
+          start.current = null;
+          setDragY(0);
+        }}
       >
         <header className="full__head">
           <button className="icon-btn" onClick={onClose} aria-label={t('player.minimize')}>
@@ -388,6 +392,12 @@ function ArtSwipe({ art, onNext, onPrev }: { art?: string; onNext: () => void; o
           if (dx < 0) onNext();
           else onPrev();
         }
+        s.current = null;
+        setDx(0);
+      }}
+      // Geste repris par le système (barre de notifications, geste de retour…) : sans ça la pochette
+      // restait décalée et penchée jusqu'au redémarrage.
+      onTouchCancel={() => {
         s.current = null;
         setDx(0);
       }}

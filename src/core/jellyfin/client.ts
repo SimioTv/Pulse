@@ -770,6 +770,8 @@ export class JellyfinClient {
       Ids: trackIds,
       UserId: this.session.userId,
       MediaType: 'Audio',
+      // Sans ça, Jellyfin crée la playlist publique : visible par tous les comptes du serveur.
+      IsPublic: false,
     });
     return r.Id;
   }
