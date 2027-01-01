@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.11.4] — pré-version en test
+
+### Corrigé
+
+- **Bandeau du récap annuel** (« Ton année … en musique ») : il gardait le dégradé fixe de la marque ; il suit maintenant la couleur d’accent, comme les bandeaux Récap et Mix.
+
 ## [0.11.3] — pré-version en test
 
 Corrections issues de l’audit complet du code et des licences.

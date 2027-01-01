@@ -292,7 +292,7 @@ function OnlineHome({ filter }: { filter: Filter }) {
 
       {filter === 'all' && (
         <button
-          className={`mix-banner mix-banner--recap ${yearWeek ? 'is-event' : ''}`}
+          className="mix-banner mix-banner--recap"
           onClick={() => navigate(yearWeek ? `/recap/${yearWeek}` : '/recap')}
         >
           <IconChart size={28} />

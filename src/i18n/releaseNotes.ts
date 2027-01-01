@@ -17,6 +17,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.4',
+    date: '2027-01-01',
+    fr: ['Le bandeau du récap annuel suit aussi ta couleur d’accent.'],
+    en: ['The yearly recap banner now follows your accent color too.'],
+    es: ['El banner del resumen anual también sigue tu color de acento.'],
+    de: ['Das Banner des Jahresrückblicks folgt jetzt auch deiner Akzentfarbe.'],
+    pt: ['A faixa do resumo anual também segue a tua cor de destaque.'],
+    it: ['Anche il banner del riepilogo annuale segue il tuo colore d’accento.'],
+  },
+  {
     version: '0.11.3',
     date: '2027-01-01',
     fr: [
