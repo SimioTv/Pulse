@@ -2,12 +2,6 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
-## [0.11.4] — pré-version en test
-
-### Corrigé
-
-- **Bandeau du récap annuel** (« Ton année … en musique ») : il gardait le dégradé fixe de la marque ; il suit maintenant la couleur d’accent, comme les bandeaux Récap et Mix.
-
 ## [0.11.3] — pré-version en test
 
 Corrections issues de l’audit complet du code et des licences.
@@ -19,6 +13,7 @@ Corrections issues de l’audit complet du code et des licences.
 - **« Tous les artistes »** : doublons et rechargements en boucle depuis le retrait des artistes vides (0.10.0) ; la page suivante est maintenant demandée au bon rang.
 - **Licences de la version Windows** : les 214 composants Rust embarqués (Tauri, keyring et leurs dépendances, sous MIT, Apache 2.0, MPL-2.0, BSD-3-Clause, Unicode-3.0, Zlib…) sont désormais déclarés dans Réglages › À propos › Licences, avec leurs mentions de copyright, l’adresse de leur code source et le texte complet de chaque licence. La liste est générée depuis `windows/Cargo.lock` (désormais dans le dépôt) et la compilation automatique échoue si elle n’est plus à jour.
 - **Licences Android** : la compilation échoue désormais si une dépendance arrive avec une licence non prévue (plugin Licensee), pour que la liste ne se décale plus en silence. Les licences propres à Windows ne sont pas copiées dans l’APK.
+- **Bandeau du récap annuel** (« Ton année … en musique ») : il gardait le dégradé fixe de la marque ; il suit maintenant la couleur d’accent, comme les bandeaux Récap et Mix.
 
 ### Modifié
 

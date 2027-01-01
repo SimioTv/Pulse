@@ -17,16 +17,6 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
-    version: '0.11.4',
-    date: '2027-01-01',
-    fr: ['Le bandeau du récap annuel suit aussi ta couleur d’accent.'],
-    en: ['The yearly recap banner now follows your accent color too.'],
-    es: ['El banner del resumen anual también sigue tu color de acento.'],
-    de: ['Das Banner des Jahresrückblicks folgt jetzt auch deiner Akzentfarbe.'],
-    pt: ['A faixa do resumo anual também segue a tua cor de destaque.'],
-    it: ['Anche il banner del riepilogo annuale segue il tuo colore d’accento.'],
-  },
-  {
     version: '0.11.3',
     date: '2027-01-01',
     fr: [
@@ -34,36 +24,42 @@ export const RELEASE_NOTES: ReleaseNote[] = [
       'Plus de doublons dans « Tous les artistes ».',
       'Lecture plus économe écran éteint quand le téléphone le permet.',
       'Licences complètes, y compris pour la version Windows.',
+      'Le bandeau du récap annuel suit aussi ta couleur d’accent.',
     ],
     en: [
       'Your data can no longer be wiped by a temporary phone error, and listening history no longer loses months.',
       'No more duplicates in “All artists”.',
       'More efficient playback with the screen off when the phone supports it.',
       'Complete licenses, including for the Windows version.',
+      'The yearly recap banner now follows your accent color too.',
     ],
     es: [
       'Tus datos ya no pueden borrarse por un error pasajero del teléfono, y el historial ya no pierde meses.',
       'Sin duplicados en «Todos los artistas».',
       'Reproducción más eficiente con la pantalla apagada cuando el teléfono lo permite.',
       'Licencias completas, también para la versión de Windows.',
+      'El banner del resumen anual también sigue tu color de acento.',
     ],
     de: [
       'Deine Daten können nicht mehr durch einen vorübergehenden Fehler des Handys gelöscht werden, und der Verlauf verliert keine Monate mehr.',
       'Keine Duplikate mehr in „Alle Künstler“.',
       'Sparsamere Wiedergabe bei ausgeschaltetem Bildschirm, wenn das Handy es unterstützt.',
       'Vollständige Lizenzen, auch für die Windows-Version.',
+      'Das Banner des Jahresrückblicks folgt jetzt auch deiner Akzentfarbe.',
     ],
     pt: [
       'Os teus dados já não podem ser apagados por um erro passageiro do telemóvel, e o histórico já não perde meses.',
       'Sem duplicados em «Todos os artistas».',
       'Reprodução mais económica com o ecrã desligado quando o telemóvel o permite.',
       'Licenças completas, incluindo para a versão Windows.',
+      'A faixa do resumo anual também segue a tua cor de destaque.',
     ],
     it: [
       'I tuoi dati non possono più essere cancellati da un errore temporaneo del telefono, e la cronologia non perde più mesi.',
       'Niente più duplicati in «Tutti gli artisti».',
       'Riproduzione più efficiente a schermo spento quando il telefono lo supporta.',
       'Licenze complete, anche per la versione Windows.',
+      'Anche il banner del riepilogo annuale segue il tuo colore d’accento.',
     ],
   },
   {
