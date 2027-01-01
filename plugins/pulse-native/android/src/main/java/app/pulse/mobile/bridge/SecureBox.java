@@ -7,6 +7,9 @@ import android.util.Base64;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 
+import android.security.keystore.KeyPermanentlyInvalidatedException;
+
+import javax.crypto.AEADBadTagException;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -60,5 +63,16 @@ final class SecureBox {
         Cipher cipher = Cipher.getInstance(TRANSFORMATION);
         cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, iv));
         return new String(cipher.doFinal(ct), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Donnée définitivement illisible (chiffrée avec une autre clé, restaurée d'une sauvegarde, mal formée,
+     * clé invalidée par Android) : on peut l'effacer. Toute autre erreur (coffre momentanément indisponible,
+     * souvent après une mise à jour système) est passagère : effacer ferait perdre des données pour rien.
+     */
+    static boolean isPermanent(Exception e) {
+        return e instanceof AEADBadTagException
+                || e instanceof IllegalArgumentException
+                || e instanceof KeyPermanentlyInvalidatedException;
     }
 }

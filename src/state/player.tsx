@@ -440,7 +440,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       disposed = true;
       void handle?.remove();
     };
-  }, [resync, apply, restoreSession]);
+  }, [resync, apply, restoreSession, persist, track]);
 
   const guard = useCallback(
     async (fn: () => Promise<void>) => {

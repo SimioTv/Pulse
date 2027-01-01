@@ -89,6 +89,9 @@ elseif (Test-Path 'package-lock.json') {
 }
 else { Run 'npm' @('install', '--no-fund', '--no-audit') }
 
+Step "Licences des composants Rust"
+Run 'node' @('scripts/windows-notices.mjs')
+
 Step "Compilation de l'interface"
 Run 'npm' @('run', 'build')
 

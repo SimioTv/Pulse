@@ -23,6 +23,8 @@ interface Month {
 let account: string | undefined;
 const cache = new Map<string, Month>();
 const dirty = new Set<string>();
+/** Mois de cet appareil qu'on n'a pas réussi à lire : on n'y écrit rien, pour ne jamais écraser le vrai. */
+const unreadable = new Set<string>();
 let flushTimer: ReturnType<typeof setTimeout> | undefined;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -67,6 +69,7 @@ export function setJournalAccount(key: string | undefined) {
   void flushJournal();
   account = key;
   cache.clear();
+  unreadable.clear();
 }
 
 async function slot(ym: string) {
@@ -95,9 +98,12 @@ async function load(ym: string, remote?: string): Promise<Month> {
       tracks: month.tracks && typeof month.tracks === 'object' ? month.tracks : {},
     };
     cache.set(cacheKey, valid);
+    if (!remote) unreadable.delete(ym);
     return valid;
   } catch {
-    cache.set(cacheKey, empty);
+    // Lecture ratée (base momentanément indisponible, donnée abîmée) : rien en cache, on réessaiera ;
+    // et tant que ce mois n'a pas été lu, aucune écoute n'y est écrite (elle écraserait tout le mois).
+    if (!remote) unreadable.add(ym);
     return empty;
   }
 }
@@ -159,6 +165,7 @@ export async function logListen(
   if (!account || !vaultReady()) return null;
   const ym = monthOf(startedAt);
   const m = await load(ym);
+  if (unreadable.has(ym)) return null;
   m.tracks[tr.id] = slim(tr);
   m.listens.push([startedAt, tr.id, Math.round(ms)]);
   schedule(ym);
@@ -241,6 +248,7 @@ export async function clearJournal() {
   recordChange('j:cleared', Date.now());
   cache.clear();
   dirty.clear();
+  unreadable.clear();
   try {
     await req('readwrite', (s) => s.clear());
   } catch {

@@ -51,8 +51,9 @@ final class NativeSession {
                     o.optString("device", null));
             return true;
         } catch (Exception e) {
-            // Illisible (clé changée, données corrompues) : on oublie, l'app redemandera la connexion.
-            prefs(ctx).edit().remove(KEY_SESSION).apply();
+            // Illisible pour de bon (clé changée, données corrompues) : on oublie, l'app redemandera la
+            // connexion. Erreur passagère du coffre : on garde la session pour la prochaine fois.
+            if (SecureBox.isPermanent(e) || e instanceof org.json.JSONException) prefs(ctx).edit().remove(KEY_SESSION).apply();
             return false;
         }
     }

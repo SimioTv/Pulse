@@ -5,9 +5,12 @@
  *
  *  1. copie android-overlay/ dans android/ (icônes, écran de démarrage, thème, règles de sécurité) ;
  *  2. manifeste : pas de sauvegarde cloud ni de transfert, réseau HTTPS uniquement ;
- *  3. numéro de version de l'app = version de package.json (ex. 0.5.0 → code 500).
+ *  3. numéro de version de l'app = version de package.json (ex. 0.5.0 → code 500) ;
+ *  4. licences : la compilation échoue si une dépendance Android arrive avec une licence non prévue
+ *     (plugin Licensee de Cash App), pour que la page Licences reste complète ;
+ *  5. les licences propres à Windows (composants Rust) ne sont pas copiées dans l'APK.
  */
-import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -48,5 +51,40 @@ const gradle = readFileSync(gradlePath, 'utf8')
   .replace(/versionCode\s+\d+/, `versionCode ${code}`)
   .replace(/versionName\s+"[^"]*"/, `versionName "${version}"`);
 writeFileSync(gradlePath, gradle);
+
+// 4. Licences des dépendances Android vérifiées à chaque compilation.
+// Nouvelle licence qui fait échouer la compilation : l'ajouter ici ET dans la page Licences / THIRD-PARTY-NOTICES.
+const LICENSEE = '1.14.1';
+const rootGradlePath = join(android, 'build.gradle');
+let rootGradle = readFileSync(rootGradlePath, 'utf8');
+if (!rootGradle.includes('licensee-gradle-plugin')) {
+  rootGradle = rootGradle.replace(
+    /(classpath 'com\.android\.tools\.build:gradle:[^']+')/,
+    `$1\n        classpath 'app.cash.licensee:licensee-gradle-plugin:${LICENSEE}'`,
+  );
+  if (!rootGradle.includes('licensee-gradle-plugin')) fail('build.gradle : emplacement du plugin Licensee introuvable');
+  writeFileSync(rootGradlePath, rootGradle);
+}
+let appGradle = readFileSync(gradlePath, 'utf8');
+if (!appGradle.includes('app.cash.licensee')) {
+  appGradle = appGradle.replace(
+    "apply plugin: 'com.android.application'",
+    `apply plugin: 'com.android.application'
+apply plugin: 'app.cash.licensee'
+
+licensee {
+    allow('Apache-2.0')
+    allow('MIT')
+    allow('BSD-3-Clause')
+}`,
+  );
+  if (!appGradle.includes('app.cash.licensee')) fail('app/build.gradle : emplacement du plugin Licensee introuvable');
+  writeFileSync(gradlePath, appGradle);
+}
+
+// 5. Pas de licences Windows dans l'APK (copiées par « cap sync » depuis dist/).
+rmSync(join(android, 'app', 'src', 'main', 'assets', 'public', 'licenses', 'THIRD-PARTY-NOTICES-windows.txt'), {
+  force: true,
+});
 
 console.log(`Identité Pulse appliquée · version ${version} (code ${code})`);

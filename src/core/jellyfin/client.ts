@@ -321,7 +321,11 @@ export class JellyfinClient {
     );
   }
 
-  private webUniversal(trackId: string, quality: Quality) {
+  /**
+   * Adresse lue par une balise <audio> (Windows, extraits) : elle ne peut pas envoyer d'en-tête, donc le
+   * jeton est dans l'adresse, vers le seul serveur configuré. `startMs` : départ en cours de titre (extraits).
+   */
+  private webUniversal(trackId: string, quality: Quality, startMs = 0) {
     const bitrate = quality === 'original' ? 999_999_999 : Number(quality) * 1000;
     return this.url(p`/Audio/${trackId}/universal`, {
       UserId: this.session.userId,
@@ -331,7 +335,8 @@ export class JellyfinClient {
       TranscodingContainer: 'mp3',
       TranscodingProtocol: 'http',
       AudioCodec: 'mp3',
-      // Le jeton est dans l'adresse (balise <audio>) : jamais de redirection vers un autre hôte.
+      ...(startMs > 0 ? { StartTimeTicks: Math.round(startMs) * 10_000 } : {}),
+      // Jamais de redirection vers un autre hôte (le jeton suivrait).
       EnableRedirection: false,
       EnableRemoteMedia: false,
       // « ApiKey » (Jellyfin 10.10+, seul accepté quand l'administrateur coupe les anciennes méthodes)
@@ -341,25 +346,9 @@ export class JellyfinClient {
     });
   }
 
-  /**
-   * Extrait d'écoute (feuille d'ajout de titres) : MP3 léger qui commence à `startMs`, lu par une balise <audio>.
-   * Même compromis que la lecture sous Windows : le jeton est dans l'adresse, vers le seul serveur configuré.
-   */
+  /** Extrait d'écoute de la feuille d'ajout de titres : MP3 léger (128 kb/s) qui commence à `startMs`. */
   previewUrl(trackId: string, startMs: number) {
-    return this.url(p`/Audio/${trackId}/universal`, {
-      UserId: this.session.userId,
-      DeviceId: this.session.deviceId,
-      MaxStreamingBitrate: 128_000,
-      Container: 'mp3',
-      TranscodingContainer: 'mp3',
-      TranscodingProtocol: 'http',
-      AudioCodec: 'mp3',
-      StartTimeTicks: Math.max(0, Math.round(startMs)) * 10_000,
-      EnableRedirection: false,
-      EnableRemoteMedia: false,
-      ApiKey: this.session.token,
-      api_key: this.session.token,
-    });
+    return this.webUniversal(trackId, '128', startMs);
   }
 
   private staticUrl(trackId: string) {
@@ -501,7 +490,7 @@ export class JellyfinClient {
       EnableImageTypes: 'Primary,Backdrop',
       ImageTypeLimit: 1,
     });
-    return { items: r.Items.filter(hasContent).map(mapArtist), total: r.TotalRecordCount };
+    return { items: r.Items.filter(hasContent).map(mapArtist), total: r.TotalRecordCount, fetched: r.Items.length };
   }
 
   async artist(id: string) {

@@ -55,7 +55,12 @@ public class SecureStorePlugin extends Plugin {
         try {
             ret.put("value", SecureBox.decrypt(packed));
         } catch (Exception e) {
-            // Donnée illisible (ex. restaurée depuis une sauvegarde) : on l'efface.
+            if (!SecureBox.isPermanent(e)) {
+                // Passager : on échoue sans rien effacer ; l'interface garde tout en mémoire pour cette fois.
+                call.reject("Coffre momentanément indisponible");
+                return;
+            }
+            // Définitivement illisible (ex. restaurée depuis une sauvegarde) : on l'efface.
             prefs().edit().remove(k).apply();
             ret.put("value", (String) null);
         }

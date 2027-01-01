@@ -2,6 +2,28 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Les numéros suivent `MAJEUR.MINEUR.CORRECTIF`.
 
+## [0.11.3] — pré-version en test
+
+Corrections issues de l’audit complet du code et des licences.
+
+### Corrigé
+
+- **Données chiffrées effacées après une erreur passagère** (Android) : si le coffre d’Android était momentanément illisible (cela arrive après certaines mises à jour du système), Pulse effaçait sa clé et en créait une nouvelle ; file, historique, index hors ligne et identité de synchronisation devenaient illisibles. Pulse n’efface plus que les données réellement détruites (restaurées d’une sauvegarde, clé invalidée) ; sinon il fonctionne en mémoire pour la session et réessaie au lancement suivant. Même règle pour la session du lecteur natif.
+- **Historique d’écoute** : après une lecture ratée de la base, un mois entier pouvait être écrasé par la première écoute suivante. Un mois qui n’a pas pu être lu n’est plus jamais réécrit.
+- **« Tous les artistes »** : doublons et rechargements en boucle depuis le retrait des artistes vides (0.10.0) ; la page suivante est maintenant demandée au bon rang.
+- **Licences de la version Windows** : les 214 composants Rust embarqués (Tauri, keyring et leurs dépendances, sous MIT, Apache 2.0, MPL-2.0, BSD-3-Clause, Unicode-3.0, Zlib…) sont désormais déclarés dans Réglages › À propos › Licences, avec leurs mentions de copyright, l’adresse de leur code source et le texte complet de chaque licence. La liste est générée depuis `windows/Cargo.lock` (désormais dans le dépôt) et la compilation automatique échoue si elle n’est plus à jour.
+- **Licences Android** : la compilation échoue désormais si une dépendance arrive avec une licence non prévue (plugin Licensee), pour que la liste ne se décale plus en silence. Les licences propres à Windows ne sont pas copiées dans l’APK.
+
+### Modifié
+
+- **Autonomie** : le décodage audio est confié à la puce audio dédiée quand le téléphone et le format le permettent (recommandation Android pour les longues écoutes écran éteint) ; sinon, lecture normale.
+- **Sécurité Windows** : politique de contenu stricte (aucun script écrit dans la page n’est exécuté) ; l’adresse de développement `ws://localhost` est retirée de l’app livrée sur les deux plateformes.
+- Code : une seule fonction pour les adresses de lecture Windows et des extraits ; avertissement du lint corrigé.
+
+### Sécurité
+
+- Audit dans `docs/SECURITY.md`. Nouveaux tests : coffre chiffré (relecture, coffre momentanément illisible) et historique (lecture ratée).
+
 ## [0.11.2] — pré-version en test
 
 ### Modifié

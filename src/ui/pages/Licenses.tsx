@@ -3,6 +3,7 @@ import { openSheet, Sheet } from '../components/Sheet';
 import { TopBar } from '../components/Detail';
 import { Duck } from '../easter/Duck';
 import { t } from '../../i18n';
+import { isDesktop } from '../../platform/desktop';
 
 const TAPS_NEEDED = 10;
 const TAP_WINDOW_MS = 2000; // au-delà de 2 s entre deux appuis, on recommence à compter
@@ -68,7 +69,25 @@ const COMPONENTS: { name: string; license: string; holder: string; url: string }
   },
 ];
 
+/** Pulse pour Windows : l'interface commune (React, Capacitor côté web) dans la coquille Tauri (Rust). */
+const WINDOWS_COMPONENTS: typeof COMPONENTS = [
+  COMPONENTS[0],
+  {
+    name: 'Capacitor (core, app, network, status-bar : partie web)',
+    license: 'MIT',
+    holder: 'Ionic / Drifty Co.',
+    url: 'https://github.com/ionic-team/capacitor',
+  },
+  {
+    name: 'Tauri, Wry, Tao, keyring et leurs dépendances Rust (liste complète dans les textes)',
+    license: 'MIT, Apache 2.0, MPL-2.0, BSD-3-Clause, Unicode-3.0, Zlib, 0BSD, CC0, Unlicense',
+    holder: 'The Tauri Programme within The Commons Conservancy et les auteurs de chaque composant',
+    url: 'https://github.com/tauri-apps/tauri',
+  },
+];
+
 export function LicensesPage() {
+  const components = isDesktop() ? WINDOWS_COMPONENTS : COMPONENTS;
   const taps = useRef({ count: 0, last: 0 });
   const [duck, setDuck] = useState(0);
 
@@ -91,7 +110,7 @@ export function LicensesPage() {
       </header>
       <p className="muted">{t('licenses.intro')}</p>
       <div className="settings-card">
-        {COMPONENTS.map((c) => (
+        {components.map((c) => (
           <div key={c.name} className="srow">
             <div className="srow__text">
               <span>{c.name}</span>
@@ -129,8 +148,12 @@ function FullTextsSheet({ onClose }: { onClose: () => void }) {
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    fetch('./licenses/THIRD-PARTY-NOTICES.txt')
-      .then((r) => (r.ok ? r.text() : Promise.reject()))
+    // Windows : l'interface commune (React, Capacitor) puis les composants Rust de l'exécutable.
+    const files = isDesktop()
+      ? ['./licenses/THIRD-PARTY-NOTICES.txt', './licenses/THIRD-PARTY-NOTICES-windows.txt']
+      : ['./licenses/THIRD-PARTY-NOTICES.txt'];
+    Promise.all(files.map((f) => fetch(f).then((r) => (r.ok ? r.text() : Promise.reject()))))
+      .then((parts) => parts.join('\n\n'))
       .then((s) => live && setText(s))
       .catch(() => live && setText(''));
     return () => {

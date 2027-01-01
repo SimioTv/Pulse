@@ -211,6 +211,14 @@ Vérifié sans problème : la période déjà proposée est rangée dans le coff
 - **Côté téléphone** : seuls les PC qui sont à la fois des sessions Pulse de ton compte et des appareils approuvés du profil sont proposés.
 - **Tests** : `src/core/remote/remote.test.ts` (rejeu, autre clé, autre profil, autre PC, commande trop ancienne ou altérée, formes, nettoyage du nom) et un essai téléphone + PC dans un navigateur (transfert, suivant, volume, retour sur le téléphone ; commandes standard ou falsifiées sans effet).
 
+## Audit de la 0.11.3 — audit complet du code et des licences
+
+- **Coffre Android** : `SecureBox.isPermanent` distingue les erreurs définitives (`AEADBadTagException`, format invalide, `KeyPermanentlyInvalidatedException`) des erreurs passagères du Keystore. Seules les premières effacent la donnée ; les autres font échouer la lecture (`reject`), l’interface reste alors en mémoire pour la session (aucune nouvelle clé, rien d’effacé dans localStorage). Session native : même règle. Test : `src/platform/vault.test.ts`.
+- **Historique** : un mois illisible n’est ni mis en cache ni réécrit tant qu’il n’a pas été relu. Test : `src/state/journal.test.ts` (échoue sans la correction).
+- **CSP** : Windows applique une politique sans `'unsafe-inline'` pour les scripts (`tauri.conf.json`, la plus stricte des deux l’emporte) ; `ws://localhost` retiré du build final. Android garde `'unsafe-inline'` : sur un WebView ancien sans injection au démarrage du document, Capacitor insère son pont en script dans la page (limite notée dans `index.html`).
+- **Décodage délégué (offload)** : aucun effet sur les données ; volume, fondu et normalisation inchangés, transitions sans blanc exigées.
+- **Licences** : Windows : 214 composants Rust déclarés (liste générée, vérifiée en CI), MPL-2.0 utilisée sans modification avec l’adresse du code source (§3.2). Android : Licensee bloque toute licence hors Apache-2.0, MIT, BSD-3-Clause. JavaScript : React, react-dom, scheduler, Capacitor (MIT) déjà déclarés ; tslib (0BSD) sans obligation de mention.
+
 ## Audit de la 0.11.2 — playlists privées, lecteur à l’horizontale
 
 - **Playlists privées par défaut** : `IsPublic: false` à la création. Avant, l’API Jellyfin les créait publiques (valeur par défaut du serveur) : le nom et le contenu d’une playlist étaient visibles par tous les comptes du serveur. Les playlists existantes ne changent pas d’elles-mêmes ; le menu ⋯ permet de les rendre privées (réglage déjà présent, vérifié par le serveur).

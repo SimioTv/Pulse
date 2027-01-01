@@ -3,7 +3,15 @@ import react from '@vitejs/plugin-react';
 import pkg from './package.json';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      // `ws://localhost` ne sert qu'au rechargement à chaud pendant le développement : retiré de l'app livrée.
+      name: 'pulse-csp-prod',
+      apply: 'build',
+      transformIndexHtml: (html) => html.replace(' ws://localhost:*', ''),
+    },
+  ],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   base: './',
   build: {

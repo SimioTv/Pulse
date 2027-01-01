@@ -84,6 +84,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-fund --no-audit
+      - name: Licences des composants Rust à jour
+        run: node scripts/windows-notices.mjs --check
       - name: Interface web
         run: npm run build
       - name: Tests de la coquille
